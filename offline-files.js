@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-21bac966b0",
+ "version": "v2-e81e1e3f6c",
  "files": [
   {
    "path": "index.html",
-   "size": 1399,
-   "sha256": "2f12100314b823b683dc886f4ef240c4963bd9937cc907465a86b32e101fc625"
+   "size": 1436,
+   "sha256": "8fce96d55fd52dbc85828a67ae61fb9d119a2dda375f4c83dc61f02ecea6a3ab"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 21192,
-   "sha256": "76f1ddabf997c6a823dbfe544f2738e6506c9fc56954e3f3146e25fc591882f7"
+   "size": 23317,
+   "sha256": "4d9990b18b65b1970f09ed991c4b100130565e6113802574d11a504510bc09c7"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,13 +34,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 28594,
-   "sha256": "0e3f5da688570eab0ee834838688bffd8aebfacb17037670060f0372d58d14e4"
+   "size": 31178,
+   "sha256": "de8efaeb4ec634bdb2569f6cd19e00dfdbdc3f2478f84fe072cbe9cf02e527bf"
   },
   {
    "path": "js/kid.js",
-   "size": 11868,
-   "sha256": "472046442a024102283da5ba1684329e1ef3202ee601e616a59cf201d6f4e1ee"
+   "size": 12090,
+   "sha256": "b8abe4e47fd2803de46a84daf21290aaa19477b4f54ad644cdc40f0c5faeda73"
   },
   {
    "path": "js/offline.js",
@@ -49,8 +49,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/place-media.js",
-   "size": 2156,
-   "sha256": "23663329f9db65b5b45c4c15099a995c0fc3dcaf1f08fd7e6a0ba39a3d37beb8"
+   "size": 4143,
+   "sha256": "92badf15cb628783608a35febff607a5d660aad20fbd8a76e52ebc4a9cfccc02"
   },
   {
    "path": "js/route-data.js",
@@ -59,13 +59,68 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 6282,
-   "sha256": "a23da4c358e871b45e08dffb18ddc3f55496924cc9a8f16eac07fdc2cdca3eda"
+   "size": 6436,
+   "sha256": "d3076792ba5a827d879742a95b2222c4d22b74f2ddce3a89ef242489db1dbb61"
+  },
+  {
+   "path": "js/search.js",
+   "size": 5760,
+   "sha256": "3a98ae5466e0f24604995f4fd600b4453ea585d604c381619f0d852ace263ffd"
   },
   {
    "path": "js/trip-content.js",
    "size": 145996,
    "sha256": "40cd3acbacda4ffce40932b4085f4fd4c149addad61151c34d6d017090319243"
+  },
+  {
+   "path": "media/icons/airliner-icon.webp",
+   "size": 5326,
+   "sha256": "ae60350a643888f5e375e308fef1448bfe9546030e1cf7d5a74585e8e97efaf9"
+  },
+  {
+   "path": "media/icons/bund-view-icon.webp",
+   "size": 7940,
+   "sha256": "8cf847bdd125b1d33a2c5e2e0ff920a40e31762531294033c899f3e7b9333322"
+  },
+  {
+   "path": "media/icons/duoyun-books-icon.webp",
+   "size": 10112,
+   "sha256": "79ddfbc66227fa3b8fb1a7232dfad00092cb0961fc3fd97eac366a6febce8b73"
+  },
+  {
+   "path": "media/icons/garden-pavilion-icon.webp",
+   "size": 11640,
+   "sha256": "ee0429cc85ea01da5dabb49897568a479508342bb06c1c7479efca9b6048d775"
+  },
+  {
+   "path": "media/icons/hotel-icon.webp",
+   "size": 10354,
+   "sha256": "ef441fc982393001accd39682ff859b59498080aaa6f445ab31698129b71b2f8"
+  },
+  {
+   "path": "media/icons/maglev-icon.webp",
+   "size": 5056,
+   "sha256": "585de6a3db67ec31e94152a06ab31b824202edd29fa6e4bc34915cd6a00202fc"
+  },
+  {
+   "path": "media/icons/meal-icon.webp",
+   "size": 8758,
+   "sha256": "27957483a13c5b5d9175e1c72f47e759b3d32a10aa6ff4d9c9f08c9b0f16e264"
+  },
+  {
+   "path": "media/icons/pearl-tower-icon.webp",
+   "size": 2958,
+   "sha256": "0424ae111d52617154587e2dfbdc9064b4a7811df1deb8b9a1b91cef6eab1f84"
+  },
+  {
+   "path": "media/icons/water-town-boat-icon.webp",
+   "size": 3322,
+   "sha256": "4dd4ddd6f5a8aec4e8a001879dbcc71ffe895975feb1eebbe60103e8f8d2f2c1"
+  },
+  {
+   "path": "media/icons/zootopia-patrol-car-icon.webp",
+   "size": 6320,
+   "sha256": "40e8dce2b0677d3fc4b1c12bf0a150c6129d65cc2ae22a37dfe93fd9917dd0a9"
   },
   {
    "path": "media/maps/map1.webp",
@@ -98,9 +153,19 @@ self.PRECACHE = {
    "sha256": "85f3de948f65af6de905206a9663bb1ca4e4e145c8b9e1fd36b6e0fc4f4efdc6"
   },
   {
-   "path": "media/places/maglev/coloring.svg",
-   "size": 754,
-   "sha256": "035ff6179dc07b5e62ed48b880db651ae85093b87aa7e4a23b2bdf29db276460"
+   "path": "media/places/boat/water-town-boat-coloring.png",
+   "size": 17564,
+   "sha256": "cb162823f412d0560425c5ab9c51b3ba35a0db0b2b9858545f97709c5714d2ca"
+  },
+  {
+   "path": "media/places/flyhome/airliner-coloring.png",
+   "size": 26678,
+   "sha256": "18b8629ac7df6588045db3f430417c7dea915eb2f5e69badaa1da1f25681ff9e"
+  },
+  {
+   "path": "media/places/maglev/maglev-coloring.png",
+   "size": 26693,
+   "sha256": "b019562773ed97e4670da3d60a74776f65729ebc1fa377dc20d79aabe05f7833"
   },
   {
    "path": "media/places/maglev/photo-1.svg",
@@ -121,6 +186,11 @@ self.PRECACHE = {
    "path": "media/places/maglev/story-ko.mp3",
    "size": 72168,
    "sha256": "91edb1d55ec112a0877aed4e63e5d35a6a11af483afc166c1286e796a816e10b"
+  },
+  {
+   "path": "media/places/zooland/zootopia-patrol-car-coloring.png",
+   "size": 44125,
+   "sha256": "1a126f6e885c3ffc48e1924d5731a0e6af174089f626c511d4e28fdfce963f85"
   },
   {
    "path": "media/sample/sample-voucher.pdf",

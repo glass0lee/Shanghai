@@ -114,3 +114,32 @@ body.is-home .bottom{display:none}
 .kid-region{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid #22544c;background:#fff;color:#22544c;font-size:16px;font-weight:700}
 .kid-palette button:focus-visible,.kid-region:focus-visible,.home-card:focus-visible,.homebtn:focus-visible{outline:4px solid #1b6fd1;outline-offset:2px}
 .kid-credit{color:var(--ink)}
+
+/* ── v2.1: 지도 그림 아이콘 ───────────── */
+.rm-pin.has-art{background:#fff;overflow:visible}
+.rm-pin.has-art .rm-custom{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.rm-chip-icon.has-art{background:#fff;width:46px;height:46px;border:1.5px solid #22544c}
+.rm-chip-icon.has-art .rm-custom{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* ── v2.1: 홈 검색 · 장소 복사 ───────────── */
+.home-cards{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}
+.home-card{flex-direction:column;align-items:center;text-align:center;gap:4px;min-height:150px;padding:10px 8px;border-color:#c9d3c8;box-shadow:none}
+.home-card svg{width:96px;height:72px}
+.home-card.home-kid{border-color:#ecd9a8}
+.home-card[aria-pressed="true"]{border-color:var(--green);border-width:3.5px;box-shadow:0 3px 10px #1d353326}
+.home-card.home-kid[aria-pressed="true"]{border-color:#e08a00}
+.home-card[aria-pressed="true"] .home-text b::after{content:" ✓";color:var(--green)}
+.home-text b{font-size:26px}.home-text span{font-size:13.5px}
+.home-h{font:700 19px var(--sans);margin:16px 0 6px}
+.home-search{position:relative}.home-search .search{width:100%;min-height:52px;font-size:18px;padding-right:52px;margin:0}
+.search-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:transparent;font-size:26px;color:var(--muted)}
+.search-count{margin:8px 0 0;font-size:13px}
+.search-hit .count{flex-shrink:0;font-size:12.5px;white-space:nowrap}
+.home-dates{width:100%;min-height:60px;margin-top:16px;flex-direction:column;gap:2px;font-size:18px}
+.home-dates small{font-size:13px;font-weight:400;opacity:.9}
+.home-off{margin-top:12px}
+.place-copy{display:grid;gap:8px}
+.copy-row{display:flex;align-items:center;gap:10px}
+.copy-text{flex:1;min-width:0;font-size:19px;line-height:1.35;overflow-wrap:anywhere;word-break:break-all;user-select:text;-webkit-user-select:text}
+.copy-row:first-of-type .copy-text{font-weight:700;font-size:22px}
+.copy-btn{flex-shrink:0;width:auto;min-height:48px;margin:0;padding:0 14px;white-space:nowrap}

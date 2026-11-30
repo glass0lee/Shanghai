@@ -19,7 +19,7 @@ const mapIcons = (() => {
 })();
 
 function iconFor(id, kind) {
-  const custom = placeMedia[id] && placeMedia[id].icon;
+  const custom = iconFiles.byId[id] || iconFiles.byKind[kind];
   if (custom) return '<img class="rm-custom" src="' + H(custom) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{innerHTML:mapIcons[\'' + kind + '\']}))">';
   return mapIcons[kind] || mapIcons.place;
 }
@@ -47,17 +47,17 @@ function routeMapHTML(dayIndex) {
       (s.via || []).forEach((vid, k, arr) => {
         const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name];
         const kid = mode === "kid" && placeMedia[vid];
-        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + (a.x + dx * t).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
+        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + (a.x + dx * t).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon' + (iconFiles.byId[vid] || iconFiles.byKind[info[0]] ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
       });
     }
     const kid = mode === "kid" && placeMedia[s.id];
-    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H(s.label || item.name) + '</b>' + (s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
+    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin' + (iconFiles.byId[s.id] || iconFiles.byKind[s.kind] ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H(s.label || item.name) + '</b>' + (s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
   });
   const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";
   return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +
     '<svg class="rm-lines" width="' + W + '" height="' + height + '" viewBox="0 0 ' + W + ' ' + height + '" aria-hidden="true"><defs><marker id="rm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.500 8.500 5 1 8.500" fill="none" stroke="#98452d" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g stroke="#98452d" stroke-width="2.500" stroke-dasharray="1 8" stroke-linecap="round">' + lines + '</g></svg>' +
     '<div class="rm-layer" style="height:' + height + 'px">' + buttons + '</div></div>' +
-    '<p class="rm-note">' + (map.background ? "" : "그림 준비 중 · 임시 번호 핀과 기본 아이콘이에요. ") + '번호는 방문 순서, 줄 위의 아이콘은 이동 수단이에요.</p>';
+    '<p class="rm-note">' + "그림이 준비된 곳은 그림으로, 나머지는 기본 아이콘으로 보여요. " + '번호는 방문 순서, 줄 위의 아이콘은 이동 수단이에요.</p>';
 }
 
 let rmResizeTimer = 0;
