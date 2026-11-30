@@ -9,7 +9,8 @@
    coloring.size    : 색칠판 크기 [가로, 세로]. 도안의 가로세로 비율에 맞춰요.
    coloring.regions : 이름으로 고르는 색칠 영역(키보드·화면 낭독용). x·y는 색칠판 위 그 영역 안의 한 점이에요. */
 
-/* 지도 아이콘 그림. byId는 일정 ID별, byKind는 종류별(끼니·호텔·비행기·공항) 공통 그림이에요.
+/* 지도 아이콘 그림(144px WebP, 흰 바탕 칸에 비율 그대로). 아이콘만 등록한 장소는 아이용에서 준비 안내가 나와요.
+   byId는 일정 ID별, byKind는 종류별(끼니·호텔·비행기·공항) 공통 그림이에요.
    여기에 없는 곳은 기본 아이콘으로 그려요. */
 const iconFiles = {
   byId: {
@@ -18,6 +19,12 @@ const iconFiles = {
     tower: "media/icons/duoyun-books-icon.webp",
     bund: "media/icons/bund-view-icon.webp",
     garden: "media/icons/garden-pavilion-icon.webp",
+    bridge: "media/icons/fangsheng-bridge-icon.webp",
+    yuyuan: "media/icons/huxinting-icon.webp",
+    gov: "media/icons/provisional-gov-icon.webp",
+    xintiandi: "media/icons/shikumen-icon.webp",
+    nanjing: "media/icons/nanjing-road-icon.webp",
+    walk4: "media/icons/nanjing-road-icon.webp",
     boat: "media/icons/water-town-boat-icon.webp",
     zooland: "media/icons/zootopia-patrol-car-icon.webp"
   },
@@ -51,40 +58,6 @@ const placeMedia = {
         { name: "기차 몸통", x: 414, y: 257 }, { name: "앞머리", x: 207, y: 534 }, { name: "문", x: 532, y: 414 }
       ]
     }
-  },
-  boat: {
-    title: "주가각 나룻배",
-    word: "배",
-    coloring: {
-      src: "media/places/boat/water-town-boat-coloring.png", status: "final", size: [800, 800],
-      hint: "색을 고르고 나룻배를 눌러 보세요.",
-      regions: [
-        { name: "지붕", x: 456, y: 306 }, { name: "배 몸통", x: 414, y: 503 }, { name: "뱃머리", x: 137, y: 472 }, { name: "노", x: 687, y: 503 }
-      ]
-    }
-  },
-  zooland: {
-    title: "주토피아 순찰차",
-    word: "순찰차",
-    coloring: {
-      src: "media/places/zooland/zootopia-patrol-car-coloring.png", status: "final", size: [800, 800],
-      hint: "색을 고르고 순찰차를 눌러 보세요.",
-      regions: [
-        { name: "왼쪽 경광등", x: 358, y: 194 }, { name: "가운데 경광등", x: 420, y: 195 }, { name: "오른쪽 경광등", x: 484, y: 195 },
-        { name: "앞 유리", x: 286, y: 315 }, { name: "차 몸통", x: 269, y: 414 }
-      ]
-    }
-  },
-  flyhome: {
-    title: "집에 가는 비행기",
-    word: "비행기",
-    coloring: {
-      src: "media/places/flyhome/airliner-coloring.png", status: "final", size: [800, 800],
-      hint: "색을 고르고 비행기를 눌러 보세요.",
-      regions: [
-        { name: "비행기 몸통", x: 373, y: 369 }, { name: "꼬리 날개", x: 580, y: 257 }, { name: "앞 날개", x: 538, y: 476 },
-        { name: "뒤 날개", x: 174, y: 319 }, { name: "코", x: 149, y: 511 }, { name: "엔진", x: 501, y: 551 }
-      ]
-    }
   }
+  /* 다음 콘텐츠 작업용 도안(배·순찰차·비행기)은 tools/next-coloring/에 보관해요. 연결할 때 이 아래에 장소를 추가해요. */
 };

@@ -26,6 +26,13 @@ const EXPECT_BASIC = [
   ['prep3', 'sub', 'gov', 'xintiandi', 'walk3', 'tian', 'hotpot', 'meet3', 'van', 'disney', 'zooland', 'break3', 'familyrides', 'dinner3', 'leave3', 'returnvan', 'home3'],
   ['pack', 'walk4', 'shop', 'out', 'airport', 'flyhome', 'incheon']
 ];
+/* 지도 버튼 순서대로 본 그림 아이콘(지시서 표 기준) */
+const EXPECT_ART = [
+  ['airliner', 'airliner', 'maglev', 'hotel', 'meal', 'pearl-tower', 'duoyun-books', 'bund-view', 'meal', 'nanjing-road', 'hotel'],
+  ['hotel', 'garden-pavilion', 'water-town-boat', 'fangsheng-bridge', 'meal', 'huxinting', 'meal', 'hotel'],
+  ['hotel', 'provisional-gov', 'shikumen', 'meal', 'zootopia-patrol-car', 'meal', 'hotel'],
+  ['hotel', 'nanjing-road', 'airliner', 'airliner', 'airliner']
+];
 const EXPECT_OPTIONAL = ['parade', 'tree', 'caval', 'castle'];
 const EXPECT_MEALS = { lunch1: 2, dinner1: 3, riverlunch: 1, bfc: 1, hotpot: 1, dinner3: 2 };
 const HOTEL_ADDR = '上海市黄浦区山西南路200号';
@@ -111,7 +118,13 @@ async function coreWorks(page) {
   await page.tap('#kidPlayBtn'); await sleep(1300);
   out.audio = await page.evaluate(() => { const a = document.getElementById('kidAudio'); return { t: +a.currentTime.toFixed(2), paused: a.paused, err: a.error ? a.error.code : null }; });
   await page.evaluate(() => document.getElementById('kidAudio').pause());
+  await page.locator('#kidColoring').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.getElementById('kidColoring').dataset.ready === '1');
+  await page.tap('[data-act=kidColor][data-id="#4f9d69"]'); await page.tap('.kid-region >> text=기차 몸통'); await sleep(200);
+  out.color = await page.evaluate(() => { const g = (x, y) => [...document.getElementById('kidColoring').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3).join(','); return { body: g(414, 257), windshield: g(265, 352), corner: g(5, 5), src: document.getElementById('kidColoring').dataset.src.split('/').pop() }; });
   await closeSheet(page);
+  out.icons = [];
+  for (let d = 0; d < 4; d++) { await page.tap(`[data-act=day][data-id="${d}"]`); out.icons.push(await page.evaluate(async () => { const a = [...document.querySelectorAll('#routeMap img.rm-custom')]; await Promise.all(a.map(i => i.decode().catch(() => {}))); return a.filter(i => i.naturalWidth === 144).length + '/' + a.length; })); }
   await page.tap('[data-act=tab][data-id=wallet]');
   out.pdf = await page.evaluate(async () => { await readFiles(); const f = files.find(f => f.type === 'application/pdf'); if (!f) return null; return { size: f.blob.size, head: new TextDecoder().decode(await f.blob.slice(0, 5).arrayBuffer()) }; });
   await page.tap('[data-act=tab][data-id=route]'); await page.waitForSelector('#routeMap');
@@ -150,6 +163,8 @@ async function scenarioA() {
   const core = await coreWorks(page);
   rec(G, '오프라인: 2일차 계획표 지도 2장', 'map2.webp:946, map3.webp:1292', core.maps.join(', '), core.maps.join() === 'map2.webp:946,map3.webp:1292');
   rec(G, '오프라인: 아이용 음성(사용자 탭으로 재생)', '재생 위치 > 0.5초, 오류 없음', JSON.stringify(core.audio), core.audio.t > 0.5 && !core.audio.paused && core.audio.err === null);
+  rec(G, '오프라인: 지도 그림 아이콘(1~4일차)', '모든 그림이 144px로 로드: 11/11, 8/8, 7/7, 5/5', core.icons.join(', '), core.icons.join() === '11/11,8/8,7/7,5/5');
+  rec(G, '오프라인: 기차 색칠(정식 도안, 초록으로 기차 몸통)', 'maglev-coloring.png · 몸통 79,157,105 · 앞 유리와 바깥 모서리는 흰색', JSON.stringify(core.color), core.color.src === 'maglev-coloring.png' && core.color.body === '79,157,105' && core.color.windshield === '255,255,255' && core.color.corner === '255,255,255');
   rec(G, '오프라인: 저장해 둔 예시 PDF', '%PDF- 로 시작, 29,481바이트', JSON.stringify(core.pdf), !!core.pdf && core.pdf.head === '%PDF-' && core.pdf.size === 29481);
   await page.tap('[data-act=home]'); await page.waitForSelector('[data-act=dates]');
   await navFlow(page, 'E. 메인·뒤로·앞으로·새로고침 (오프라인)');
@@ -245,8 +260,8 @@ async function searchFlow(page, G) {
   await type('웨'); await page.evaluate(() => window.scrollTo(0, 60)); await sleep(250);
   const before = await page.evaluate(() => ({ q: document.getElementById('placeQuery').value, y: window.scrollY, n: document.querySelectorAll('.search-hit').length }));
   await page.tap('.search-hit[data-key="shop:weishui"]'); await page.waitForSelector('#body .place-copy');
-  const lay = await page.evaluate(() => { const b = document.getElementById('body'), c = b.querySelector('.place-copy'), r = s => c.querySelector(s).getBoundingClientRect(); const n = r('[data-act=copyName]'), a = r('[data-act=copyAddr]'); return { vw: innerWidth, vh: innerHeight, title: document.getElementById('sheetTitle').textContent, h2: b.querySelector('h2').textContent, afterTitle: b.querySelector('h2').nextElementSibling === c, scrollTop: document.getElementById('modal').scrollTop, nameBtn: [Math.round(n.top), Math.round(n.bottom), Math.round(n.height)], addrBtn: [Math.round(a.top), Math.round(a.bottom), Math.round(a.height)], overlap: !(n.bottom <= a.top || a.bottom <= n.top), addrShown: [...b.querySelectorAll('.copy-text')].filter(t => t.textContent === '上海市青浦区朱家角镇北大街182号').length, clipped: [...c.querySelectorAll('.copy-text')].some(t => t.scrollWidth > t.clientWidth + 1), orderBelow: b.querySelector('.dish').getBoundingClientRect().top > a.bottom }; });
-  rec(G, "'웨' 결과에서 웨이수이위안 열기(360×740)", '제목 바로 아래 복사 영역, 스크롤 없이 두 버튼이 화면 안(높이 48px 이상, 서로 겹치지 않음), 주소는 한 번만, 주문은 그 아래', JSON.stringify(lay), lay.vw === 360 && lay.vh === 740 && lay.h2 === '웨이수이위안' && lay.afterTitle && lay.scrollTop === 0 && lay.nameBtn[1] <= 740 && lay.addrBtn[1] <= 740 && lay.nameBtn[0] >= 0 && lay.nameBtn[2] >= 48 && lay.addrBtn[2] >= 48 && !lay.overlap && lay.addrShown === 1 && !lay.clipped && lay.orderBelow);
+  const lay = await page.evaluate(() => { const b = document.getElementById('body'), c = b.querySelector('.place-copy'), nb = c.querySelector('[data-act=copyName]'), ab = c.querySelector('[data-act=copyAddr]'), n = nb.getBoundingClientRect(), a = ab.getBoundingClientRect(); return { vw: innerWidth, vh: innerHeight, back: document.querySelector('#modal .sheethead .sheet-back').textContent, title: document.getElementById('sheetTitle').textContent, h2: b.querySelector('h2').textContent, order: [...b.children].map(e => e.className.split(' ')[0] || e.tagName).join('>'), scrollTop: document.getElementById('modal').scrollTop, nameBtn: [Math.round(n.left), Math.round(n.top), Math.round(n.right), Math.round(n.bottom)], addrBtn: [Math.round(a.left), Math.round(a.top), Math.round(a.right), Math.round(a.bottom)], apart: n.right <= a.left || a.right <= n.left || n.bottom <= a.top || a.bottom <= n.top, nameBg: getComputedStyle(nb).backgroundColor, addrBg: getComputedStyle(ab).backgroundColor, addrShown: [...b.querySelectorAll('.copy-text')].filter(t => t.textContent === '上海市青浦区朱家角镇北大街182号').length, clipped: [...c.querySelectorAll('.copy-text, .copy-btn')].some(t => t.scrollWidth > t.clientWidth + 1), bar: getComputedStyle(b.querySelector('.order-bar')).display, hOverflow: document.getElementById('modal').scrollWidth - document.getElementById('modal').clientWidth }; });
+  rec(G, "'웨' 결과에서 웨이수이위안 열기(360×740)", "순서: 지역·식당명 > 고덕지도 복사 > 메뉴와 수량 > 함께 전할 말 > 메뉴 설명과 출처. 스크롤 없이 두 복사 버튼의 아랫변이 300px 이내(시안 290px), 높이 48px 이상, 서로 겹치지 않음, 장소명은 진한 녹색·주소는 흰 테두리 버튼, 뒤로 문구 '검색 결과'", JSON.stringify(lay), lay.vw === 360 && lay.vh === 740 && lay.h2 === '웨이수이위안' && lay.back.includes('검색 결과') && lay.order.startsWith('shop-head>address>order-head>dish') && /dish>req-fold>edit>order-bar$/.test(lay.order) && lay.scrollTop === 0 && lay.nameBtn[3] <= 300 && lay.addrBtn[3] <= 300 && lay.nameBtn[3] - lay.nameBtn[1] >= 48 && lay.addrBtn[3] - lay.addrBtn[1] >= 48 && lay.apart && lay.nameBg === 'rgb(34, 84, 76)' && lay.addrBg === 'rgb(255, 255, 255)' && lay.addrShown === 1 && !lay.clipped && lay.hOverflow <= 0);
   await shot(page, G.includes('온라인') ? 'H2-weishui-copy' : 'H2-weishui-copy-offline');
   await page.tap('#body [data-act=copyName]'); await sleep(150);
   const c1 = await page.evaluate(() => navigator.clipboard.readText()), t1 = await page.textContent('#toast');
@@ -255,10 +270,25 @@ async function searchFlow(page, G) {
   rec(G, "웨이수이위안 '장소명 복사'", NAME, `클립보드 "${c1}" · 알림 "${t1}"`, c1 === NAME && t1 === '장소명을 복사했어요');
   rec(G, "웨이수이위안 '주소 복사'", ADDR, `클립보드 "${c2}" · 알림 "${t2}"`, c2 === ADDR && t2 === '주소를 복사했어요');
   await page.evaluate(() => localStorage.removeItem('shMealDraft:weishui')); await page.reload(); await page.waitForSelector('.dish');
-  await page.tap('#body button[data-delta="1"][data-index="0"]'); await page.tap('#body [data-act=showOrder]'); await page.waitForSelector('.order-text');
+  const menu = await page.evaluate(() => food.weishui[3].map(d => ({ cn: d[0], ko: d[1] })));
+  const iS = menu.findIndex(m => m.ko.includes('새우')), iR = menu.findIndex(m => m.ko.includes('밥'));
+  const bar0 = await page.evaluate(() => ({ display: getComputedStyle(document.querySelector('.order-bar')).display, qty: [...document.querySelectorAll('.dish-qty')].map(i => i.value).join(''), btn: Math.round(Math.min(...[...document.querySelectorAll('.stepper button')].map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)))) }));
+  rec(G, '웨이수이위안 새 주문(담기 전)', '모든 수량 0이 보이고 합계 바는 숨김, 수량 버튼 48px 이상', JSON.stringify(bar0), /^0+$/.test(bar0.qty) && bar0.display === 'none' && bar0.btn >= 48);
+  const plusW = i => page.tap(`#body button[data-delta="1"][data-index="${i}"]`);
+  await plusW(iS); await plusW(iS); await plusW(iR); await sleep(100);
+  const bar1 = await page.evaluate(() => { const m = document.getElementById('modal'); m.scrollTop = m.scrollHeight; const bar = document.querySelector('.order-bar').getBoundingClientRect(), last = [...document.querySelectorAll('#body .dining-fold, #body .req-fold')].map(e => e.getBoundingClientRect().bottom); return { text: document.getElementById('orderTotal').textContent, display: getComputedStyle(document.querySelector('.order-bar')).display, barTop: Math.round(bar.top), barBottom: Math.round(bar.bottom), lastBottom: Math.round(Math.max(...last)), vh: innerHeight }; });
+  rec(G, '민물새우 2 · 흰밥 1 담기', "하단에 '총 3개 선택 · 점원에게 보여주기', 끝까지 내리면 요청문·출처가 바에 가려지지 않음", JSON.stringify(bar1), bar1.text === '총 3개 선택' && bar1.display !== 'none' && bar1.barBottom <= bar1.vh && bar1.lastBottom <= bar1.barTop + 1);
+  await page.evaluate(() => { document.getElementById('modal').scrollTop = 0; });
+  await shot(page, G.includes('온라인') ? 'H3-weishui-order-bar' : 'H3-weishui-order-bar-offline');
+  await page.tap('#body [data-act=showOrder]'); await page.waitForSelector('.order-text');
   const order = (await page.textContent('.order-text')).replace(/\s+/g, ' ');
-  const dish0 = await page.evaluate(() => food.weishui[3][0][0]);
-  rec(G, '웨이수이위안 메뉴 수량 → 주문문', `${dish0} 1份 포함`, order, order.includes(dish0) && /1份/.test(order));
+  rec(G, '웨이수이위안 중국어 주문문', `${menu[iS].cn} 2, ${menu[iR].cn} 1만 (품목 합계 3)`, order, new RegExp(menu[iS].cn + '\\s*2').test(order) && new RegExp(menu[iR].cn + '\\s*1').test(order) && menu.filter((m, i) => i !== iS && i !== iR).every(m => !order.includes(m.cn)));
+  await page.goBack(); await page.waitForSelector('.dish');
+  await page.fill('#body .dish-qty[data-index="' + iS + '"]', '1'); await sleep(100);
+  const bar2 = await page.textContent('#orderTotal');
+  await page.tap('#body [data-act=showOrder]'); await page.waitForSelector('.order-text');
+  const order2 = (await page.textContent('.order-text')).replace(/\s+/g, ' ');
+  rec(G, '새우 수량을 입력칸에서 1로 수정', `합계 2개, 주문문 ${menu[iS].cn} 1`, `${bar2} · ${order2}`, bar2 === '총 2개 선택' && new RegExp(menu[iS].cn + '\\s*1').test(order2) && order2 !== order);
   await page.goBack(); await page.waitForSelector('.dish');
   await page.goBack(); await page.waitForFunction(() => !document.getElementById('modal').open);
   const after = await page.evaluate(() => ({ q: document.getElementById('placeQuery').value, y: window.scrollY, n: document.querySelectorAll('.search-hit').length, mode, home: !!document.querySelector('[data-act=dates]'), focus: document.activeElement.dataset ? document.activeElement.dataset.key : '' }));
@@ -269,7 +299,7 @@ async function searchFlow(page, G) {
   rec(G, '앞으로 → 다시 뒤로', "food:weishui 상세 → 검색어 '웨' 복원", `${fw} → "${await page.inputValue('#placeQuery')}"`, fw === 'food:weishui' && (await page.inputValue('#placeQuery')) === '웨');
 
   // 복사 영역 위치: 여러 종류의 상세에서 제목 바로 아래
-  const spots = await page.evaluate(() => { const out = {}; for (const [t, i] of [['stop', 'pearl'], ['hotel', ''], ['food', 'yang'], ['food', 'dim'], ['food', 'chagee'], ['food', 'cafe'], ['near', 'railMuseum'], ['stop', 'tea'], ['stop', 'lunch1']]) { showSheet(t, i); const b = document.getElementById('body'), h = b.querySelector('h2'), c = b.querySelector('.place-copy'); out[t + ':' + i] = !!c && h.nextElementSibling === c && b.querySelectorAll(':scope > .place-copy').length === 1; } closeModal(); return out; });
+  const spots = await page.evaluate(() => { const out = {}; for (const [t, i] of [['stop', 'pearl'], ['hotel', ''], ['food', 'yang'], ['food', 'dim'], ['food', 'chagee'], ['food', 'cafe'], ['near', 'railMuseum'], ['stop', 'tea'], ['stop', 'lunch1']]) { showSheet(t, i); const b = document.getElementById('body'), h = b.querySelector('h2'), c = b.querySelector('.place-copy'); out[t + ':' + i] = !!c && (h.nextElementSibling === c || (h.closest('.shop-head') || {}).nextElementSibling === c) && b.querySelectorAll(':scope > .place-copy').length === 1; } closeModal(); return out; });
   rec(G, '관광지·호텔·일반 식당·주문 식당·밀크티·찻집·인근 가게 상세', '모두 제목 바로 아래에 고덕지도 복사 영역이 하나(인근 가게 목록 안의 주소는 별도)', JSON.stringify(spots), Object.values(spots).every(Boolean));
 
   // 아이용: 검색과 지도 두 경로
@@ -288,6 +318,10 @@ async function searchFlow(page, G) {
   await page.goBack(); await page.waitForFunction(() => !document.getElementById('modal').open);
   const mb = await page.evaluate(() => ({ map: !!document.getElementById('routeMap'), day, y: window.scrollY }));
   rec(G, '날짜별로 보기 → 1일차 지도의 기차 → 뒤로', `아이용 기차 화면 → 1일차 지도 위치 y=${my}`, `${ms} → ${JSON.stringify(mb)}`, ms.includes('아이용') && mb.map && mb.day === 0 && Math.abs(mb.y - my) < 2);
+  await page.tap('[data-act=day][data-id="1"]'); await page.tap('.rm-chip[data-id=boat]'); await page.waitForFunction(() => document.getElementById('modal').open);
+  const prep = await page.evaluate(() => ({ back: document.querySelector('#modal .sheethead .sheet-back').textContent, text: document.getElementById('body').textContent, adult: !!document.querySelector('#body [data-act=adult]'), icon: !!document.querySelector('.rm-chip[data-id=boat] img.rm-custom'), star: document.querySelectorAll('#routeMap .has-kid').length }));
+  rec(G, '아이용: 그림 아이콘만 있는 나룻배', "준비 중 안내와 '어른용 안내 보기', 뒤로 문구 '2일차 지도', 2일차 지도에 ★ 없음", JSON.stringify({ ...prep, text: prep.text.slice(0, 60) }), prep.icon && prep.text.includes('준비 중') && prep.adult && prep.back.includes('2일차 지도') && prep.star === 0);
+  await closeSheet(page); await page.tap('[data-act=day][data-id="0"]');
   await page.tap('[data-act=home]'); await page.waitForSelector('#placeQuery');
   rec(G, '지도의 홈 → 메인', "검색어 '자기부상'이 남아 있음", await page.inputValue('#placeQuery'), (await page.inputValue('#placeQuery')) === '자기부상');
   await page.tap('[data-act=searchClear]'); await page.tap('[data-act=pick][data-id=adult]');
@@ -313,12 +347,16 @@ async function regression(page) {
       const outside = rects.filter(r => r.left < map.left - 0.5 || r.right > map.right + 0.5 || r.top < map.top - 0.5 || r.bottom > map.bottom + 0.5).length;
       const clipped = [...document.querySelectorAll('#routeMap .rm-label b, #routeMap .rm-chip-text b, #routeMap time')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
       const nums = [...document.querySelectorAll('.rm-num')].map(n => n.textContent).join(',');
-      return { order, overlap, outside, clipped, nums, minH: Math.round(Math.min(...rects.map(r => r.height))), pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      const sameLine = [...document.querySelectorAll('#routeMap .rm-label')].filter(l => { const t = l.querySelector('time').getBoundingClientRect(), b = l.querySelector('b').getClientRects()[0]; return Math.abs(t.top - b.top) > 6; }).length;
+      const art = [...document.querySelectorAll('#routeMap img.rm-custom')].map(i => i.getAttribute('src').split('/').pop().replace('-icon.webp', ''));
+      const tiles = [...document.querySelectorAll('#routeMap .has-art')].map(e => Math.round(Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)));
+      return { order, overlap, outside, clipped, nums, sameLine, art, minTile: Math.min(...tiles), minH: Math.round(Math.min(...rects.map(r => r.height))), pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
     total += m.order.length;
     const okOrder = JSON.stringify(m.order) === JSON.stringify(EXPECT_BASIC[d]);
     rec(G, `${d + 1}일차 지도의 방문·이동 순서`, EXPECT_BASIC[d].join(' → '), m.order.join(' → '), okOrder);
-    rec(G, `${d + 1}일차 지도 배치(360px)`, '버튼 겹침 0, 지도 밖 0, 글자 잘림 0, 가로 넘침 0, 최소 높이 48px 이상', JSON.stringify({ overlap: m.overlap, outside: m.outside, clipped: m.clipped, pageOverflow: m.pageOverflow, minH: m.minH }), m.overlap === 0 && m.outside === 0 && m.clipped === 0 && m.pageOverflow <= 0 && m.minH >= 48);
+    rec(G, `${d + 1}일차 지도 배치(360px)`, '버튼 겹침 0, 지도 밖 0, 글자 잘림 0, 가로 넘침 0, 최소 높이 48px 이상, 시각과 장소명이 같은 줄에서 시작, 그림 칸 48px 이상', JSON.stringify({ overlap: m.overlap, outside: m.outside, clipped: m.clipped, pageOverflow: m.pageOverflow, minH: m.minH, sameLine: m.sameLine, minTile: m.minTile }), m.overlap === 0 && m.outside === 0 && m.clipped === 0 && m.pageOverflow <= 0 && m.minH >= 48 && m.sameLine === 0 && m.minTile >= 48);
+    rec(G, `${d + 1}일차 지도의 그림 아이콘`, EXPECT_ART[d].join(', '), m.art.join(', '), JSON.stringify(m.art) === JSON.stringify(EXPECT_ART[d]));
     await shot(page, `F-map-day${d + 1}`, true);
     if (d === 2) {
       await page.tap('.optional-shows summary');

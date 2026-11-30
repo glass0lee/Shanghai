@@ -143,3 +143,62 @@ body.is-home .bottom{display:none}
 .copy-text{flex:1;min-width:0;font-size:19px;line-height:1.35;overflow-wrap:anywhere;word-break:break-all;user-select:text;-webkit-user-select:text}
 .copy-row:first-of-type .copy-text{font-weight:700;font-size:22px}
 .copy-btn{flex-shrink:0;width:auto;min-height:48px;margin:0;padding:0 14px;white-space:nowrap}
+
+/* ── v2.2: 화면 디자인 지시서 ───────────── */
+body{font-size:16px}
+.headline,.rowHead h2,h3,.section,.place-story h3,.home-h{font-family:var(--sans)}
+.headline{font-size:clamp(24px,7vw,30px);letter-spacing:-.04em}
+.detail h2{font-size:clamp(24px,7.4vw,30px);line-height:1.25}
+.sheethead{gap:8px;min-height:56px}
+.sheet-back{min-height:48px;padding:0 6px 0 0;border:0;background:transparent;color:var(--green);font:700 16px var(--sans);white-space:nowrap}
+#sheetLabel{flex:1;text-align:right;font:400 15px var(--sans);color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.sheet-x{min-height:44px;padding:0 12px;border-radius:8px;border:0;background:#edf0e8;font-size:15px;margin-left:4px}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shop-head>div{min-width:0}.shop-head .kicker{color:var(--muted);font-weight:400}
+.shop-icon{width:64px;height:64px;border-radius:12px;flex-shrink:0;background:#fff}
+/* 고덕지도 복사 카드 */
+.place-copy{display:block;margin:12px 0 16px;padding:12px 14px 14px;border:1px solid #d5ddd0;border-radius:16px;background:#f1f4ec}
+.place-copy small{display:block;font-size:13px;font-weight:700;color:var(--green)}
+.copy-text{display:block;overflow-wrap:anywhere;word-break:break-all;user-select:text;-webkit-user-select:text}
+.copy-name{font:700 26px var(--sans);line-height:1.25;margin-top:2px}
+.copy-addr{font-size:15px;line-height:1.4;margin-top:2px}
+.copy-name+.copy-btns,.copy-addr+.copy-btns{margin-top:10px}
+.copy-btns{display:flex;gap:8px}
+.copy-btns .copy-btn{flex:1;min-width:0;min-height:48px;margin:0;padding:0 8px;gap:6px;font:700 16px var(--sans);white-space:nowrap;border-radius:10px}
+.copy-btns .copy-btn svg{width:18px;height:18px;flex-shrink:0}
+.copy-btns .subbtn{background:#fff;color:var(--green);border:1.5px solid #9fb3a6}
+/* 주문 */
+.order-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:4px}
+.order-head .section{margin:6px 0 2px;font-size:20px}.order-head .muted{font-size:14px;white-space:nowrap}
+.dish{gap:10px;padding:12px 0}
+.dish-name{flex:1;min-width:0}.dish-name b{display:block;font:700 17px var(--sans);line-height:1.3;overflow-wrap:anywhere}
+.dish-name small{display:block;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.stepper{gap:2px}
+.stepper button{width:48px;height:48px;border-radius:50%;font-size:22px;background:#f1f4ec;border:1.5px solid #c9d3c8}
+.stepper input{width:38px;height:48px;font:700 18px var(--sans)}
+.req-fold{border-bottom:1px solid var(--line)}
+.req-fold summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--muted);list-style:none;cursor:pointer}
+.req-fold summary::-webkit-details-marker{display:none}
+.req-fold summary::after{content:"⌄";font-size:22px;line-height:1}.req-fold[open] summary::after{content:"⌃"}
+.request{min-height:48px;font-size:16px}
+.dining-fold{margin-top:8px}.dining-fold .food-reading h3{font-size:17px}
+.order-bar{position:sticky;bottom:0;margin:16px -18px -24px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:#fffcf5;border-top:1px solid var(--line)}
+.order-bar:has(.present-order:disabled){display:none}
+.order-bar .present-order{width:100%;min-height:56px;margin:0;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-radius:14px;font-family:var(--sans)}
+.order-bar .present-order span{font-size:15px;font-weight:400}.order-bar .present-order b{font-size:18px}
+/* 지도: 시각과 장소명을 한 줄에, 그림은 흰 칸에 비율 그대로 */
+.rm-label time,.rm-chip-text time{display:inline;margin-right:5px;font-size:13px}
+.rm-label b,.rm-chip-text b{display:inline;font-size:15.5px}
+.rm-chip-text b{white-space:normal}.rm-chip-text{line-height:1.25}
+.rm-pin.has-art{border-radius:14px;background:#fff;padding:3px}
+.rm-pin.has-art .rm-custom{object-fit:contain;border-radius:9px}
+.rm-chip-icon.has-art{border-radius:12px;padding:2px;width:48px;height:48px}
+.rm-chip-icon.has-art .rm-custom{object-fit:contain;border-radius:8px}
+.rm-chip{min-height:52px}
+@media(min-width:601px){.order-bar{margin-left:-22px;margin-right:-22px}}
+.rm-chip{min-height:50px}
+.detail .sheetbody{padding-top:12px}
+.shop-icon{width:56px;height:56px}
+.place-copy{margin:8px 0 14px;padding:10px 14px 12px}
+.copy-name+.copy-btns,.copy-addr+.copy-btns{margin-top:8px}
+.rm-chip{max-width:80%}.rm-chip-text{white-space:nowrap}.rm-chip-text b{white-space:nowrap}

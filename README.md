@@ -32,7 +32,7 @@ v1을 이미 연 휴대폰은 같은 주소를 인터넷에 연결된 상태로 
 | `js/search.js` | 홈 화면 장소 검색(초성·부분 일치·중국어) |
 | `js/route-map.js` · `js/kid.js` · `js/offline.js` · `js/app.js` | 지도, 아이용 화면, 오프라인 준비 화면, 화면 이동과 기록 |
 | `sw.js` · `offline-files.js` | 오프라인 저장과 검증. `offline-files.js`는 자동 생성 파일이에요 |
-| `media/` · `icons/` | 계획표 지도 6장, Gemini 지도 아이콘 10장(`media/icons/`), 색칠 도안 4장, 자기부상열차 테스트 사진·샘플 음성, 예시 바우처, 앱 아이콘 |
+| `media/` · `icons/` | 계획표 지도 6장, Gemini 지도 아이콘 15장(`media/icons/`), 기차 색칠 도안, 자기부상열차 테스트 사진·샘플 음성, 예시 바우처, 앱 아이콘 |
 | `tools/` · `test-results/` | 목록 생성기, 회귀 테스트, 실행 결과와 화면 캡처 (오프라인 필수 목록에는 들어가지 않아요) |
 
 ## 오프라인 준비가 판정되는 방식
@@ -46,7 +46,7 @@ v1을 이미 연 휴대폰은 같은 주소를 인터넷에 연결된 상태로 
 
 ## 장소별 자료 교체
 
-1. 지도 아이콘은 `media/icons/`에 넣고 `js/place-media.js`의 `iconFiles`에 일정 ID(`byId`)나 종류(`byKind`)로 연결해요. 사진·음성·색칠 도안은 `media/places/<장소 id>/`에 넣어요. 원본 PNG(2048px, 2~5MB)는 그대로 넣지 말고 아이콘 192px WebP, 도안 1000px PNG 정도로 줄여 주세요.
+1. 지도 아이콘은 `media/icons/`에 넣고 `js/place-media.js`의 `iconFiles`에 일정 ID(`byId`)나 종류(`byKind`)로 연결해요. 사진·음성·색칠 도안은 `media/places/<장소 id>/`에 넣어요. 원본 PNG(2048px, 2~5MB)는 드라이브에 두고, 앱에는 아이콘 144px WebP(흰 바탕, 비율 유지, 바깥 여백 6%), 도안 1000px PNG로 줄여 넣어요.
 2. `js/place-media.js`에서 경로를 바꾸고 `status`를 `"final"`로 고쳐요. 사진은 `caption`(장소명)과 `credit`(출처·저작자)을 채우면 화면에 ‘출처: …’로 표시돼요. `status`가 `"test"`·`"sample"`인 동안은 사진에 ‘임시 테스트 그림’, 음성에 ‘샘플 음성’, 도안에 ‘테스트 색칠 도안’ 표시가 붙어요.
 3. 색칠 도안은 흰 바탕에 검은 선으로 닫힌 그림이면 PNG도 돼요. 도안을 바꾸면 `size`(색칠판 크기)와 `regions`의 이름·좌표(색칠판 위, 영역 안의 한 점)도 새 그림에 맞춰 주세요.
 4. 날짜별 지도 그림이 오면 `js/route-data.js`의 `background`에 세로 이미지 경로를 넣어요. 핀 위치·번호·이름은 계속 코드가 그려요.

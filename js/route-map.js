@@ -32,7 +32,7 @@ function routeMapHTML(dayIndex) {
   let y = top;
   stops.forEach((s, i) => {
     const chips = (s.via || []).length;
-    if (i > 0) y += 104 + chips * 58;
+    if (i > 0) y += 104 + chips * 66;
     const side = s.side || (i % 2 ? "R" : "L");
     pts.push({ x: side === "L" ? xL : xR, y, side });
   });
@@ -47,7 +47,7 @@ function routeMapHTML(dayIndex) {
       (s.via || []).forEach((vid, k, arr) => {
         const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name];
         const kid = mode === "kid" && placeMedia[vid];
-        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + (a.x + dx * t).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon' + (iconFiles.byId[vid] || iconFiles.byKind[info[0]] ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
+        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + Math.max(W * 0.32, Math.min(W * 0.6, a.x + dx * t)).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon' + (iconFiles.byId[vid] || iconFiles.byKind[info[0]] ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
       });
     }
     const kid = mode === "kid" && placeMedia[s.id];
