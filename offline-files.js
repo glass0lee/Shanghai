@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-cc8a2b3f9f",
+ "version": "v2-8c3ea07e41",
  "files": [
   {
    "path": "index.html",
-   "size": 1520,
-   "sha256": "2923a7c0705c28487a2322af94a9850eb1e9f6a921e6d934bcf173011ebbf50e"
+   "size": 1594,
+   "sha256": "2b471586259b2d7e0e2996d6d662cc4c5e401efc96c91d8da052f48803812e75"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 28418,
-   "sha256": "a4b2822e9da8f3c3b715c1d85141b456491c9192145c53b7d3b9a7263fb21a3e"
+   "size": 32592,
+   "sha256": "63633dabfd022e09b91d3c1994d0f3100715600597c44d3a8e10b162c77c8bf3"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,18 +34,23 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 37981,
-   "sha256": "6841ec6665cc239426e26443b740c8dc68d5b05affa1972dbd7e4f28e361baf4"
+   "size": 41096,
+   "sha256": "6a08efd8b40238699b5c7514b74c34b0cb845ee0b641cc88c3ac8867ee3e7285"
+  },
+  {
+   "path": "js/extras.js",
+   "size": 13412,
+   "sha256": "1926a175cac5de1ec4d6eee99115196498b6b54a7dcac34af45709433e53d5bc"
   },
   {
    "path": "js/kid.js",
-   "size": 12090,
-   "sha256": "b8abe4e47fd2803de46a84daf21290aaa19477b4f54ad644cdc40f0c5faeda73"
+   "size": 16458,
+   "sha256": "6ebb7f6f50cf413ade79b7083d4724207e4fdb4c0ed6b64632b0770539a64fb9"
   },
   {
    "path": "js/local-picks.js",
-   "size": 3556,
-   "sha256": "29204c26a07bf61f6c629bdcafb292dbb53526428f9e4d1fe81cd1b2e74db153"
+   "size": 3639,
+   "sha256": "a6fa21171d0e6a5232bdfb48f4f117afe7fb3f3274ef666362a03ae15c08609d"
   },
   {
    "path": "js/offline.js",
@@ -53,9 +58,14 @@ self.PRECACHE = {
    "sha256": "97e9ab29a7eccbe0840a0230d6480d338fe5fa5ec89e858f9f4ef9786b541807"
   },
   {
+   "path": "js/photos.js",
+   "size": 33003,
+   "sha256": "1e48ab4c451be70dce5aa8bcb2f27275a9ccb06b43d0099411e73e6de152bc76"
+  },
+  {
    "path": "js/place-media.js",
-   "size": 3242,
-   "sha256": "b5233693c34113ab0f089c7340f89694207147f0a921d06b1ff25bb53465ccc6"
+   "size": 3016,
+   "sha256": "d27940754c50271d8980221db7f27eb097ec984871214e36223fc0e3352ab113"
   },
   {
    "path": "js/route-data.js",
@@ -64,18 +74,18 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 6519,
-   "sha256": "f12ee33b3eb9641c8c16262a81805983043b21d986e250c00990de9a29177876"
+   "size": 6521,
+   "sha256": "b592a4d615add32e1c88de5dc477237986508a09ed3e6a529a889f59cf01808b"
   },
   {
    "path": "js/search.js",
-   "size": 6244,
-   "sha256": "6adfa60b63d5599d5c6cd4195c0debba449ba4f8f0963726c3a11438b71f1635"
+   "size": 6245,
+   "sha256": "39f61a34f9b548cd008b94a45d16b27c0ce93e1a4da925b7400e388192d15fa2"
   },
   {
    "path": "js/trip-content.js",
-   "size": 149383,
-   "sha256": "e197e49980121dee5a330ffeb8cd006c58cc7e91e6334df3d853f49f9724f7bc"
+   "size": 149805,
+   "sha256": "eafb8d3af548c703955726adc0b62c269dd693297ef58190105f0a1099ca22e7"
   },
   {
    "path": "js/video-picks.js",
@@ -188,24 +198,194 @@ self.PRECACHE = {
    "sha256": "85f3de948f65af6de905206a9663bb1ca4e4e145c8b9e1fd36b6e0fc4f4efdc6"
   },
   {
+   "path": "media/photos/01-l39.webp",
+   "size": 93400,
+   "sha256": "4ff658ad85f9a2c0e44ff01275e17f5ed35dda5b0da5acf15879a2b76bd03f55"
+  },
+  {
+   "path": "media/photos/02-l40.webp",
+   "size": 29876,
+   "sha256": "6fccf3ea955041766343357b1493393bed5b606eba32a55f69178db66e81614b"
+  },
+  {
+   "path": "media/photos/03-l46.webp",
+   "size": 163616,
+   "sha256": "0670cbd950076e0ceac5d71ad7ff0a8313cbedf0f8665323f6cfa12f001644cb"
+  },
+  {
+   "path": "media/photos/04-c2.webp",
+   "size": 67642,
+   "sha256": "7bed5eb889f72b49943fdf26924d35c9ff344b989a451edc7463486dba675f3a"
+  },
+  {
+   "path": "media/photos/05-c9.webp",
+   "size": 47556,
+   "sha256": "99e52f7ae2920e1f3e8057b60196b46fb1b3c4015dbe90e3dfa9bdc1c6681004"
+  },
+  {
+   "path": "media/photos/06-c10.webp",
+   "size": 58672,
+   "sha256": "93dceea1914d985865e670eb9eb84fc51833fcad1ea1a6c66ac0c81188cd44b5"
+  },
+  {
+   "path": "media/photos/07-t3.webp",
+   "size": 156002,
+   "sha256": "a23dc14a695c807acaf17a8c19321a68f814053111a0977e1e98e45100f4498b"
+  },
+  {
+   "path": "media/photos/08-t11.webp",
+   "size": 49908,
+   "sha256": "24d552c3ed0207fdf10b663006cc595aa52acd3eee4785108570da67bd939c3b"
+  },
+  {
+   "path": "media/photos/09-t8.webp",
+   "size": 141328,
+   "sha256": "833982ca293d213925337fe980e9568662211a754b8425fae681271c55d863c7"
+  },
+  {
+   "path": "media/photos/10-t10.webp",
+   "size": 243726,
+   "sha256": "ff98a786392a89cd201a48f5cb5224df92ccd9d831a65aba530b9d3774464c68"
+  },
+  {
+   "path": "media/photos/11-g48.webp",
+   "size": 147402,
+   "sha256": "1e892019f3922a9beea15816f136d6ae8a7d61e322b031d89d08699b528ee2f6"
+  },
+  {
+   "path": "media/photos/12-g51.webp",
+   "size": 160366,
+   "sha256": "3a375fd1fe130bdf2580ca6f033995b86990a292fb91d71ee47ad36b30ed2980"
+  },
+  {
+   "path": "media/photos/13-g52.webp",
+   "size": 156274,
+   "sha256": "22d85fdedcd55fd5f691b78aff7ae6f105a9591f058165efc6c5414a2d1107ad"
+  },
+  {
+   "path": "media/photos/14-z9.webp",
+   "size": 605770,
+   "sha256": "1483a749ecfbd8a279a355a3c7eab5a151912f09ae06427a2b396aac102f4ed3"
+  },
+  {
+   "path": "media/photos/15-signal.webp",
+   "size": 348908,
+   "sha256": "f38d9cfc3ee14cec82b39aec4ca6d10a94ca07cee3e56717e57bd7eab9c4abc7"
+  },
+  {
+   "path": "media/photos/16-officer.webp",
+   "size": 373836,
+   "sha256": "9020645f715366aa05bcb3f4cf425a45c30ba433f4379298191d0b9b6bce8b19"
+  },
+  {
+   "path": "media/photos/17-paw.webp",
+   "size": 313472,
+   "sha256": "2b83519baa53e01beb6f6c8fdb6c392ddbb744e128feabe9329de0fe1d2e31ed"
+  },
+  {
+   "path": "media/photos/bund.webp",
+   "size": 177548,
+   "sha256": "131d46d1b3c05f1c1999cdef780be929959a505555b1692bdf3252e5c65a775e"
+  },
+  {
+   "path": "media/photos/donald.webp",
+   "size": 77258,
+   "sha256": "fad8bff2db06be30859306ac6504e5b92236944afe527bd1b2a0965665bb1a56"
+  },
+  {
+   "path": "media/photos/fangsheng-bridge.webp",
+   "size": 137548,
+   "sha256": "a9d0081be16f5dbda3445b59271c275e295a6a9504f2ca33f76e5b840f1a9213"
+  },
+  {
+   "path": "media/photos/hot-pursuit.webp",
+   "size": 110158,
+   "sha256": "86ddf687eaf3fc5a6deef45065b7f7a848ad08d38619e756ded765acb81a821e"
+  },
+  {
+   "path": "media/photos/jiuqu-bridge.webp",
+   "size": 134428,
+   "sha256": "682be5e6b6c017f031b98d1ff60254edc1d61d5dd6bcda7b77cca92b86c43dd4"
+  },
+  {
+   "path": "media/photos/kezhi-garden.webp",
+   "size": 403256,
+   "sha256": "50276a71ccf8b66663d9ae6424e79b33d67b53c94feaf9545f44e41b3100bf70"
+  },
+  {
+   "path": "media/photos/kim-gu.webp",
+   "size": 101320,
+   "sha256": "db7bea5588ea3abf618fd0de829cd5c8499cb37e07baac4ea8e90c3683307fb2"
+  },
+  {
+   "path": "media/photos/longyang-hall.webp",
+   "size": 133368,
+   "sha256": "a881e5b635433607f0d81defb0ef832f547056671228dcb6bdc8f05a74073659"
+  },
+  {
+   "path": "media/photos/longyang-metro2.webp",
+   "size": 172268,
+   "sha256": "f7994c7bfc8e41490f63e7e6bfd2761a4262c5528d857059885636373d47a71b"
+  },
+  {
+   "path": "media/photos/maglev-pvg.webp",
+   "size": 119744,
+   "sha256": "b8149e393b169cc27fc4e28b537676ddb65a1b28cd88bc89a15ca4548a877720"
+  },
+  {
+   "path": "media/photos/maglev-sign.webp",
+   "size": 43242,
+   "sha256": "e1a24750d8b56a9fcfd542927d217b83e28b34d0709fb85bb2101df28b84a0f6"
+  },
+  {
+   "path": "media/photos/mickey-fountain.webp",
+   "size": 88514,
+   "sha256": "2a8d2a75ab489050eaa0bc291e63463c68dc42bb350bb0b2c319b5d7bb0c2c63"
+  },
+  {
+   "path": "media/photos/nanjing-east.webp",
+   "size": 190122,
+   "sha256": "fb87b1ea1f82c804e8040d5acd71af062d7f4860bff3c45d8de5ad786f144439"
+  },
+  {
+   "path": "media/photos/nick-judy.webp",
+   "size": 102008,
+   "sha256": "313b51b57b2bc18335f7b5dadd59895656f2d269ef803ef343a609aa4a82aa7d"
+  },
+  {
+   "path": "media/photos/oriental-pearl.webp",
+   "size": 55442,
+   "sha256": "674709991804e79e5528694a989bcaa8892ba6a2d1be08460e01e758261bacc0"
+  },
+  {
+   "path": "media/photos/provisional-entry.webp",
+   "size": 134074,
+   "sha256": "951a5d92411725bf2fba6da33a34df2129bedd15bb075566a50e374f72c2adf4"
+  },
+  {
+   "path": "media/photos/provisional-sign.webp",
+   "size": 75318,
+   "sha256": "ffbfe97e93d8cd53aa238c2bbf24f8d2f96c45d70e1110055ecb2ca483fad9a4"
+  },
+  {
+   "path": "media/photos/tianzifang.webp",
+   "size": 150534,
+   "sha256": "637c1dff6b452c261584c09d8a009f044d7b3ff3e0c6a7e4c32818d9431c502e"
+  },
+  {
+   "path": "media/photos/xintiandi.webp",
+   "size": 174652,
+   "sha256": "44ab3b8679a89ab86d981abc3821b277e25207bb118a4d953cb2799607fbf1c2"
+  },
+  {
+   "path": "media/photos/zhujiajiao-boats.webp",
+   "size": 86154,
+   "sha256": "7efd745339176b53385ce4e46275f251000fa2e5e63a159508c6d0736abf30b5"
+  },
+  {
    "path": "media/places/maglev/maglev-coloring.png",
    "size": 26693,
    "sha256": "b019562773ed97e4670da3d60a74776f65729ebc1fa377dc20d79aabe05f7833"
-  },
-  {
-   "path": "media/places/maglev/photo-1.svg",
-   "size": 963,
-   "sha256": "7c2f7f1dc1075766e54957b43438a52cd94c26f810054fb50c7494ed19e454a6"
-  },
-  {
-   "path": "media/places/maglev/photo-2.svg",
-   "size": 975,
-   "sha256": "3d02af8da4a53b8d8a04b315de120d7aae5226810e7906438b6676517f10f207"
-  },
-  {
-   "path": "media/places/maglev/photo-3.svg",
-   "size": 970,
-   "sha256": "ed6cacf0593325d69a2d6da4a62cdbc20c2850e5204c4418cfe3dae30d6c7c14"
   },
   {
    "path": "media/places/maglev/story-ko.mp3",

@@ -46,11 +46,11 @@ function routeMapHTML(dayIndex) {
       lines += '<line x1="' + (a.x + ux * 30).toFixed(1) + '" y1="' + (a.y + uy * 30).toFixed(1) + '" x2="' + (p.x - ux * 36).toFixed(1) + '" y2="' + (p.y - uy * 36).toFixed(1) + '" marker-end="url(#rm-arrow)"/>';
       (s.via || []).forEach((vid, k, arr) => {
         const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name];
-        const kid = mode === "kid" && placeMedia[vid];
+        const kid = mode === "kid" && hasKidStuff(vid);
         buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + Math.max(W * 0.32, Math.min(W * 0.6, a.x + dx * t)).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon' + (iconFiles.byId[vid] || iconFiles.byKind[info[0]] ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
       });
     }
-    const kid = mode === "kid" && placeMedia[s.id];
+    const kid = mode === "kid" && hasKidStuff(s.id);
     buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin' + (iconFiles.byId[s.id] || iconFiles.byKind[s.kind] ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H(s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
   });
   const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";

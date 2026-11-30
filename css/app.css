@@ -214,3 +214,43 @@ body{font-size:16px}
 .speech-actions .speech-retry{min-height:44px}
 .speech-help{font-size:14px;color:var(--muted)}.speech-help summary{min-height:44px;display:flex;align-items:center}
 .speech-actions [hidden]{display:none}
+
+/* ── v2.3: 사진 · 식사 기록 · 밴 메모 · 20색 팔레트 · 세 언어 따라쓰기 ───────────── */
+.photo-strip{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;margin:0 0 12px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left}
+.photo-strip img{width:72px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#eee}
+.photo-strip b{display:block;font:700 15px var(--sans);overflow-wrap:anywhere}.photo-strip small{display:block;font-size:13.5px;color:var(--green);font-weight:700}
+.photo-step{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:6px 0;padding:5px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;font-size:14px;color:var(--ink)}
+.photo-step img{width:64px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.kid-photos figure{display:flex;flex-direction:column}
+.kid-photos img{aspect-ratio:auto;height:auto;max-height:62vh;object-fit:contain;background:#f3f1ea}
+.kid-photos figcaption{font-size:16px;color:var(--ink);padding:8px 2px 0;line-height:1.45}.kid-photos figcaption b{display:block;font-size:17px}
+.kid .kid-photos figcaption{font-size:19px}
+.photo-credit{font-size:12.5px;color:var(--muted);margin:4px 2px 0;line-height:1.4;overflow-wrap:anywhere}.photo-credit a{color:inherit}
+.photo-rights{font-size:12.5px;margin-top:12px}
+.stroller-note,.van-card{margin:14px 0;padding:12px 14px;border-radius:12px;background:#f4f1e6;border:1px solid #e3d9c4}
+.stroller-note h3,.van-card h3{font:700 17px var(--sans);margin:0 0 4px}
+.van-plate b{font-size:20px}.van-memo{white-space:pre-wrap;overflow-wrap:anywhere}
+.van-card textarea{width:100%;font:inherit;padding:8px}
+.ate-box{margin-top:10px}.ate-days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.ate-days button{min-height:48px;border:1.5px solid #c9d3c8;border-radius:10px;background:#fff;font:700 15px var(--sans);color:var(--ink)}
+.ate-days button small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.ate-days button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}.ate-days button[aria-pressed="true"] small{color:#dfe9e2}
+.ate-row{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.ate-row input{width:26px;height:26px;flex-shrink:0;accent-color:var(--green)}
+.ate-row span{flex:1;min-width:0}.ate-row b{display:block;font:700 16px var(--sans);overflow-wrap:anywhere}.ate-row small{display:block;font-size:13px;color:var(--muted)}
+.ate-row em{font-style:normal;font-size:14px;color:var(--green);font-weight:700;white-space:nowrap}
+.home-off{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}.home-pre{min-height:48px}
+.kid-palette{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.kid-palette button{width:auto;height:auto;min-height:56px;border-radius:12px;border:2px solid transparent;background:#fff;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.kid-palette button i{display:block;width:34px;height:34px;border-radius:50%;border:2px solid #8b8573}
+.kid-palette button span{font-size:12.5px;color:var(--ink);line-height:1.1}
+.kid-palette button[aria-pressed="true"]{outline:none;border-color:#22544c;background:#edf1e8}
+.kid-palette button[aria-pressed="true"] span::before{content:"✓ ";font-weight:700}
+.kid-eraser[aria-pressed="true"]{background:#22544c;color:#fff}
+.kid-picked{font-size:15px;font-weight:700;margin:8px 0 6px}
+.kid-langs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.kid-langs button{min-height:52px;border-radius:12px;border:2px solid #22544c;background:#fff;color:#22544c;font:700 15px var(--sans);padding:2px 4px;overflow-wrap:anywhere}
+.kid-langs button[aria-pressed="true"]{background:#22544c;color:#fff}
+.speech-show{margin-top:6px}.speech-big{font:700 26px/1.4 var(--sans);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;padding:8px 0}
+.speech-show[hidden]{display:none}
+.kid-langs button{font-size:14px;word-break:keep-all}

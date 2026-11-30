@@ -734,9 +734,9 @@ function placeInfo(id){
 let currentReading = null;
 let speechSeq = 0;
 const SPEECH_WAIT_MS = 5000, SPEECH_START_MS = 4000;
-const speechHelp = '휴대폰 설정에서 “텍스트 음성 변환”을 검색해 보세요. 음성 데이터 목록에 중국어(중국)가 있으면 내려받은 뒤 여행수첩으로 돌아와 다시 시도해 주세요. 메뉴 이름은 휴대폰마다 조금 달라요.';
+const speechHelp = '기종에 따라 메뉴 이름이 달라요. 휴대폰 설정에서 “텍스트 음성 변환”을 검색해 보세요. 음성 데이터 목록에 중국어(중국)가 있으면 내려받은 뒤 여행수첩으로 돌아와 다시 시도해 주세요. 메뉴 이름은 휴대폰마다 조금 달라요.';
 function speechControls(text) {
-  return '<div class="speech-actions"><button type="button" class="btn" data-speak="'+H(text)+'" aria-pressed="false">중국어로 듣기</button><span class="speech-status" role="status"></span><button type="button" class="lite speech-retry" data-speak-retry hidden>다시 시도</button><details class="speech-help" hidden><summary>중국어 음성 설정 방법</summary><p>'+H(speechHelp)+'</p></details></div>';
+  return '<div class="speech-actions"><button type="button" class="btn" data-speak="'+H(text)+'" aria-pressed="false">중국어로 듣기</button><span class="speech-status" role="status"></span><button type="button" class="lite speech-retry" data-speak-retry hidden>다시 시도</button><details class="speech-help" hidden><summary>음성 설정 도움말</summary><p>'+H(speechHelp)+'</p></details></div>';
 }
 function selectMandarin(voices) {
   const tags=['zh-cn','zh-hans-cn','cmn-cn','cmn-hans-cn','zh-hans','cmn','zh','zh-sg','zh-hans-sg','cmn-hans'];
@@ -749,9 +749,7 @@ function selectMandarin(voices) {
 }
 /* 듣지 못할 때의 안내: 주문서 화면과 그 밖의 회화를 구분해요 */
 function speechFallback(button) {
-  return button.closest('.sheetbody')?.querySelector('.order-slip')
-    ? '지금은 중국어를 읽어 드릴 수 없어요. 화면의 주문서를 직원에게 보여주세요.'
-    : '지금은 중국어를 읽어 드릴 수 없어요. 이 문장을 직원에게 보여주세요.';
+  return '이 휴대폰에서는 지금 중국어를 읽어 드릴 수 없어요. 아래 중국어를 직원에게 보여주세요.';
 }
 function speechUI(button, state, message) {
   const box=button.parentElement;
@@ -763,6 +761,10 @@ function speechUI(button, state, message) {
   if(status)status.textContent=message||'';
   if(retry)retry.hidden=!(state==='novoice'||state==='starterror');
   if(help)help.hidden=!failed;
+  /* 읽어 주지 못할 때는 바로 아래에 큰 중국어 문장과 복사 버튼을 보여줘요 */
+  let show=box.querySelector('.speech-show');
+  if(failed&&!show){show=document.createElement('div');show.className='speech-show';show.innerHTML='<div class="speech-big" lang="zh-CN"></div><button type="button" class="btn subbtn" data-act="copy">중국어 복사</button>';show.querySelector('.speech-big').textContent=button.dataset.speak;show.querySelector('button').dataset.id=button.dataset.speak;(status||button).after(show);}
+  if(show)show.hidden=!failed;
 }
 function stopReading(state='idle', message='') {
   if (!currentReading) return;
@@ -779,7 +781,7 @@ function readMandarin(button) {
   if(wasPlaying)return;
   const engine=window.speechSynthesis;
   if(!engine || !window.SpeechSynthesisUtterance){
-    speechUI(button,'unsupported','이 브라우저는 음성 읽기를 지원하지 않아요. '+speechFallback(button).replace('지금은 중국어를 읽어 드릴 수 없어요. ',''));
+    speechUI(button,'unsupported','이 브라우저는 음성 읽기를 지원하지 않아요. '+'아래 중국어를 직원에게 보여주세요.');
     return;
   }
   const parts=button.dataset.speak.trim().replace(/　2([份只])/g,' 两$1').split(/\n+/).filter(Boolean);
@@ -828,7 +830,7 @@ function recheckMandarin(box) {
   let voice=null;
   try{voice=selectMandarin(engine.getVoices());}catch{}
   if(voice)speechUI(button,'idle','중국어 음성을 찾았어요. ‘중국어로 듣기’를 눌러 주세요.');
-  else speechUI(button,'novoice','아직 기기에서 중국어 음성을 찾지 못했어요. '+speechFallback(button).replace('지금은 중국어를 읽어 드릴 수 없어요. ',''));
+  else speechUI(button,'novoice','아직 기기에서 중국어 음성을 찾지 못했어요. '+'아래 중국어를 직원에게 보여주세요.');
 }
 // 첫 탭 전에 브라우저가 설치된 음성을 미리 읽도록 요청해요.
 try{window.speechSynthesis?.getVoices();}catch{}
@@ -1073,7 +1075,7 @@ function heightGuide(group) {
   const list=parkRides.filter(ride=>group==='tall'?ride.min>90 && ride.min<=110:group==='later'?ride.min>110:ride.min<=90);
   const tabs=parkFilters.map(([key,label])=>'<button class="field-shortcut" aria-pressed="'+(key===group)+'" data-act="rideFilter" data-id="'+key+'">'+H(label)+'</button>').join('');
   const cards=list.map(ride=>{
-    const height=ride.min?ride.min+'cm 이상':'키 제한 없음';
+    const height=ride.min?'키 '+ride.min+'cm부터 탈 수 있어요':'키 제한 없이 탈 수 있어요';
     return '<details class="park-ride"><summary><strong>'+H(ride.ko)+'</strong><small>'+H(ride.area)+' · '+height+'</small></summary><p>'+H(ride.feel)+'</p><p lang="zh-CN">'+H(ride.cn)+'</p>'+btn('copy',ride.cn,'중국어 이름 복사','lite')+sourceLinks(guideSources(ride.ref),'놀이기구 정보 출처')+'</details>';
   }).join('');
   return '<span class="kicker">상하이 디즈니랜드 · 12월 28일</span><h2>키별 놀이기구</h2><p>90cm 두 명 · 110cm 한 명</p><div class="park-filters" role="group" aria-label="탑승 키 기준">'+tabs+'</div><p class="muted">만 7세 미만은 만 16세 이상과 함께 타요. 입구에서 키와 동반 좌석을 확인해 주세요.</p>'+(group==='later'?'<p class="note">우리 아이들 키로는 이번에 타기 어려워요.</p>':'')+cards+sourceLinks(guideSources('parkRules'),'탑승 기준 출처');

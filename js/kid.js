@@ -1,6 +1,19 @@
-/* 아이용 장소 화면: 사진 넘기기 · 한국어 이야기 듣기 · 눌러서 색칠하기 · 단어 따라쓰기 */
-const kidColors = [["#e4572e", "빨강"], ["#f3a712", "노랑"], ["#4f9d69", "초록"], ["#3d7ea6", "파랑"], ["#8e5fa8", "보라"], ["#ffffff", "지우개"]];
-let kidColor = kidColors[0][0], kidPhoto = 0;
+/* 아이용 장소 화면: 사진 넘기기 · 한국어 이야기 듣기 · 눌러서 색칠하기(20색+지우개) · 세 언어 따라쓰기
+   사진·음성·놀이는 따로 판정해요. 사진만 있는 곳은 사진과 ‘어른용 안내 보기’를 보여줘요. */
+const kidColors = [
+  ["#e4572e", "빨강"], ["#f0703a", "주홍"], ["#f39a1e", "주황"], ["#f7c59f", "살구"], ["#f6d743", "노랑"],
+  ["#a8d05a", "연두"], ["#4f9d69", "초록"], ["#1f8a8a", "청록"], ["#7fd6c2", "민트"], ["#8ecdf0", "하늘"],
+  ["#3d7ea6", "파랑"], ["#27408b", "남색"], ["#8e5fa8", "보라"], ["#c7a6e0", "연보라"], ["#f4a6c6", "분홍"],
+  ["#d6457f", "진분홍"], ["#8a5a3c", "갈색"], ["#c9a55a", "황토"], ["#9aa0a6", "회색"], ["#1b1b1b", "검정"]
+];
+const KID_ERASER = "eraser";
+const traceLangs = [["ko", "한글"], ["en", "영어"], ["zh", "중국어"]];
+/* 같은 상세를 보는 동안 유지하는 상태(언어를 바꿔도 사진·색칠·획이 남아요) */
+let kidColor = kidColors[0][0], kidPhoto = 0, kidLang = "ko", kidStrokes = {}, kidBase = null;
+/* 아이가 소리 내 읽기 좋은 장소 소개 */
+const kidIntro = {
+  gov: "이곳은 대한민국 임시정부가 상하이에서 활동하던 청사예요. 독립운동가들이 이곳에 모여 우리나라의 독립을 준비했어요."
+};
 
 /* 자료 종류(photo · audio · coloring)와 상태에 맞는 임시 표시 */
 function kidBadge(kind, status) {
@@ -12,27 +25,45 @@ function kidBadge(kind, status) {
   })[kind];
   return text ? '<span class="kid-badge" data-kind="' + kind + '">' + text + '</span>' : "";
 }
+const kidWords = m => m.words || (m.word ? { ko: m.word } : null);
+const hasKidStuff = id => !!(placeMedia[id] || (typeof placePhotos !== "undefined" && placePhotos[id]));
+
+function kidPhotosHTML(id) {
+  const ids = (typeof placePhotos !== "undefined" && placePhotos[id]) || [];
+  if (!ids.length) return "";
+  const many = ids.length > 1;
+  return '<section class="kid-card" aria-label="사진"><div class="kid-photos" id="kidPhotos">' + ids.map((pid, i) => { const p = photoBank[pid]; return '<figure><img src="' + H(p.file) + '" alt="' + H(p.alt) + '" width="' + p.w + '" height="' + p.h + '" draggable="false"' + (i ? ' loading="lazy"' : "") + '><figcaption><b>' + H(p.label) + '</b>' + H(p.child || p.adult) + '</figcaption>' + photoCredit(p) + '</figure>'; }).join("") + '</div>' +
+    (many ? '<div class="kid-row"><button class="kid-btn" data-act="kidPhoto" data-id="-1" aria-label="이전 사진">◀ 이전</button><b id="kidPhotoCount" aria-live="polite">1 / ' + ids.length + '</b><button class="kid-btn" data-act="kidPhoto" data-id="1" aria-label="다음 사진">다음 ▶</button></div>' : '<b id="kidPhotoCount" hidden>1 / 1</b>') + '</section>';
+}
 
 function kidSheet(id) {
-  const x = byId[id], m = placeMedia[id];
+  const x = byId[id], m = placeMedia[id], photos = kidPhotosHTML(id);
+  const adultBtn = '<div class="btns">' + btn("adult", id, "어른용 안내 보기", m ? "btn subbtn" : "btn") + '</div>';
   if (!m) {
-    return '<div class="kid"><h2 class="kid-title">' + H(x.name) + '</h2><p class="kid-lede">' + H(x.desc) + '</p><p class="note">이 장소의 사진과 이야기는 아직 준비 중이에요.</p><div class="btns">' + btn("adult", id, "어른용 안내 보기") + '</div></div>';
+    const intro = '<p class="kid-lede">' + H(kidIntro[id] || x.desc) + '</p>';
+    if (photos) return '<div class="kid"><h2 class="kid-title">' + H(x.name) + '</h2>' + intro + photos + adultBtn + '</div>';
+    return '<div class="kid"><h2 class="kid-title">' + H(x.name) + '</h2>' + intro + '<p class="note">이 장소의 사진과 이야기는 아직 준비 중이에요.</p>' + adultBtn + '</div>';
   }
-  let html = '<div class="kid"><h2 class="kid-title">' + H(m.title || x.name) + '</h2>';
-  if (!(m.photos && m.photos.length) && !m.audio) html += '<p class="note">사진과 이야기는 준비 중이에요. 오늘은 색칠과 따라쓰기를 해 봐요.</p>';
-  if (m.photos && m.photos.length) {
-    html += '<section class="kid-card" aria-label="사진"><div class="kid-photos" id="kidPhotos">' + m.photos.map((p, i) => '<figure><img src="' + H(p.src) + '" alt="' + H(p.caption || (m.title + " 사진 " + (i + 1))) + '" draggable="false">' + kidBadge("photo", p.status) + '<figcaption>' + H(p.caption || "") + (p.credit ? ' · <span class="kid-credit">출처: ' + H(p.credit) + '</span>' : "") + '</figcaption></figure>').join("") + '</div><div class="kid-row"><button class="kid-btn" data-act="kidPhoto" data-id="-1" aria-label="이전 사진">◀ 이전</button><b id="kidPhotoCount" aria-live="polite">1 / ' + m.photos.length + '</b><button class="kid-btn" data-act="kidPhoto" data-id="1" aria-label="다음 사진">다음 ▶</button></div></section>';
-  }
+  let html = '<div class="kid"><h2 class="kid-title">' + H(m.title || x.name) + '</h2>' + photos;
   if (m.audio) {
     html += '<section class="kid-card" aria-label="이야기 듣기"><h3>이야기 듣기</h3>' + kidBadge("audio", m.audio.status) + '<p class="kid-story">' + H(m.audio.text) + '</p><audio id="kidAudio" preload="auto" src="' + H(m.audio.src) + '"></audio><div class="kid-row"><button class="kid-btn kid-main" data-act="kidPlay" data-id="" id="kidPlayBtn" aria-pressed="false">▶ 듣기</button><button class="kid-btn" data-act="kidReplay" data-id="">처음부터 다시 듣기</button></div><p class="kid-status" id="kidAudioStatus" role="status"></p></section>';
   }
   if (m.coloring) {
-    html += '<section class="kid-card" aria-label="색칠하기"><h3>색칠하기</h3>' + kidBadge("coloring", m.coloring.status) + '<p class="kid-story">' + H(m.coloring.hint || "색을 고르고 그림을 눌러 보세요.") + '</p><canvas id="kidColoring" class="kid-canvas" width="' + ((m.coloring.size || [800, 600])[0]) + '" height="' + ((m.coloring.size || [800, 600])[1]) + '" data-src="' + H(m.coloring.src) + '" role="img" aria-label="색칠 도안. 아래의 색과 칠할 곳 버튼으로도 칠할 수 있어요"></canvas><div class="kid-palette" role="group" aria-label="색 고르기">' + kidColors.map(([c, n]) => '<button data-act="kidColor" data-id="' + c + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (c === kidColor) + '" style="background:' + c + '"></button>').join("") + '</div>' + (m.coloring.regions && m.coloring.regions.length ? '<div class="kid-regions" role="group" aria-label="칠할 곳 고르기">' + m.coloring.regions.map((r, i) => '<button class="kid-region" data-act="kidFill" data-id="' + i + '">' + H(r.name) + '</button>').join("") + '</div>' : "") + '<p class="kid-status" id="kidFillStatus" role="status"></p><div class="kid-row"><button class="kid-btn" data-act="kidResetColoring" data-id="">처음부터 다시 칠하기</button></div></section>';
+    const size = m.coloring.size || [800, 600];
+    html += '<section class="kid-card" aria-label="색칠하기"><h3>색칠하기</h3>' + kidBadge("coloring", m.coloring.status) + '<p class="kid-story">' + H(m.coloring.hint || "색을 고르고 그림을 눌러 보세요.") + '</p><canvas id="kidColoring" class="kid-canvas" width="' + size[0] + '" height="' + size[1] + '" data-src="' + H(m.coloring.src) + '" role="img" aria-label="색칠 도안. 아래의 색과 칠할 곳 버튼으로도 칠할 수 있어요"></canvas>' +
+      '<p class="kid-picked" id="kidPicked" aria-live="polite">고른 색: ' + H((kidColors.find(c => c[0] === kidColor) || ["", "지우개"])[1]) + '</p>' +
+      '<div class="kid-palette" role="group" aria-label="색 고르기">' + kidColors.map(([c, n]) => '<button data-act="kidColor" data-id="' + c + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (c === kidColor) + '"><i style="background:' + c + '"></i><span>' + n + '</span></button>').join("") + '</div>' +
+      '<div class="kid-row"><button class="kid-btn kid-eraser" data-act="kidColor" data-id="' + KID_ERASER + '" aria-pressed="' + (kidColor === KID_ERASER) + '">지우개</button><button class="kid-btn" data-act="kidResetColoring" data-id="">처음부터 다시 칠하기</button></div>' +
+      (m.coloring.regions && m.coloring.regions.length ? '<div class="kid-regions" role="group" aria-label="칠할 곳 고르기">' + m.coloring.regions.map((r, i) => '<button class="kid-region" data-act="kidFill" data-id="' + i + '">' + H(r.name) + '</button>').join("") + '</div>' : "") + '<p class="kid-status" id="kidFillStatus" role="status"></p></section>';
   }
-  if (m.word) {
-    html += '<section class="kid-card" aria-label="따라쓰기"><h3>‘' + H(m.word) + '’ 따라 쓰기</h3><p class="kid-story">손가락으로 글자를 따라 써 보세요.</p><canvas id="kidTrace" class="kid-canvas kid-trace" width="800" height="440" data-word="' + H(m.word) + '" role="img" aria-label="' + H(m.word) + ' 따라쓰기 판"></canvas><div class="kid-row"><button class="kid-btn" data-act="kidResetTrace" data-id="">지우고 다시 쓰기</button></div></section>';
+  const words = kidWords(m);
+  if (words) {
+    const langs = traceLangs.filter(([k]) => words[k]);
+    html += '<section class="kid-card" aria-label="따라쓰기"><h3>따라 쓰기</h3><p class="kid-story">손가락으로 글자를 따라 써 보세요.</p>' +
+      (langs.length > 1 ? '<div class="kid-langs" role="group" aria-label="따라 쓸 글자">' + langs.map(([k, n]) => '<button data-act="kidLang" data-id="' + k + '" aria-pressed="' + (k === kidLang) + '" lang="' + (k === "zh" ? "zh-CN" : k) + '">' + n + ' · ' + H(words[k]) + '</button>').join("") + '</div>' : "") +
+      '<canvas id="kidTrace" class="kid-canvas kid-trace" width="800" height="440" role="img" aria-label="따라쓰기 판"></canvas><div class="kid-row"><button class="kid-btn" data-act="kidResetTrace" data-id="">지우고 다시 쓰기</button></div></section>';
   }
-  return html + '<div class="btns">' + btn("adult", id, "어른용 안내 보기", "btn subbtn") + '</div></div>';
+  return html + adultBtn + '</div>';
 }
 
 function stopKidAudio() { const a = el("kidAudio"); if (a) { try { a.pause(); } catch {} } }
@@ -64,47 +95,57 @@ function kidGoPhoto(delta) {
   el("kidPhotoCount").textContent = (kidPhoto + 1) + " / " + n;
 }
 
+function kidPickColor(id) {
+  kidColor = id;
+  el("body").querySelectorAll('[data-act="kidColor"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  const p = el("kidPicked"); if (p) p.textContent = "고른 색: " + (id === KID_ERASER ? "지우개" : (kidColors.find(c => c[0] === id) || ["", ""])[1]);
+}
+
 function drawColoring() {
   const c = el("kidColoring"); if (!c) return;
   const ctx = c.getContext("2d", { willReadFrequently: true }), img = new Image();
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
-  c.dataset.ready = "0";
+  c.dataset.ready = "0"; kidBase = null;
   img.onload = () => {
     const r = Math.min(c.width / img.width, c.height / img.height), w = img.width * r, h = img.height * r;
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    try { kidBase = ctx.getImageData(0, 0, c.width, c.height); } catch { kidBase = null; }   // 원본 도안(윤곽·영역 판정용)
     c.dataset.ready = "1";
   };
   img.onerror = () => { ctx.fillStyle = "#596860"; ctx.font = "32px sans-serif"; ctx.textAlign = "center"; ctx.fillText("도안을 열지 못했어요", c.width / 2, c.height / 2); };
   img.src = c.dataset.src;
 }
 
-/* 누른 자리와 이어진 밝은 영역을 고른 색으로 채워요. 검은 선에서 멈추므로 PNG 선화 도안도 그대로 쓸 수 있어요. */
-function floodFill(c, px, py, hex) {
-  const ctx = c.getContext("2d", { willReadFrequently: true }), w = c.width, h = c.height;
-  let image;
-  try { image = ctx.getImageData(0, 0, w, h); } catch { return false; }
-  const d = image.data, at = (x, y) => (y * w + x) * 4;
-  const s = at(px, py), sr = d[s], sg = d[s + 1], sb = d[s + 2];
-  if (sr + sg + sb < 240) return false;
-  const fr = parseInt(hex.slice(1, 3), 16), fg = parseInt(hex.slice(3, 5), 16), fb = parseInt(hex.slice(5, 7), 16);
-  if (Math.abs(sr - fr) + Math.abs(sg - fg) + Math.abs(sb - fb) < 12) return false;
-  const near = i => Math.abs(d[i] - sr) + Math.abs(d[i + 1] - sg) + Math.abs(d[i + 2] - sb) < 150;
+/* 누른 자리가 속한 영역을 '원본 도안'에서 찾아 칠해요. 그래서 검정·남색으로 칠한 곳도 다시 칠할 수 있고,
+   지우개는 그 영역만 원래 도안으로 되돌려요. 윤곽선과 다른 영역은 건드리지 않아요. */
+function floodFill(c, px, py, color) {
+  if (!kidBase) return false;
+  const ctx = c.getContext("2d", { willReadFrequently: true }), w = c.width, h = c.height, b = kidBase.data;
+  const light = i => b[i] + b[i + 1] + b[i + 2] > 380;
+  const at = (x, y) => (y * w + x) * 4;
+  if (!light(at(px, py))) return false;
+  const image = ctx.getImageData(0, 0, w, h), d = image.data;
+  const erase = color === KID_ERASER;
+  const fr = erase ? 0 : parseInt(color.slice(1, 3), 16), fg = erase ? 0 : parseInt(color.slice(3, 5), 16), fb = erase ? 0 : parseInt(color.slice(5, 7), 16);
   const seen = new Uint8Array(w * h), stack = [px, py];
+  let changed = false;
   while (stack.length) {
     const y = stack.pop(), x0 = stack.pop();
     let x = x0;
-    while (x >= 0 && !seen[y * w + x] && near(at(x, y))) x--;
+    while (x >= 0 && !seen[y * w + x] && light(at(x, y))) x--;
     x++;
     let up = false, down = false;
-    for (; x < w && !seen[y * w + x] && near(at(x, y)); x++) {
-      const i = at(x, y); d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255; seen[y * w + x] = 1;
-      if (y > 0) { const ok = !seen[(y - 1) * w + x] && near(at(x, y - 1)); if (ok && !up) stack.push(x, y - 1); up = ok; }
-      if (y < h - 1) { const ok = !seen[(y + 1) * w + x] && near(at(x, y + 1)); if (ok && !down) stack.push(x, y + 1); down = ok; }
+    for (; x < w && !seen[y * w + x] && light(at(x, y)); x++) {
+      const i = at(x, y), r = erase ? b[i] : fr, g = erase ? b[i + 1] : fg, bl = erase ? b[i + 2] : fb;
+      if (d[i] !== r || d[i + 1] !== g || d[i + 2] !== bl) changed = true;
+      d[i] = r; d[i + 1] = g; d[i + 2] = bl; d[i + 3] = 255; seen[y * w + x] = 1;
+      if (y > 0) { const ok = !seen[(y - 1) * w + x] && light(at(x, y - 1)); if (ok && !up) stack.push(x, y - 1); up = ok; }
+      if (y < h - 1) { const ok = !seen[(y + 1) * w + x] && light(at(x, y + 1)); if (ok && !down) stack.push(x, y + 1); down = ok; }
     }
   }
   ctx.putImageData(image, 0, 0);
-  return true;
+  return changed;
 }
 
 /* 이름으로 고른 영역을 지금 고른 색으로 칠해요(키보드·화면 낭독용) */
@@ -114,36 +155,52 @@ function kidFillRegion(index) {
   if (!c || !r) return;
   const say = t => { const s = el("kidFillStatus"); if (s) s.textContent = t; };
   if (c.dataset.ready !== "1") { say("도안을 여는 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }
-  const x = Math.round(r.x), y = Math.round(r.y);
-  const name = (kidColors.find(k => k[0] === kidColor) || ["", "고른 색"])[1];
-  if (floodFill(c, x, y, kidColor)) { c.dataset.fills = String(Number(c.dataset.fills || 0) + 1); say(r.name + ": " + name + " 색으로 칠했어요."); }
-  else say(r.name + ": 이미 " + name + " 색이에요.");
+  const erase = kidColor === KID_ERASER, name = erase ? "" : (kidColors.find(k => k[0] === kidColor) || ["", "고른 색"])[1];
+  if (floodFill(c, Math.round(r.x), Math.round(r.y), kidColor)) { c.dataset.fills = String(Number(c.dataset.fills || 0) + 1); say(erase ? r.name + ": 지웠어요." : r.name + ": " + name + " 색으로 칠했어요."); }
+  else say(erase ? r.name + ": 지울 색이 없어요." : r.name + ": 이미 " + name + " 색이에요.");
 }
 
+const kidTraceWord = () => { const m = sheet && placeMedia[sheet[1]]; const w = m && kidWords(m); return w ? (w[kidLang] || w.ko || "") : ""; };
+/* 본보기 글자를 판 안에 잘리지 않게 맞춰 그리고, 그 언어에서 아이가 쓴 획을 다시 그려요 */
 function drawTraceGuide() {
   const c = el("kidTrace"); if (!c) return;
-  const ctx = c.getContext("2d"), word = c.dataset.word;
+  const ctx = c.getContext("2d"), word = kidTraceWord();
   ctx.setLineDash([]);
   ctx.fillStyle = "#fffdf6"; ctx.fillRect(0, 0, c.width, c.height);
   ctx.strokeStyle = "#e6dfcb"; ctx.lineWidth = 3; ctx.setLineDash([14, 12]);
   ctx.beginPath(); ctx.moveTo(0, c.height / 2); ctx.lineTo(c.width, c.height / 2); ctx.stroke();
-  const size = Math.min(320, Math.floor((c.width - 60) / Math.max(1, [...word].length)));
-  ctx.font = "700 " + size + "px 'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','NanumGothic',sans-serif";
+  const family = "'Noto Sans KR','Noto Sans CJK KR','Noto Sans SC','Noto Sans CJK SC','Malgun Gothic','NanumGothic','WenQuanYi Zen Hei',sans-serif";
+  let size = 320;
+  ctx.font = "700 " + size + "px " + family;
+  const wide = ctx.measureText(word).width;
+  if (wide > c.width - 80) size = Math.floor(size * (c.width - 80) / wide);
+  ctx.font = "700 " + size + "px " + family;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillStyle = "#ece6d4"; ctx.fillText(word, c.width / 2, c.height / 2 + size * 0.04);
   ctx.strokeStyle = "#b9ae90"; ctx.lineWidth = 4; ctx.setLineDash([10, 10]);
   ctx.strokeText(word, c.width / 2, c.height / 2 + size * 0.04);
   ctx.setLineDash([]);
-  c.dataset.strokes = "0";
+  c.dataset.lang = kidLang; c.dataset.word = word; c.dataset.fit = String(ctx.measureText(word).width <= c.width - 40);
+  const strokes = kidStrokes[kidLang] || [];
+  c.dataset.strokes = String(strokes.length);
+  ctx.strokeStyle = "#a23b29"; ctx.lineWidth = 26; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const s of strokes) { ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]); for (const p of s) ctx.lineTo(p[0], p[1]); if (s.length === 1) ctx.lineTo(s[0][0] + 0.1, s[0][1]); ctx.stroke(); }
 }
+function kidSetLang(lang) {
+  kidLang = lang;
+  el("body").querySelectorAll('[data-act="kidLang"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === lang)));
+  drawTraceGuide();
+}
+function kidResetTrace() { kidStrokes[kidLang] = []; drawTraceGuide(); }
 
 function canvasPoint(c, e) {
   const r = c.getBoundingClientRect();
   return [Math.max(0, Math.min(c.width - 1, Math.round((e.clientX - r.left) * c.width / r.width))), Math.max(0, Math.min(c.height - 1, Math.round((e.clientY - r.top) * c.height / r.height)))];
 }
 
-function initKid() {
-  kidPhoto = 0;
+/* fresh=true: 상세를 새로 열었을 때(사진 번호·언어·획을 처음으로). 새로고침·복귀로 다시 그릴 때도 같은 함수를 써요. */
+function initKid(fresh) {
+  if (fresh) { kidPhoto = 0; kidLang = "ko"; kidStrokes = {}; }
   const a = el("kidAudio");
   if (a) ["play", "pause", "ended", "error", "playing"].forEach(t => a.addEventListener(t, kidAudioUI));
   const photos = el("kidPhotos");
@@ -164,10 +221,10 @@ function initKid() {
   if (tr) {
     drawTraceGuide();
     const ctx = tr.getContext("2d");
-    let last = null;
+    let cur = null;
     const line = (p, q) => { ctx.strokeStyle = "#a23b29"; ctx.lineWidth = 26; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); };
-    tr.addEventListener("pointerdown", e => { e.preventDefault(); try { tr.setPointerCapture(e.pointerId); } catch {} last = canvasPoint(tr, e); line(last, [last[0] + 0.1, last[1]]); tr.dataset.strokes = String(Number(tr.dataset.strokes || 0) + 1); });
-    tr.addEventListener("pointermove", e => { if (!last) return; e.preventDefault(); const p = canvasPoint(tr, e); line(last, p); last = p; });
-    ["pointerup", "pointercancel", "pointerleave"].forEach(t => tr.addEventListener(t, () => { last = null; }));
+    tr.addEventListener("pointerdown", e => { e.preventDefault(); try { tr.setPointerCapture(e.pointerId); } catch {} const p = canvasPoint(tr, e); cur = [p]; (kidStrokes[kidLang] = kidStrokes[kidLang] || []).push(cur); line(p, [p[0] + 0.1, p[1]]); tr.dataset.strokes = String(kidStrokes[kidLang].length); });
+    tr.addEventListener("pointermove", e => { if (!cur) return; e.preventDefault(); const p = canvasPoint(tr, e); line(cur[cur.length - 1], p); cur.push(p); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(t => tr.addEventListener(t, () => { cur = null; }));
   }
 }

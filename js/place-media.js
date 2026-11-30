@@ -39,12 +39,8 @@ const iconFiles = {
 const placeMedia = {
   maglev: {
     title: "자기부상열차",
-    word: "기차",
-    photos: [
-      { src: "media/places/maglev/photo-1.svg", status: "test", caption: "테스트 그림 1", credit: "" },
-      { src: "media/places/maglev/photo-2.svg", status: "test", caption: "테스트 그림 2", credit: "" },
-      { src: "media/places/maglev/photo-3.svg", status: "test", caption: "테스트 그림 3", credit: "" }
-    ],
+    /* 사진은 js/photos.js의 placePhotos.maglev(실제 사진 4장)를 써요 */
+    words: { ko: "기차", en: "train", zh: "火车" },
     audio: {
       src: "media/places/maglev/story-ko.mp3",
       status: "sample",

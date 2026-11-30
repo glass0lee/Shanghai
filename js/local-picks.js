@@ -33,4 +33,4 @@ for (const id of ["dinner1", "nanjing"]) placeGuides[id].places = [...(placeGuid
 const pickAct = id => food[id] ? "food" : "near";
 const picksForStop = stopId => extraPicks.filter(p => p.stops.includes(stopId));
 /* 홈 검색에서 쓰는 추가 별칭 */
-const searchAliases = { lamb: ["양꼬치", "헌지우이첸", "헌지우이치엔", "옛날옛적에", "很久以前羊肉串"] };
+const searchAliases = { ytGrand: ["상하이 그랜드마더", "그랜드마더", "Shanghai Grandmother"], lamb: ["양꼬치", "헌지우이첸", "헌지우이치엔", "옛날옛적에", "很久以前羊肉串"] };
