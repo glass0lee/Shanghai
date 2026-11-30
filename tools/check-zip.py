@@ -23,8 +23,10 @@ bad = [p for p in paths if p.endswith(".md") or p.startswith(("tools/", "test-re
 check("필수 오프라인 목록", "문서·tools·test-results가 섞이지 않음", bad or "%d개, 섞인 파일 0개" % len(paths), not bad)
 wrong = [f["path"] for f in pre["files"] if not os.path.exists(os.path.join(root, f["path"])) or hashlib.sha256(open(os.path.join(root, f["path"]), "rb").read()).hexdigest() != f["sha256"]]
 check("목록의 해시", "ZIP 안의 파일과 모두 일치", wrong or "불일치 0개 (버전 %s)" % pre["version"], not wrong)
-res = os.path.join(root, "test-results", "RESULTS.md")
-check("실행 결과 파일", "test-results/RESULTS.md와 화면 캡처 포함", "%s, PNG %d개" % (os.path.exists(res), len([n for n in names if n.startswith("shanghai-trip/test-results/") and n.endswith(".png")])), os.path.exists(res))
+import glob
+runs = sorted(glob.glob(os.path.join(root, "test-results", "run-*", "RESULTS.md")))
+res = runs[-1] if runs else os.path.join(root, "test-results", "RESULTS.md")
+check("실행 결과 파일", "test-results/run-*/RESULTS.md 포함(화면 캡처는 별도 ZIP일 수 있음)", "%s, PNG %d개" % (os.path.exists(res), len([n for n in names if n.startswith("shanghai-trip/test-results/") and n.endswith(".png")])), os.path.exists(res))
 out = ["# 배포 ZIP 검사", "", "- 대상: %s (%d바이트)" % (os.path.basename(z), os.path.getsize(z)), "- 방법: Python zipfile로 빈 폴더에 풀어 검사", "", "| 항목 | 기대값 | 관찰값 | 결과 |", "|---|---|---|---|"] + ["| %s | %s | %s | %s |" % r for r in rows]
 print("\n".join(out))
 if len(sys.argv) > 2: open(sys.argv[2], "w", encoding="utf-8").write("\n".join(out) + "\n")

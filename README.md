@@ -1,6 +1,6 @@
 # 상하이 가족 여행수첩 · v2 (검수 보완판)
 
-안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 [test-results/RESULTS.md](test-results/RESULTS.md)에 있어요.
+안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 `test-results/run-<시각>/RESULTS.md`에 있어요.
 
 ## 여는 방법
 
@@ -58,7 +58,13 @@ python3 tools/build-precache.py
 
 ## 테스트 다시 돌리기
 
-Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면 ‘v1을 쓰던 기기 → 수정본 업데이트’ 시험도 함께 돌아요. 결과는 `test-results/`에 다시 써져요.
+Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면 ‘v1을 쓰던 기기 → 수정본 업데이트’ 시험도 함께 돌아요. 결과는 실행할 때마다 `test-results/run-<시각>/`에 새로 써지고 이전 결과는 지우지 않아요. 한국어 문구를 고친 뒤에는 보호 항목이 v1과 같은지도 확인해요.
+
+```bash
+node tools/check-protected.js /path/to/v1/shanghai-trip/js/trip-content.js
+```
+
+배포 묶음은 드라이브 업로드 한도 때문에 셋으로 나눠요. `shanghai-trip-v2.1.zip`(앱·문서·테스트 소스·결과표)과 화면 캡처 ZIP 두 개이고, 각 파일의 크기와 SHA-256은 함께 전달하는 `shanghai-trip-v2.1-MANIFEST.md`에 있어요.
 
 ```bash
 node tools/e2e-offline-test.js /path/to/v1/shanghai-trip

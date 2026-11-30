@@ -53,6 +53,7 @@ function buildSearchIndex() {
   const shopKeys = new Set([...Object.keys(nearbyPlaces), ...Object.keys(food)]);
   shopKeys.forEach(k => {
     if (typeof foodGuides !== "undefined" && foodGuides[k]) return;   // 지역 음식 안내는 독립된 가게로 세지 않아요
+    if (k === "cafe") return;   // '강남제일다루와 주변 찻집'은 강남제일다루 지점 카드 안에서 열어요
     const np = nearbyPlaces[k], f = food[k];
     const title = np ? np[0] : f[0];
     const cn = np ? np[2] : f[1];
@@ -61,7 +62,7 @@ function buildSearchIndex() {
       key: "shop:" + k, type: "shop", act: f ? "food" : "near", id: k, kidId: null,
       title, sub: np ? np[1] : f[2], cn, addr,
       days: [...(shopDays[k] || [])].sort(),
-      aliases: aliasesOf(title, f && f[0], cn)
+      aliases: aliasesOf(title, f && f[0], cn, k === "firstTea" ? "주변 찻집" : "")
     });
   });
   /* 숙소 */
@@ -70,7 +71,7 @@ function buildSearchIndex() {
   days.forEach((d, di) => d.items.forEach(x => {
     entries.push({
       key: "stop:" + x.id, type: "stop", act: "stop", id: x.id, kidId: x.id,
-      title: x.name, sub: d.date + " " + x.time + (x.cn && /[㐀-鿿]/.test(x.cn) ? " · " + x.cn : ""), cn: x.cn, addr: x.addr || "",
+      title: x.name, date: d.date, sub: "", cn: x.cn, addr: x.addr || "",
       days: [di], aliases: aliasesOf(x.name, x.cn !== hotel.cn ? x.cn : "", shortName[x.id], placeMedia[x.id] && placeMedia[x.id].title)
     });
   }));
@@ -88,7 +89,8 @@ function searchPlaces(query) {
     for (const a of e.aliases) { const r = matchRank(a, q); if (r >= 0 && (best < 0 || r < best)) best = r; if (best === 0) break; }
     if (best >= 0) out.push({ e, rank: best });
   }
-  out.sort((a, b) => a.rank - b.rank || a.e.order - b.e.order);
+  /* 정렬: 정확 → 앞부분 → 부분 일치. 같은 등급이면 지점(가게·숙소)을 일정보다 먼저 보여줘요. */
+  out.sort((a, b) => a.rank - b.rank || (a.e.type === "stop") - (b.e.type === "stop") || a.e.order - b.e.order);
   return out.slice(0, 40).map(r => r.e);
 }
 
@@ -98,6 +100,6 @@ function searchResultsHTML(query) {
   if (!list.length) return '<p class="empty" id="searchEmpty">일치하는 장소가 없어요.</p>' + btn("searchClear", "", "검색어 지우기", "btn subbtn");
   return '<p class="muted search-count" id="searchCount">' + list.length + '곳</p>' + list.map(e => {
     const kid = mode === "kid" && e.kidId && placeMedia[e.kidId];
-    return '<button class="listing search-hit" data-act="' + e.act + '" data-id="' + H(e.id) + '" data-key="' + H(e.key) + '"><span class="name"><strong>' + (kid ? '<span class="kidstar" aria-label="아이용 자료 있음">★</span>' : "") + H(e.title) + '</strong><span class="muted">' + H(e.sub) + '</span></span>' + (e.type !== "stop" && e.dayText ? '<span class="count">' + H(e.dayText) + '</span>' : "") + arrow + '</button>';
+    return '<button class="listing search-hit" data-act="' + e.act + '" data-id="' + H(e.id) + '" data-key="' + H(e.key) + '"><span class="name"><strong>' + (kid ? '<span class="kidstar" aria-label="아이용 자료 있음">★</span>' : "") + H(e.title) + '</strong><span class="muted">' + H(e.type === "stop" ? e.date + " " + getTime(byId[e.id]) + (e.cn && /[\u3400-\u9fff]/.test(e.cn) ? " · " + e.cn : "") : e.sub) + '</span></span>' + (e.type !== "stop" && e.dayText ? '<span class="count">' + H(e.dayText) + '</span>' : "") + arrow + '</button>';
   }).join("");
 }

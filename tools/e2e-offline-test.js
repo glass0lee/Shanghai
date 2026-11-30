@@ -12,8 +12,9 @@ const { execFileSync } = require('child_process');
 
 const APP = path.join(__dirname, '..');
 const V1 = process.argv[2] && fs.existsSync(path.join(process.argv[2], 'index.html')) ? path.resolve(process.argv[2]) : null;
-const OUT = path.join(APP, 'test-results');
-fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+/* 실행할 때마다 새 폴더에 써요. 이전 증빙은 지우지 않아요. */
+const OUT = path.join(APP, 'test-results', 'run-' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15));
+fs.mkdirSync(OUT, { recursive: true });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'shtrip-'));
 const PORT = 8765, ORIGIN = `http://localhost:${PORT}`, URL0 = ORIGIN + '/index.html';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -35,6 +36,10 @@ const EXPECT_ART = [
 ];
 const EXPECT_OPTIONAL = ['parade', 'tree', 'caval', 'castle'];
 const EXPECT_MEALS = { lunch1: 2, dinner1: 3, riverlunch: 1, bfc: 1, hotpot: 1, dinner3: 2 };
+/* 02 원고의 웨이수이위안 메뉴에서 옮긴 기대 주문문(새우 2·흰밥 1, 요청 없음) */
+const WEISHUI_ORDER = ['您好，我们想点以下菜品：', '油爆河虾 2份', '米饭 1份', '谢谢！'];
+const MAGLEV_ASK = '请问，磁浮列车售票处怎么走？';
+const orderLines = t => t.split(/\n+/).map(l => l.replace(/[\s\u3000]+/g, ' ').trim()).filter(Boolean);
 const HOTEL_ADDR = '上海市黄浦区山西南路200号';
 const MP3 = 'media/places/maglev/story-ko.mp3', MAP3 = 'media/maps/map3.webp';
 
@@ -169,6 +174,14 @@ async function scenarioA() {
   await page.tap('[data-act=home]'); await page.waitForSelector('[data-act=dates]');
   await navFlow(page, 'E. 메인·뒤로·앞으로·새로고침 (오프라인)');
   await searchFlow(page, 'H. 홈 검색·장소 복사 (오프라인, 360×740)');
+  // 1. 이미 활성 워커가 있는데 이번 등록 호출만 실패하는 경우
+  const pr = await ctx.newPage(); await pr.addInitScript(() => { navigator.serviceWorker.register = () => Promise.reject(new Error('등록 차단(시험)')); });
+  await pr.goto(URL0); await pr.waitForSelector('#placeQuery'); await waitState(pr, ['ready', 'missing', 'failed']).catch(() => {});
+  const cold = await pr.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const w = await askWorker(r.active, 'sh-status', 20000); return { pill: document.getElementById('offlinePill').textContent, worker: w.done + ' / ' + w.total }; });
+  const pp = await panel(pr); const note = await pr.evaluate(() => (document.getElementById('offlineUpdateNote') || {}).textContent || '');
+  rec(G, '오프라인 재실행 + 서비스워커 등록 호출 실패', `다운로드를 누르지 않아도 준비 완료, 워커 ${N} / ${N}와 화면 ${N} / ${N} 일치, 새 버전 확인 실패는 따로 표시, 오류 문구 없음`, `${cold.pill} · 워커 ${cold.worker} · 화면 ${pp.count} · "${note}" · 오류 "${pp.error}"`, cold.pill === '오프라인 준비 완료' && cold.worker === `${N} / ${N}` && pp.count === `${N} / ${N}` && note.includes('확인하지 못했어요') && pp.error === '');
+  await pr.close();
+  await speechTests(ctx, 'S. 중국어 듣기 (오프라인, 모의 음성)');
   rec(G, '오프라인 실행 중 스크립트 오류', '0건', page._errors.length + '건 ' + page._errors.join(' | '), page._errors.length === 0);
   await ctx.close();
 }
@@ -275,14 +288,19 @@ async function searchFlow(page, G) {
   const bar0 = await page.evaluate(() => ({ display: getComputedStyle(document.querySelector('.order-bar')).display, qty: [...document.querySelectorAll('.dish-qty')].map(i => i.value).join(''), btn: Math.round(Math.min(...[...document.querySelectorAll('.stepper button')].map(b => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height)))) }));
   rec(G, '웨이수이위안 새 주문(담기 전)', '모든 수량 0이 보이고 합계 바는 숨김, 수량 버튼 48px 이상', JSON.stringify(bar0), /^0+$/.test(bar0.qty) && bar0.display === 'none' && bar0.btn >= 48);
   const plusW = i => page.tap(`#body button[data-delta="1"][data-index="${i}"]`);
+  await plusW(iS); await sleep(80); const h1 = await page.evaluate(() => document.querySelector('.order-bar').hidden);
+  await page.tap(`#body button[data-delta="-1"][data-index="${iS}"]`); await sleep(80); const h0 = await page.evaluate(() => document.querySelector('.order-bar').hidden);
+  const units = await page.evaluate(() => { const w = document.getElementById('orderUnits').textContent; showSheet('food', 'laoji'); const l = document.getElementById('orderUnits').textContent; showSheet('food', 'weishui'); return w + ' / 라오지탕 ' + l; });
+  rec(G, '주문 바 전환과 단위 표시', '0개 숨김 → 1개 표시 → 다시 0개 숨김(hidden 속성), 라오지탕 단위에 마리 포함', `1개일 때 hidden=${h1}, 다시 0개 hidden=${h0} · ${units}`, h1 === false && h0 === true && units.includes('마리'));
   await plusW(iS); await plusW(iS); await plusW(iR); await sleep(100);
   const bar1 = await page.evaluate(() => { const m = document.getElementById('modal'); m.scrollTop = m.scrollHeight; const bar = document.querySelector('.order-bar').getBoundingClientRect(), last = [...document.querySelectorAll('#body .dining-fold, #body .req-fold')].map(e => e.getBoundingClientRect().bottom); return { text: document.getElementById('orderTotal').textContent, display: getComputedStyle(document.querySelector('.order-bar')).display, barTop: Math.round(bar.top), barBottom: Math.round(bar.bottom), lastBottom: Math.round(Math.max(...last)), vh: innerHeight }; });
   rec(G, '민물새우 2 · 흰밥 1 담기', "하단에 '총 3개 선택 · 점원에게 보여주기', 끝까지 내리면 요청문·출처가 바에 가려지지 않음", JSON.stringify(bar1), bar1.text === '총 3개 선택' && bar1.display !== 'none' && bar1.barBottom <= bar1.vh && bar1.lastBottom <= bar1.barTop + 1);
   await page.evaluate(() => { document.getElementById('modal').scrollTop = 0; });
   await shot(page, G.includes('온라인') ? 'H3-weishui-order-bar' : 'H3-weishui-order-bar-offline');
   await page.tap('#body [data-act=showOrder]'); await page.waitForSelector('.order-text');
-  const order = (await page.textContent('.order-text')).replace(/\s+/g, ' ');
-  rec(G, '웨이수이위안 중국어 주문문', `${menu[iS].cn} 2, ${menu[iR].cn} 1만 (품목 합계 3)`, order, new RegExp(menu[iS].cn + '\\s*2').test(order) && new RegExp(menu[iR].cn + '\\s*1').test(order) && menu.filter((m, i) => i !== iS && i !== iR).every(m => !order.includes(m.cn)));
+  const orderRaw = await page.evaluate(() => document.querySelector('.order-text').innerText);
+  const order = orderRaw.replace(/\s+/g, ' ');
+  rec(G, '웨이수이위안 중국어 주문문(전체 줄 비교)', WEISHUI_ORDER.join(' / '), orderLines(orderRaw).join(' / '), JSON.stringify(orderLines(orderRaw)) === JSON.stringify(WEISHUI_ORDER));
   await page.goBack(); await page.waitForSelector('.dish');
   await page.fill('#body .dish-qty[data-index="' + iS + '"]', '1'); await sleep(100);
   const bar2 = await page.textContent('#orderTotal');
@@ -324,7 +342,126 @@ async function searchFlow(page, G) {
   await closeSheet(page); await page.tap('[data-act=day][data-id="0"]');
   await page.tap('[data-act=home]'); await page.waitForSelector('#placeQuery');
   rec(G, '지도의 홈 → 메인', "검색어 '자기부상'이 남아 있음", await page.inputValue('#placeQuery'), (await page.inputValue('#placeQuery')) === '자기부상');
+  // 4b. 아이용 검색에서 가게를 고르면 준비 안내가 먼저
+  const kw = await type('웨');
+  await page.tap('.search-hit[data-key="shop:weishui"]'); await page.waitForFunction(() => document.getElementById('modal').open);
+  const ki = await page.evaluate(() => ({ sheet: sheet.join('|'), text: document.getElementById('body').textContent, adult: !!document.querySelector('#body [data-act=food][data-id=weishui]') }));
+  await page.tap('#body [data-act=food][data-id=weishui]'); await page.waitForSelector('#body .place-copy');
+  const ka = await page.evaluate(() => sheet.join('|'));
+  rec(G, "아이용에서 '웨' 검색 → 웨이수이위안", "준비 안내와 '어른용 안내 보기'가 먼저, 누르면 food|weishui 상세", `${ki.sheet} · ${ki.text.slice(0, 40)} → ${ka}`, ki.sheet === 'kidinfo|food:weishui' && ki.text.includes('준비 중') && ki.adult && ka === 'food|weishui');
+  await closeSheet(page);
+  await page.tap('[data-act=pick][data-id=adult]');
+  // 4c. 강남제일다루는 지점 카드 한 건
+  const tea = await type('강남제일');
+  await page.tap('.search-hit[data-key="shop:firstTea"]'); await page.waitForFunction(() => document.getElementById('modal').open);
+  const teaIn = await page.evaluate(() => ({ h2: document.querySelector('#body h2').textContent, more: !!document.querySelector('#body [data-act=food][data-id=cafe]') }));
+  await closeSheet(page);
+  const apo = await type('아포');
+  rec(G, "'강남제일' · '아포' 검색", '강남제일다루는 shop:firstTea 한 건(주변 찻집은 그 안에서), 아포차루는 별도 지점', `${tea.join(', ')} · ${JSON.stringify(teaIn)} · ${apo.join(', ')}`, JSON.stringify(tea) === '["shop:firstTea"]' && teaIn.h2 === '강남제일다루' && teaIn.more && apo.includes('shop:apoTea'));
+  const pol = [await type('ㅇㅇㅅ'), await type('차지')];
+  rec(G, "정렬 정책('ㅇㅇㅅ', '차지')", '앞부분이 일치하는 지점을 맨 위에, 다른 일정의 부분 일치는 그 뒤에 표시', pol.map(k => k.join(', ')).join(' / '), pol[0][0] === 'shop:weishui' && pol[1][0] === 'shop:chagee' && pol[0].slice(1).every(k => k.startsWith('stop:')) && pol[1].slice(1).every(k => k.startsWith('stop:')));
+  // 4a. 입력 직후 새로고침
+  await type('웨'); await page.reload(); await page.waitForSelector('#placeQuery');
+  rec(G, "'웨' 입력 직후 새로고침", "검색어 '웨'와 결과가 남음", `"${await page.inputValue('#placeQuery')}" · ${(await keys()).join(', ')}`, (await page.inputValue('#placeQuery')) === '웨' && (await keys()).includes('shop:weishui'));
+  // 3. 바꾼 시각이 지도·시간표·검색에 함께 반영
+  const timeIn = async () => { await type('동방명주'); const s = await page.textContent('.search-hit[data-key="stop:pearl"] .muted'); await page.tap('[data-act=dates]'); await page.waitForSelector('#routeMap'); await page.tap('[data-act=day][data-id="0"]'); const r = await page.evaluate(() => ({ map: document.querySelector('.rm-stop[data-id=pearl] time').textContent, list: document.querySelector('.stop[data-id=pearl] time').textContent })); return { search: s, ...r }; };
+  await page.tap('[data-act=dates]'); await page.waitForSelector('#routeMap'); await page.tap('[data-act=day][data-id="0"]');
+  await page.tap('.stop[data-id=pearl]'); await page.waitForSelector('#edtime', { state: 'attached' });
+  await page.evaluate(() => { document.querySelector('details.edit:has(#edtime)').open = true; }); await page.fill('#edtime', '16:17'); await page.tap('[data-act=saveTime]'); await sleep(200); await closeSheet(page);
+  await page.tap('[data-act=home]'); await page.waitForSelector('#placeQuery');
+  const tm1 = await timeIn();
+  await page.tap('.stop[data-id=pearl]'); await page.waitForSelector('#edtime', { state: 'attached' }); await page.evaluate(() => { document.querySelector('details.edit:has(#edtime)').open = true; }); await page.tap('[data-act=resetTime]'); await sleep(200); await closeSheet(page);
+  await page.tap('[data-act=home]'); await page.waitForSelector('#placeQuery');
+  const tm0 = await timeIn();
+  rec(G, '동방명주 시각을 16:17로 바꾼 뒤 → 원래 시각 복원', '지도·시간표·홈 검색 모두 16:17 → 모두 14:00', `${JSON.stringify(tm1)} → ${JSON.stringify(tm0)}`, tm1.map === "16:17" && tm1.list === "16:17" && tm1.search.includes("16:17") && tm0.map === "14:00" && tm0.list === "14:00" && tm0.search.includes("14:00"));
+  // 2. 마지막으로 본 날짜 이어 열기
+  await page.tap('[data-act=day][data-id="2"]'); await page.tap('[data-act=home]'); await page.waitForSelector('#placeQuery');
+  await page.tap('[data-act=dates]'); await page.waitForSelector('#routeMap');
+  const d3 = await page.evaluate(() => ({ day, first: document.querySelector('.rm-stop').dataset.id }));
+  rec(G, "1일차 → 3일차 → 홈 → '날짜별로 보기'", '3일차 지도(첫 핀 prep3)', JSON.stringify(d3), d3.day === 2 && d3.first === 'prep3');
+  // 5. 중첩 상세의 포커스 복귀 + 장소·식당 탭 상태
+  await page.tap('[data-act=day][data-id="1"]'); await page.tap('.rm-stop[data-id=riverlunch]'); await page.waitForFunction(() => document.getElementById('modal').open);
+  await page.tap('#body .listing[data-act=food][data-id=weishui]'); await page.waitForSelector('#body .place-copy');
+  await page.goBack(); await page.waitForSelector('#body .listing[data-act=food][data-id=weishui]');
+  const nf = await page.evaluate(() => { const a = document.activeElement; return { inBody: !!a.closest('#body'), act: a.dataset.act, id: a.dataset.id, sheet: sheet.join('|') }; });
+  await page.goBack(); await page.waitForFunction(() => !document.getElementById('modal').open);
+  const nf2 = await page.evaluate(() => document.activeElement.dataset.id);
+  rec(G, '강변 점심 → 웨이수이위안 → 뒤로 → 뒤로', '포커스가 상위 상세의 웨이수이위안 버튼으로, 다시 뒤로 가면 지도의 강변 점심 핀으로', `${JSON.stringify(nf)} → ${nf2}`, nf.inBody && nf.act === 'food' && nf.id === 'weishui' && nf.sheet === 'stop|riverlunch' && nf2 === 'riverlunch');
+  await page.tap('[data-act=tab][data-id=guide]'); await page.waitForSelector('#query'); await page.tap('[data-act=scope][data-id=food]');
+  await page.focus('#query'); await page.keyboard.insertText('웨'); await sleep(120);
+  await page.tap('#results .listing[data-id=weishui]'); await page.waitForSelector('#body .place-copy');
+  const gb = await page.evaluate(() => document.querySelector('#modal .sheethead .sheet-back').textContent);
+  await page.goBack(); await page.waitForFunction(() => !document.getElementById('modal').open);
+  const gs = await page.evaluate(() => ({ tab, scope, q: document.getElementById('query').value, rows: document.querySelectorAll('#results .listing').length, day }));
+  rec(G, "2일차 '장소·식당' 탭 → 주변 식당 → '웨' → 상세 → 뒤로", "뒤로 문구 '장소·식당', 주변 식당·검색어 '웨'·결과가 그대로", `${gb} → ${JSON.stringify(gs)}`, gb.includes('장소·식당') && gs.tab === 'guide' && gs.scope === 'food' && gs.q === '웨' && gs.rows === 1 && gs.day === 1);
+  await page.tap('[data-act=tab][data-id=route]'); await page.waitForSelector('#routeMap'); await page.tap('[data-act=day][data-id="0"]');
+  await page.tap('[data-act=home]'); await page.waitForSelector('#placeQuery');
   await page.tap('[data-act=searchClear]'); await page.tap('[data-act=pick][data-id=adult]');
+}
+
+/* ══ S. 중국어 듣기: 음성이 있을 때·늦을 때·없을 때 ══ */
+function speechMock(cfg) {
+  if (cfg.mode === 'unsupported') { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); window.SpeechSynthesisUtterance = undefined; return; }
+  const local = { lang: 'zh-CN', localService: true, name: '기기 중국어' }, remote = { lang: 'zh-CN', localService: false, name: '온라인 중국어' }, ko = { lang: 'ko-KR', localService: true, name: '한국어' };
+  const t0 = Date.now(), listeners = []; window.__spoken = []; window.__voiceOn = false;
+  const synth = {
+    getVoices() { if (cfg.mode === 'late') return Date.now() - t0 < cfg.delay ? [] : [ko, local]; if (cfg.mode === 'none') return [ko]; if (cfg.mode === 'remote') return [ko, remote]; if (cfg.mode === 'afterSettings') return window.__voiceOn ? [ko, local] : [ko]; return [ko, local]; },
+    addEventListener(t, f) { listeners.push(f); }, removeEventListener(t, f) { const i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); },
+    speak(u) { window.__spoken.push(u.text + '@' + (u.voice && u.voice.name)); if (cfg.mode === 'error') { setTimeout(() => u.onerror && u.onerror({ error: 'synthesis-failed' }), 60); return; } if (cfg.mode === 'nostart') return; setTimeout(() => { u.onstart && u.onstart(); setTimeout(() => u.onend && u.onend(), 120); }, 40); },
+    cancel() {}
+  };
+  if (cfg.mode === 'late') setTimeout(() => { listeners.slice().forEach(f => f()); listeners.slice().forEach(f => f()); }, cfg.delay + 60);   // 늦게 도착 + 중복 이벤트
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+}
+async function speechTests(ctx, G) {
+  const open = async cfg => { const page = await ctx.newPage(); await page.addInitScript(speechMock, cfg); await page.goto(URL0); await page.waitForSelector('#placeQuery'); await page.evaluate(() => { localStorage.setItem('shMealDraft:weishui', JSON.stringify({ quantities: { '油爆河虾': 2, '米饭': 1 }, requests: [] })); }); await page.reload(); await page.waitForSelector('#placeQuery'); return page; };
+  const toOrder = async page => { await page.evaluate(() => { if (document.getElementById('modal').open) closeModal(); openSheet('food', 'weishui'); openSheet('showOrder', 'weishui'); }); await page.waitForSelector('.order-text'); };
+  const toAsk = async page => { await page.evaluate(() => { closeModal(); mode = 'adult'; openSheet('stop', 'maglev'); document.querySelector('#body details.phrase').open = true; }); await page.waitForSelector('#body details.phrase[open] [data-speak]'); };
+  const st = (page, root) => page.evaluate(r => { const b = document.querySelector(r + ' .speech-actions'); return { state: b.dataset.state || '', btn: b.querySelector('[data-speak]').textContent, msg: b.querySelector('.speech-status').textContent, retry: !b.querySelector('.speech-retry').hidden, help: !b.querySelector('.speech-help').hidden, helpOpen: b.querySelector('.speech-help').open, spoken: (window.__spoken || []).length }; }, root);
+  /* 어떤 경우든 주문서·질문이 바로 보이고 복사되는지 */
+  const shown = async page => { await toOrder(page); const lines = orderLines(await page.evaluate(() => document.querySelector('.order-text').innerText)); await page.tap('#body [data-act=copy]'); const c1 = orderLines(await page.evaluate(() => navigator.clipboard.readText())); await toAsk(page); const ask = await page.textContent('#body details.phrase[open] .phrase-cn'); await page.tap('#body details.phrase[open] [data-act=copy]'); const c2 = await page.evaluate(() => navigator.clipboard.readText()); return { ok: JSON.stringify(lines) === JSON.stringify(WEISHUI_ORDER) && JSON.stringify(c1) === JSON.stringify(WEISHUI_ORDER) && ask === MAGLEV_ASK && c2 === MAGLEV_ASK, text: lines.slice(1, 3).join(' / ') + ' · 질문 ' + ask + ' · 복사 ' + (c2 === MAGLEV_ASK && JSON.stringify(c1) === JSON.stringify(WEISHUI_ORDER) ? '일치' : '불일치') }; };
+  const ORDER = '#body', ASK = '#body details.phrase[open]';
+
+  let page = await open({ mode: 'ok' });                                   // ① 처음부터 기기 음성 있음
+  await toOrder(page); await page.tap('#body [data-speak]'); await sleep(250); const p1 = await st(page, ORDER); await sleep(1200); const e1 = await st(page, ORDER);
+  rec(G, '① 처음부터 기기 중국어 음성이 있음', "누르면 '멈추기'로 바뀌고 주문서 4줄을 기기 음성으로 한 번씩 읽은 뒤 '끝까지 읽었어요'", `${p1.btn}/${p1.state} → ${e1.btn}/${e1.msg} · 읽은 줄 ${e1.spoken} · ${(await page.evaluate(() => window.__spoken[1]))}`, p1.btn === '멈추기' && e1.btn === '중국어로 듣기' && e1.msg === '끝까지 읽었어요.' && e1.spoken === 4 && (await page.evaluate(() => window.__spoken.every(s => s.endsWith('@기기 중국어')))) && !e1.help);
+  await page.close();
+
+  page = await open({ mode: 'late', delay: 2200 });                        // ② 첫 조회는 비고 2.2초 뒤 제공
+  await page.waitForTimeout(0); await toOrder(page);
+  const t0 = Date.now(); await page.evaluate(() => { window.__lateStart = Date.now(); });
+  await page.tap('#body [data-speak]'); await sleep(400); const p2 = await st(page, ORDER); await sleep(4200); const e2 = await st(page, ORDER);
+  rec(G, '② 음성 목록이 2.2초 뒤에 도착(중복 이벤트 포함)', "기다리는 동안 '음성을 확인하고 있어요', 첫 시도에서 재생되고 4줄을 한 번씩만 읽음, 설치 안내 없음", `${p2.state}/${p2.msg} → ${e2.msg} · 읽은 줄 ${e2.spoken} · 안내 ${e2.help}`, p2.state === 'checking' && p2.spoken === 0 && e2.msg === '끝까지 읽었어요.' && e2.spoken === 4 && !e2.help && !e2.retry);
+  await page.reload(); await page.waitForSelector('#placeQuery'); await toOrder(page); await page.tap('#body [data-speak]'); await sleep(300); await page.evaluate(() => closeModal()); await sleep(3200);
+  rec(G, '② 확인 중에 상세를 닫음', '닫은 뒤에는 뒤늦게 소리가 나지 않음(읽은 줄 0)', '읽은 줄 ' + await page.evaluate(() => window.__spoken.length), (await page.evaluate(() => window.__spoken.length)) === 0);
+  await page.close();
+
+  for (const [mode, name] of [['none', '③ 기기에 중국어 음성이 없음'], ['remote', '③ 온라인 전용 중국어 음성만 있음']]) {
+    page = await open({ mode }); await toOrder(page); await page.tap('#body [data-speak]'); await sleep(5600); const o = await st(page, ORDER);
+    const s3 = await shown(page); await page.tap(ASK + ' [data-speak]'); await sleep(5600); const a = await st(page, ASK);
+    rec(G, name, "온라인·한국어 음성으로 바꾸지 않음(읽은 줄 0). 주문은 '화면의 주문서를 직원에게 보여주세요', 질문은 '이 문장을 직원에게 보여주세요', '다시 시도'와 접힌 설정 방법. 주문서·질문 표시와 복사는 그대로", `${o.state}: ${o.msg} · 다시 시도 ${o.retry} · 설정 방법 ${o.help}(펼침 ${o.helpOpen}) / ${a.msg} / ${s3.text}`, o.state === 'novoice' && o.msg === '지금은 중국어를 읽어 드릴 수 없어요. 화면의 주문서를 직원에게 보여주세요.' && o.retry && o.help && !o.helpOpen && o.spoken === 0 && a.msg === '지금은 중국어를 읽어 드릴 수 없어요. 이 문장을 직원에게 보여주세요.' && a.spoken === 0 && s3.ok);
+    if (mode === 'none') await shot(page, G.includes('오프라인') ? 'S3-no-voice-offline' : 'S3-no-voice');
+    await page.close();
+  }
+
+  page = await open({ mode: 'unsupported' });                              // ④ API 미지원
+  await toOrder(page); await page.tap('#body [data-speak]'); await sleep(200); const o4 = await st(page, ORDER); const s4 = await shown(page);
+  rec(G, '④ 브라우저가 음성 읽기를 지원하지 않음', '바로 안내가 나오고 주문서·질문 표시와 복사는 그대로', `${o4.state}: ${o4.msg} / ${s4.text}`, o4.state === 'unsupported' && o4.msg.includes('지원하지 않아요') && o4.msg.includes('주문서를 직원에게 보여주세요') && s4.ok);
+  await page.close();
+
+  page = await open({ mode: 'error' });                                    // ⑤ 재생 오류
+  await toOrder(page); await page.tap('#body [data-speak]'); await sleep(500); const o5 = await st(page, ORDER); const s5 = await shown(page); await page.close();
+  page = await open({ mode: 'nostart' });                                  // ⑤ 시작 시간 초과
+  await toOrder(page); await page.tap('#body [data-speak]'); await sleep(4700); const o5b = await st(page, ORDER); const s5b = await shown(page); await page.close();
+  rec(G, '⑤ 재생 오류 · 시작 시간 초과', "둘 다 '재생 시작 실패' 상태로 끝나고 다시 시도 가능, 주문서·질문 표시와 복사는 그대로", `오류 ${o5.state}: ${o5.msg} · 시간 초과 ${o5b.state}(읽기 요청 ${o5b.spoken}회) / ${s5.text}`, o5.state === 'starterror' && o5.retry && o5b.state === 'starterror' && o5b.retry && o5b.spoken === 1 && o5.msg.includes('주문서를 직원에게 보여주세요') && s5.ok && s5b.ok);
+
+  page = await open({ mode: 'afterSettings' });                            // ⑥ 설정 복귀 후 재시도
+  await toOrder(page); await page.tap('#body [data-speak]'); await sleep(5600); const a6 = await st(page, ORDER);
+  await page.evaluate(() => { window.__voiceOn = true; }); await page.tap('#body [data-speak-retry]'); await sleep(300); const b6 = await st(page, ORDER);
+  await page.tap('#body [data-speak]'); await sleep(1300); const c6 = await st(page, ORDER);
+  rec(G, '⑥ 음성을 내려받고 돌아와 다시 시도', "'다시 시도'는 목록만 다시 읽고 소리는 내지 않음 → '중국어로 듣기'를 누르면 재생", `${a6.state} → ${b6.msg}(읽은 줄 ${b6.spoken}) → ${c6.msg}(읽은 줄 ${c6.spoken})`, a6.state === 'novoice' && b6.msg.includes('중국어 음성을 찾았어요') && b6.spoken === 0 && !b6.retry && c6.msg === '끝까지 읽었어요.' && c6.spoken === 4);
+  await page.close();
 }
 
 /* ══ F. 일정·지도·기차·주문·바우처 회귀 ══ */
@@ -479,6 +616,16 @@ async function regression(page) {
   const pdf = await page.evaluate(async () => { const b = await (await fetch(document.getElementById('fileOpen').href)).blob(); return b.size + 'B ' + b.type + ' ' + new TextDecoder().decode(await b.slice(0, 5).arrayBuffer()); });
   rec(G, '바우처 이미지·PDF 다시 열기', '720x640 이미지 · 29481B application/pdf %PDF-', `${im} · ${pdf}`, im === '720x640' && pdf === '29481B application/pdf %PDF-');
   await closeSheet(page);
+  const uname = '가족 & 여행 <1>.pdf';
+  await page.tap('[data-act=voucher][data-id=hotel]'); await page.waitForSelector('#body [data-act=attach]');
+  await page.evaluate(() => { activeUpload = 'hotel'; });
+  await page.setInputFiles('#file', { name: uname, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% 사용자 파일 시험\n') }); await page.waitForSelector('#body [data-act=viewfile]');
+  const uf = await page.evaluate(() => { const r = document.querySelector('#body [data-act=viewfile] strong'); return { text: r.textContent, tags: r.querySelectorAll('*').length }; });
+  await page.tap('#body [data-act=viewfile]'); await page.waitForSelector('#fileOpen');
+  const ub = await page.evaluate(async () => { const b = await (await fetch(document.getElementById('fileOpen').href)).blob(); return document.querySelector('#body h2').textContent + ' · ' + b.size + 'B ' + new TextDecoder().decode(await b.slice(0, 5).arrayBuffer()); });
+  page.once('dialog', d => d.accept()); await page.tap('#body [data-act=delfile]'); await sleep(400);
+  rec(G, '사용자가 올린 파일(한글·기호 파일명)', `이름 "${uname}"이 글자 그대로 보이고(태그로 해석되지 않음) 원본을 다시 읽음`, `${JSON.stringify(uf)} · ${ub}`, uf.text === uname && uf.tags === 0 && ub.startsWith(uname) && ub.endsWith('%PDF-'));
+  await closeSheet(page);
   rec(G, '실행 중 스크립트 오류', '0건', page._errors.length + '건 ' + page._errors.join(' | '), page._errors.length === 0);
 }
 
@@ -580,6 +727,8 @@ async function scenarioD() {
   await page.tap(`#body button[data-delta="1"][data-index="${iS}"]`); await page.tap(`#body button[data-delta="1"][data-index="${iS}"]`);
   await page.tap('#modal [data-act=close]'); await sleep(300);
   const personal = () => page.evaluate(async i => { await readFiles(); return { files: files.map(f => f.type.split('/')[1] + ':' + f.blob.size).sort().join(','), time: JSON.parse(localStorage.getItem('shTripTimes') || '{}').pearl, shrimp: (JSON.parse(localStorage.getItem('shMealDraft:dim') || '{}').quantities || {})[food.dim[3][i][0]] }; }, iS);
+  const hashes = () => page.evaluate(async () => { await readFiles(); const out = []; for (const f of files) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await f.blob.arrayBuffer())); out.push(f.type.split('/')[1] + ':' + [...d].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('')); } return out.sort().join(','); });
+  const hash0 = await hashes();
   const WANT = { files: 'pdf:29481,png:62942', time: '14:27', shrimp: 2 };
   const same = o => JSON.stringify(o) === JSON.stringify(WANT);
   let ps = await personal();
@@ -602,7 +751,11 @@ async function scenarioD() {
   rec(G, '서버 정상화 후 다시 열기', `수정본 메인 화면, 준비 완료, 버전 ${PRE.version}, 개인 자료 그대로`, `${p.title} · ${p.count} · ${p.active} · ${JSON.stringify(ps)}`, p.title === '오프라인 준비 완료' && p.active === PRE.version && same(ps));
   await quit(ctx, page, profile); await stopServer();
   ({ ctx, page } = await launch(profile, true));
-  await page.goto(URL0); await enter(page, 'adult'); await page.tap('[data-act=day][data-id="0"]');
+  await page.goto(URL0); await page.waitForSelector('#placeQuery'); await waitState(page, ['ready', 'missing', 'failed']).catch(() => {});
+  const coldD = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); const w = await askWorker(r.active, 'sh-status', 20000); return { pill: document.getElementById('offlinePill').textContent, worker: w.done + ' / ' + w.total }; });
+  const pd = await panel(page); await closeSheet(page); const hash1 = await hashes();
+  rec(G, 'v1에서 올라온 기기의 오프라인 콜드 시작', `다운로드를 누르기 전에 준비 완료, 워커와 화면 모두 ${PRE.files.length} / ${PRE.files.length}, 바우처 본문 해시 전후 동일`, `${coldD.pill} · 워커 ${coldD.worker} · 화면 ${pd.count} · 해시 ${hash0} → ${hash1}`, coldD.pill === '오프라인 준비 완료' && coldD.worker === `${PRE.files.length} / ${PRE.files.length}` && pd.count === coldD.worker && hash0 === hash1 && hash0.split(',').length === 2);
+  await enter(page, 'adult'); await page.tap('[data-act=day][data-id="0"]');
   ps = await personal();
   const label = await page.textContent('.rm-stop[data-id=pearl] time');
   await page.tap('.rm-stop[data-id=lunch1]'); await sleep(300);

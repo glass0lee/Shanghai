@@ -3,8 +3,8 @@
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "A. 정상 설치 후 오프라인 재실행",
   "cond": "새 프로필로 처음 열기(온라인)",
-  "expect": "진행 표시 후 '오프라인 준비 완료', 42 / 42, 버전 v2-82a2db8ce7",
-  "observed": "자료 내려받는 중 n / N → 오프라인 준비 완료 · 42 / 42 · v2-82a2db8ce7",
+  "expect": "진행 표시 후 '오프라인 준비 완료', 42 / 42, 버전 v2-231552a5fd",
+  "observed": "오프라인 준비 필요 → 자료 내려받는 중 n / N → 오프라인 준비 완료 · 42 / 42 · v2-231552a5fd",
   "status": "통과"
  },
  {
@@ -250,6 +250,14 @@
  {
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "주문 바 전환과 단위 표시",
+  "expect": "0개 숨김 → 1개 표시 → 다시 0개 숨김(hidden 속성), 라오지탕 단위에 마리 포함",
+  "observed": "1개일 때 hidden=false, 다시 0개 hidden=true · 단위: 접시 / 라오지탕 단위: 접시 · 마리",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
   "cond": "민물새우 2 · 흰밥 1 담기",
   "expect": "하단에 '총 3개 선택 · 점원에게 보여주기', 끝까지 내리면 요청문·출처가 바에 가려지지 않음",
   "observed": "{\"text\":\"총 3개 선택\",\"display\":\"block\",\"barTop\":660,\"barBottom\":739,\"lastBottom\":644,\"vh\":740}",
@@ -258,9 +266,9 @@
  {
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
-  "cond": "웨이수이위안 중국어 주문문",
-  "expect": "油爆河虾 2, 米饭 1만 (품목 합계 3)",
-  "observed": "您好，我们想点以下菜品： 油爆河虾 2份 米饭 1份 谢谢！",
+  "cond": "웨이수이위안 중국어 주문문(전체 줄 비교)",
+  "expect": "您好，我们想点以下菜品： / 油爆河虾 2份 / 米饭 1份 / 谢谢！",
+  "observed": "您好，我们想点以下菜品： / 油爆河虾 2份 / 米饭 1份 / 谢谢！",
   "status": "통과"
  },
  {
@@ -325,6 +333,70 @@
   "cond": "지도의 홈 → 메인",
   "expect": "검색어 '자기부상'이 남아 있음",
   "observed": "자기부상",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "아이용에서 '웨' 검색 → 웨이수이위안",
+  "expect": "준비 안내와 '어른용 안내 보기'가 먼저, 누르면 food|weishui 상세",
+  "observed": "kidinfo|food:weishui · 웨이수이위안이 장소의 사진과 이야기는 아직 준비 중이에요.어른용 안내 보 → food|weishui",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "'강남제일' · '아포' 검색",
+  "expect": "강남제일다루는 shop:firstTea 한 건(주변 찻집은 그 안에서), 아포차루는 별도 지점",
+  "observed": "shop:firstTea · {\"h2\":\"강남제일다루\",\"more\":true} · shop:apoTea",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "정렬 정책('ㅇㅇㅅ', '차지')",
+  "expect": "앞부분이 일치하는 지점을 맨 위에, 다른 일정의 부분 일치는 그 뒤에 표시",
+  "observed": "shop:weishui, stop:yuyuan / shop:chagee, stop:meet3, stop:leave3",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "'웨' 입력 직후 새로고침",
+  "expect": "검색어 '웨'와 결과가 남음",
+  "observed": "\"웨\" · shop:weishui",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "동방명주 시각을 16:17로 바꾼 뒤 → 원래 시각 복원",
+  "expect": "지도·시간표·홈 검색 모두 16:17 → 모두 14:00",
+  "observed": "{\"search\":\"12.26 16:17 · 东方明珠广播电视塔\",\"map\":\"16:17\",\"list\":\"16:17\"} → {\"search\":\"12.26 14:00 · 东方明珠广播电视塔\",\"map\":\"14:00\",\"list\":\"14:00\"}",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "1일차 → 3일차 → 홈 → '날짜별로 보기'",
+  "expect": "3일차 지도(첫 핀 prep3)",
+  "observed": "{\"day\":2,\"first\":\"prep3\"}",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "강변 점심 → 웨이수이위안 → 뒤로 → 뒤로",
+  "expect": "포커스가 상위 상세의 웨이수이위안 버튼으로, 다시 뒤로 가면 지도의 강변 점심 핀으로",
+  "observed": "{\"inBody\":true,\"act\":\"food\",\"id\":\"weishui\",\"sheet\":\"stop|riverlunch\"} → riverlunch",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (온라인, 360×740)",
+  "cond": "2일차 '장소·식당' 탭 → 주변 식당 → '웨' → 상세 → 뒤로",
+  "expect": "뒤로 문구 '장소·식당', 주변 식당·검색어 '웨'·결과가 그대로",
+  "observed": "‹ 장소·식당 → {\"tab\":\"guide\",\"scope\":\"food\",\"q\":\"웨\",\"rows\":1,\"day\":1}",
   "status": "통과"
  },
  {
@@ -548,7 +620,7 @@
   "group": "F. 회귀(온라인, 360px)",
   "cond": "한국어 음성: 탭으로 재생 → 멈춤 → 다시 듣기",
   "expect": "재생 중(>0.8초) → 멈춤 → 처음부터 다시 재생",
-  "observed": "{\"t\":1.42,\"paused\":false,\"err\":null,\"btn\":\"⏸ 멈춤\"} → {\"t\":1.47,\"paused\":true} → {\"t\":0.52,\"paused\":false}",
+  "observed": "{\"t\":1.43,\"paused\":false,\"err\":null,\"btn\":\"⏸ 멈춤\"} → {\"t\":1.47,\"paused\":true} → {\"t\":0.52,\"paused\":false}",
   "status": "통과"
  },
  {
@@ -586,6 +658,14 @@
  {
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "F. 회귀(온라인, 360px)",
+  "cond": "사용자가 올린 파일(한글·기호 파일명)",
+  "expect": "이름 \"가족 & 여행 <1>.pdf\"이 글자 그대로 보이고(태그로 해석되지 않음) 원본을 다시 읽음",
+  "observed": "{\"text\":\"가족 & 여행 <1>.pdf\",\"tags\":0} · 가족 & 여행 <1>.pdf · 35B %PDF-",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "F. 회귀(온라인, 360px)",
   "cond": "실행 중 스크립트 오류",
   "expect": "0건",
   "observed": "0건 ",
@@ -611,8 +691,8 @@
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "A. 정상 설치 후 오프라인 재실행",
   "cond": "오프라인 재실행 후 준비 상태",
-  "expect": "'오프라인 준비 완료', 42 / 42, 버전 v2-82a2db8ce7",
-  "observed": "오프라인 준비 완료 · 42 / 42 · v2-82a2db8ce7",
+  "expect": "'오프라인 준비 완료', 42 / 42, 버전 v2-231552a5fd",
+  "observed": "오프라인 준비 완료 · 42 / 42 · v2-231552a5fd",
   "status": "통과"
  },
  {
@@ -628,7 +708,7 @@
   "group": "A. 정상 설치 후 오프라인 재실행",
   "cond": "오프라인: 아이용 음성(사용자 탭으로 재생)",
   "expect": "재생 위치 > 0.5초, 오류 없음",
-  "observed": "{\"t\":1.22,\"paused\":false,\"err\":null}",
+  "observed": "{\"t\":1.23,\"paused\":false,\"err\":null}",
   "status": "통과"
  },
  {
@@ -898,6 +978,14 @@
  {
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "주문 바 전환과 단위 표시",
+  "expect": "0개 숨김 → 1개 표시 → 다시 0개 숨김(hidden 속성), 라오지탕 단위에 마리 포함",
+  "observed": "1개일 때 hidden=false, 다시 0개 hidden=true · 단위: 접시 / 라오지탕 단위: 접시 · 마리",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
   "cond": "민물새우 2 · 흰밥 1 담기",
   "expect": "하단에 '총 3개 선택 · 점원에게 보여주기', 끝까지 내리면 요청문·출처가 바에 가려지지 않음",
   "observed": "{\"text\":\"총 3개 선택\",\"display\":\"block\",\"barTop\":660,\"barBottom\":739,\"lastBottom\":644,\"vh\":740}",
@@ -906,9 +994,9 @@
  {
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
-  "cond": "웨이수이위안 중국어 주문문",
-  "expect": "油爆河虾 2, 米饭 1만 (품목 합계 3)",
-  "observed": "您好，我们想点以下菜品： 油爆河虾 2份 米饭 1份 谢谢！",
+  "cond": "웨이수이위안 중국어 주문문(전체 줄 비교)",
+  "expect": "您好，我们想点以下菜品： / 油爆河虾 2份 / 米饭 1份 / 谢谢！",
+  "observed": "您好，我们想点以下菜品： / 油爆河虾 2份 / 米饭 1份 / 谢谢！",
   "status": "통과"
  },
  {
@@ -977,6 +1065,142 @@
  },
  {
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "아이용에서 '웨' 검색 → 웨이수이위안",
+  "expect": "준비 안내와 '어른용 안내 보기'가 먼저, 누르면 food|weishui 상세",
+  "observed": "kidinfo|food:weishui · 웨이수이위안이 장소의 사진과 이야기는 아직 준비 중이에요.어른용 안내 보 → food|weishui",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "'강남제일' · '아포' 검색",
+  "expect": "강남제일다루는 shop:firstTea 한 건(주변 찻집은 그 안에서), 아포차루는 별도 지점",
+  "observed": "shop:firstTea · {\"h2\":\"강남제일다루\",\"more\":true} · shop:apoTea",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "정렬 정책('ㅇㅇㅅ', '차지')",
+  "expect": "앞부분이 일치하는 지점을 맨 위에, 다른 일정의 부분 일치는 그 뒤에 표시",
+  "observed": "shop:weishui, stop:yuyuan / shop:chagee, stop:meet3, stop:leave3",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "'웨' 입력 직후 새로고침",
+  "expect": "검색어 '웨'와 결과가 남음",
+  "observed": "\"웨\" · shop:weishui",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "동방명주 시각을 16:17로 바꾼 뒤 → 원래 시각 복원",
+  "expect": "지도·시간표·홈 검색 모두 16:17 → 모두 14:00",
+  "observed": "{\"search\":\"12.26 16:17 · 东方明珠广播电视塔\",\"map\":\"16:17\",\"list\":\"16:17\"} → {\"search\":\"12.26 14:00 · 东方明珠广播电视塔\",\"map\":\"14:00\",\"list\":\"14:00\"}",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "1일차 → 3일차 → 홈 → '날짜별로 보기'",
+  "expect": "3일차 지도(첫 핀 prep3)",
+  "observed": "{\"day\":2,\"first\":\"prep3\"}",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "강변 점심 → 웨이수이위안 → 뒤로 → 뒤로",
+  "expect": "포커스가 상위 상세의 웨이수이위안 버튼으로, 다시 뒤로 가면 지도의 강변 점심 핀으로",
+  "observed": "{\"inBody\":true,\"act\":\"food\",\"id\":\"weishui\",\"sheet\":\"stop|riverlunch\"} → riverlunch",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "H. 홈 검색·장소 복사 (오프라인, 360×740)",
+  "cond": "2일차 '장소·식당' 탭 → 주변 식당 → '웨' → 상세 → 뒤로",
+  "expect": "뒤로 문구 '장소·식당', 주변 식당·검색어 '웨'·결과가 그대로",
+  "observed": "‹ 장소·식당 → {\"tab\":\"guide\",\"scope\":\"food\",\"q\":\"웨\",\"rows\":1,\"day\":1}",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "A. 정상 설치 후 오프라인 재실행",
+  "cond": "오프라인 재실행 + 서비스워커 등록 호출 실패",
+  "expect": "다운로드를 누르지 않아도 준비 완료, 워커 42 / 42와 화면 42 / 42 일치, 새 버전 확인 실패는 따로 표시, 오류 문구 없음",
+  "observed": "오프라인 준비 완료 · 워커 42 / 42 · 화면 42 / 42 · \"새 버전이 있는지는 확인하지 못했어요. 인터넷에 연결된 상태로 다시 열면 확인해요.\" · 오류 \"\"",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "① 처음부터 기기 중국어 음성이 있음",
+  "expect": "누르면 '멈추기'로 바뀌고 주문서 4줄을 기기 음성으로 한 번씩 읽은 뒤 '끝까지 읽었어요'",
+  "observed": "멈추기/playing → 중국어로 듣기/끝까지 읽었어요. · 읽은 줄 4 · 油爆河虾 两份@기기 중국어",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "② 음성 목록이 2.2초 뒤에 도착(중복 이벤트 포함)",
+  "expect": "기다리는 동안 '음성을 확인하고 있어요', 첫 시도에서 재생되고 4줄을 한 번씩만 읽음, 설치 안내 없음",
+  "observed": "checking/중국어 음성을 확인하고 있어요. → 끝까지 읽었어요. · 읽은 줄 4 · 안내 false",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "② 확인 중에 상세를 닫음",
+  "expect": "닫은 뒤에는 뒤늦게 소리가 나지 않음(읽은 줄 0)",
+  "observed": "읽은 줄 0",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "③ 기기에 중국어 음성이 없음",
+  "expect": "온라인·한국어 음성으로 바꾸지 않음(읽은 줄 0). 주문은 '화면의 주문서를 직원에게 보여주세요', 질문은 '이 문장을 직원에게 보여주세요', '다시 시도'와 접힌 설정 방법. 주문서·질문 표시와 복사는 그대로",
+  "observed": "novoice: 지금은 중국어를 읽어 드릴 수 없어요. 화면의 주문서를 직원에게 보여주세요. · 다시 시도 true · 설정 방법 true(펼침 false) / 지금은 중국어를 읽어 드릴 수 없어요. 이 문장을 직원에게 보여주세요. / 油爆河虾 2份 / 米饭 1份 · 질문 请问，磁浮列车售票处怎么走？ · 복사 일치",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "③ 온라인 전용 중국어 음성만 있음",
+  "expect": "온라인·한국어 음성으로 바꾸지 않음(읽은 줄 0). 주문은 '화면의 주문서를 직원에게 보여주세요', 질문은 '이 문장을 직원에게 보여주세요', '다시 시도'와 접힌 설정 방법. 주문서·질문 표시와 복사는 그대로",
+  "observed": "novoice: 지금은 중국어를 읽어 드릴 수 없어요. 화면의 주문서를 직원에게 보여주세요. · 다시 시도 true · 설정 방법 true(펼침 false) / 지금은 중국어를 읽어 드릴 수 없어요. 이 문장을 직원에게 보여주세요. / 油爆河虾 2份 / 米饭 1份 · 질문 请问，磁浮列车售票处怎么走？ · 복사 일치",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "④ 브라우저가 음성 읽기를 지원하지 않음",
+  "expect": "바로 안내가 나오고 주문서·질문 표시와 복사는 그대로",
+  "observed": "unsupported: 이 브라우저는 음성 읽기를 지원하지 않아요. 화면의 주문서를 직원에게 보여주세요. / 油爆河虾 2份 / 米饭 1份 · 질문 请问，磁浮列车售票处怎么走？ · 복사 일치",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "⑤ 재생 오류 · 시작 시간 초과",
+  "expect": "둘 다 '재생 시작 실패' 상태로 끝나고 다시 시도 가능, 주문서·질문 표시와 복사는 그대로",
+  "observed": "오류 starterror: 지금은 중국어를 읽어 드릴 수 없어요. 화면의 주문서를 직원에게 보여주세요. · 시간 초과 starterror(읽기 요청 1회) / 油爆河虾 2份 / 米饭 1份 · 질문 请问，磁浮列车售票处怎么走？ · 복사 일치",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "S. 중국어 듣기 (오프라인, 모의 음성)",
+  "cond": "⑥ 음성을 내려받고 돌아와 다시 시도",
+  "expect": "'다시 시도'는 목록만 다시 읽고 소리는 내지 않음 → '중국어로 듣기'를 누르면 재생",
+  "observed": "novoice → 중국어 음성을 찾았어요. ‘중국어로 듣기’를 눌러 주세요.(읽은 줄 0) → 끝까지 읽었어요.(읽은 줄 4)",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "A. 정상 설치 후 오프라인 재실행",
   "cond": "오프라인 실행 중 스크립트 오류",
   "expect": "0건",
@@ -1004,7 +1228,7 @@
   "group": "B. 음성 파일 대신 오류 페이지(HTTP 200 HTML)",
   "cond": "서버 정상화 후 '자료 내려받기'",
   "expect": "오프라인 준비 완료 42 / 42",
-  "observed": "오프라인 준비 완료 · 42 / 42 · v2-82a2db8ce7",
+  "observed": "오프라인 준비 완료 · 42 / 42 · v2-231552a5fd",
   "status": "통과"
  },
  {
@@ -1028,7 +1252,7 @@
   "group": "C. 지도 한 장 누락 → 같은 버전에서 복구",
   "cond": "서버 정상화 후 '자료 내려받기'(같은 배포, 새 버전 없음)",
   "expect": "오프라인 준비 완료 42 / 42",
-  "observed": "오프라인 준비 완료 · 42 / 42 · v2-82a2db8ce7",
+  "observed": "오프라인 준비 완료 · 42 / 42 · v2-231552a5fd",
   "status": "통과"
  },
  {
@@ -1043,8 +1267,8 @@
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "B. 업데이트에서 음성 파일 대신 오류 페이지",
   "cond": "정상 버전 사용 중 새 버전의 MP3가 200 HTML",
-  "expect": "기존 버전 v2-82a2db8ce7 사용 가능 표시, media/places/maglev/story-ko.mp3 지목",
-  "observed": "기존 버전 사용 가능 · 새 버전 받기 실패 · 사용 중 v2-82a2db8ce7 · 받지 못함: media/places/maglev/story-ko.mp3 (내용이 달라요(손상 또는 오류 페이지))",
+  "expect": "기존 버전 v2-231552a5fd 사용 가능 표시, media/places/maglev/story-ko.mp3 지목",
+  "observed": "기존 버전 사용 가능 · 새 버전 받기 실패 · 사용 중 v2-231552a5fd · 받지 못함: media/places/maglev/story-ko.mp3 (내용이 달라요(손상 또는 오류 페이지))",
   "status": "통과"
  },
  {
@@ -1052,15 +1276,15 @@
   "group": "B. 업데이트에서 음성 파일 대신 오류 페이지",
   "cond": "업데이트 실패 뒤 기존 버전 동작",
   "expect": "지도 2장, 음성 재생",
-  "observed": "map2.webp:946, map3.webp:1292 · {\"t\":1.22,\"paused\":false,\"err\":null}",
+  "observed": "map2.webp:946, map3.webp:1292 · {\"t\":1.23,\"paused\":false,\"err\":null}",
   "status": "통과"
  },
  {
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "B. 업데이트에서 음성 파일 대신 오류 페이지",
   "cond": "서버 정상화 후 '자료 내려받기'",
-  "expect": "새 버전 v2-63fd311628 검증 완료, 다시 열기 안내",
-  "observed": "오프라인 준비 완료 · 새 버전 적용 대기 · 사용 중 v2-63fd311628 · 다시 열기 버튼 1",
+  "expect": "새 버전 v2-70c28dfb00 검증 완료, 다시 열기 안내",
+  "observed": "오프라인 준비 완료 · 다시 열면 새 버전 · 사용 중 v2-70c28dfb00 · 다시 열기 버튼 1",
   "status": "통과"
  },
  {
@@ -1083,8 +1307,16 @@
   "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
   "group": "D. v1 사용 기기 → 수정본 업데이트(개인 자료 보존)",
   "cond": "서버 정상화 후 다시 열기",
-  "expect": "수정본 메인 화면, 준비 완료, 버전 v2-82a2db8ce7, 개인 자료 그대로",
-  "observed": "오프라인 준비 완료 · 42 / 42 · v2-82a2db8ce7 · {\"files\":\"pdf:29481,png:62942\",\"time\":\"14:27\",\"shrimp\":2}",
+  "expect": "수정본 메인 화면, 준비 완료, 버전 v2-231552a5fd, 개인 자료 그대로",
+  "observed": "오프라인 준비 완료 · 42 / 42 · v2-231552a5fd · {\"files\":\"pdf:29481,png:62942\",\"time\":\"14:27\",\"shrimp\":2}",
+  "status": "통과"
+ },
+ {
+  "env": "Playwright Chromium 158.0.8127.36 (headless, Linux) · 360×740 터치 에뮬레이션",
+  "group": "D. v1 사용 기기 → 수정본 업데이트(개인 자료 보존)",
+  "cond": "v1에서 올라온 기기의 오프라인 콜드 시작",
+  "expect": "다운로드를 누르기 전에 준비 완료, 워커와 화면 모두 42 / 42, 바우처 본문 해시 전후 동일",
+  "observed": "오프라인 준비 완료 · 워커 42 / 42 · 화면 42 / 42 · 해시 pdf:c09c004ff56a,png:3c2617c47cce → pdf:c09c004ff56a,png:3c2617c47cce",
   "status": "통과"
  },
  {

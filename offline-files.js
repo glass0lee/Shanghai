@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-82a2db8ce7",
+ "version": "v2-231552a5fd",
  "files": [
   {
    "path": "index.html",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 27828,
-   "sha256": "c648d158179e10fae0e438740c40e753cfb75c47a6978f2c452583d10b98982d"
+   "size": 28418,
+   "sha256": "a4b2822e9da8f3c3b715c1d85141b456491c9192145c53b7d3b9a7263fb21a3e"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,8 +34,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 34438,
-   "sha256": "de511f23de13e00249ce3c20a23b6551f2afaf79f188da4060e0dc4db002b3cb"
+   "size": 35915,
+   "sha256": "4550d4da91b3cc6a442c419bb3886467a588ffcb07f13aec6e9a4d984fca9110"
   },
   {
    "path": "js/kid.js",
@@ -44,8 +44,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/offline.js",
-   "size": 11265,
-   "sha256": "c6cd60454c4f140a99be316452f61240e921ecf5cf9d5c65eebf1895d3f32ba8"
+   "size": 11834,
+   "sha256": "97e9ab29a7eccbe0840a0230d6480d338fe5fa5ec89e858f9f4ef9786b541807"
   },
   {
    "path": "js/place-media.js",
@@ -64,13 +64,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/search.js",
-   "size": 5760,
-   "sha256": "3a98ae5466e0f24604995f4fd600b4453ea585d604c381619f0d852ace263ffd"
+   "size": 6173,
+   "sha256": "db035f8411c618f7da5709466955d7891156b2529df15117d5c5c66ab19b996d"
   },
   {
    "path": "js/trip-content.js",
-   "size": 145996,
-   "sha256": "40cd3acbacda4ffce40932b4085f4fd4c149addad61151c34d6d017090319243"
+   "size": 149383,
+   "sha256": "e197e49980121dee5a330ffeb8cd006c58cc7e91e6334df3d853f49f9724f7bc"
   },
   {
    "path": "media/icons/airliner-icon.webp",

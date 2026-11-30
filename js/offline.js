@@ -3,7 +3,7 @@
    - active  : 지금 이 기기에서 쓰고 있는 버전의 검증 결과
    - pending : 새로 내려받는 버전의 진행 상태(첫 설치 포함)
    개인 자료(바우처=IndexedDB, 시간 수정·주문 수량=localStorage)는 캐시와 따로 보관돼요. */
-const offline = { supported: "serviceWorker" in navigator && "caches" in window, checking: true, active: null, pending: null, busy: false, error: "", pageVersion: null, updated: false, persistNote: "" };
+const offline = { supported: "serviceWorker" in navigator && "caches" in window, checking: true, active: null, pending: null, busy: false, error: "", updateError: "", pageVersion: null, updated: false, persistNote: "" };
 
 function offlineState() {
   const o = offline, a = o.active, p = o.pending;
@@ -23,7 +23,7 @@ function offlineLabel() {
     downloading: "자료 내려받는 중 " + n(p || a),
     repairing: "빠진 자료 다시 받는 중 " + n(a),
     ready: "오프라인 준비 완료",
-    "ready-reload": "오프라인 준비 완료 · 새 버전 적용 대기",
+    "ready-reload": "오프라인 준비 완료 · 다시 열면 새 버전",
     "ready-updating": "기존 버전 사용 가능 · 새 버전 받는 중 " + n(p),
     "ready-update-failed": "기존 버전 사용 가능 · 새 버전 받기 실패",
     missing: "오프라인 준비 필요" + (a ? " " + n(a) : ""),
@@ -57,10 +57,11 @@ function offlinePanel() {
   if (p && p.failed) bad.push("받지 못함: " + p.file + (p.reason ? " (" + p.reason + ")" : ""));
   return '<span class="kicker">출국 전에 한 번</span><h2 id="offlineTitle">' + H(offlineLabel()) + '</h2><p>' + H(lead) + '</p>' +
     '<div class="off-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + shown.total + '" aria-valuenow="' + shown.done + '"><i style="width:' + pct + '%"></i></div>' +
-    '<p class="muted">검증한 필수 파일 <b id="offlineCount">' + shown.done + ' / ' + shown.total + '</b></p>' +
+    '<p class="muted">저장을 확인한 파일 <b id="offlineCount">' + shown.done + ' / ' + shown.total + '</b></p>' +
     '<p class="muted">사용 중인 버전 <b id="offlineActive">' + H(a ? a.version : "없음") + '</b>' + (p ? ' · 받는 중인 버전 <b id="offlinePending">' + H(p.version) + '</b>' : "") + '</p>' +
     (bad.length ? '<ul class="off-bad" id="offlineBad">' + bad.map(b => '<li>' + H(b) + '</li>').join("") + '</ul>' : "") +
     (o.error ? '<p class="note" id="offlineError">' + H(o.error) + '</p>' : "") +
+    (o.updateError ? '<p class="muted" id="offlineUpdateNote">' + H(o.updateError) + '</p>' : "") +
     '<div class="btns">' + (st === "ready" || st === "ready-reload" ? btn("offlineCheck", "", "다시 확인", "btn subbtn") : btn("offlineGet", "", o.busy ? "받는 중…" : "자료 내려받기")) + (o.updated ? btn("reload", "", "새 버전으로 다시 열기") : "") + '</div>' +
     '<h3 class="section">출국 전 확인</h3><ol class="off-list"><li>크롬 메뉴(⋮) → ‘홈 화면에 추가’ 또는 ‘앱 설치’로 홈 화면에 넣어요.</li><li>이 화면에 ‘오프라인 준비 완료’가 보이는지 확인해요.</li><li>비행기 모드로 바꾸고 앱을 완전히 닫았다가 다시 열어 봐요.</li><li>중국어 읽기를 쓰려면 휴대폰 설정의 텍스트 음성 변환에서 중국어(중국) 음성을 미리 내려받아요.</li><li>바우처 원본은 각자 자기 휴대폰의 ‘바우처’ 탭에서 저장해요.</li></ol>' +
     '<p class="muted" id="persistNote">' + H(o.persistNote) + '</p>';
@@ -86,6 +87,7 @@ async function verifyOffline() {
     if (!o.pageVersion) o.pageVersion = o.active.version;
     else if (o.pageVersion !== o.active.version) o.updated = true;
     if (o.pending && o.pending.version === o.active.version) o.pending = null;
+    if (o.active.ok) o.error = "";
   }
   o.checking = false;
   offlineUI();
@@ -105,18 +107,23 @@ function watchWorker(sw) {
 async function startOffline() {
   const o = offline;
   if (!o.supported) { o.checking = false; o.error = location.protocol === "file:" ? "파일을 직접 연 상태예요. https 주소(또는 localhost)로 열어야 오프라인 저장이 돼요." : ""; offlineUI(); return; }
+  /* 1) 이미 저장해 둔 자료부터 확인해요. 새 버전 확인(등록)이 실패해도 이 결과는 그대로 믿을 수 있어요. */
+  await verifyOffline();
+  /* 2) 새 버전 확인과 첫 설치는 따로 처리해요. */
   try {
     const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+    o.updateError = "";
     watchWorker(reg.installing);
     reg.addEventListener("updatefound", () => watchWorker(reg.installing));
-    await verifyOffline();
-    if (navigator.storage && navigator.storage.persist) {
-      navigator.storage.persist().then(p => { o.persistNote = p ? "이 기기의 바우처와 저장 자료는 브라우저가 자동으로 지우지 않도록 보호돼요." : "저장공간이 부족하면 브라우저가 자료를 지울 수 있어요. 홈 화면에 추가하면 더 안전하게 보관돼요."; }).catch(() => {});
-    }
+    if (!o.active) await verifyOffline();
   } catch (e) {
+    if (o.active) o.updateError = "새 버전이 있는지는 확인하지 못했어요. 인터넷에 연결된 상태로 다시 열면 확인해요.";
+    else o.error = "오프라인 저장을 시작하지 못했어요. 연결을 확인해 주세요.";
     o.checking = false;
-    if (!o.active) o.error = "오프라인 저장을 시작하지 못했어요. 연결을 확인해 주세요.";
     offlineUI();
+  }
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().then(p => { o.persistNote = p ? "이 기기의 바우처와 저장 자료는 브라우저가 자동으로 지우지 않도록 보호돼요." : "저장공간이 부족하면 브라우저가 자료를 지울 수 있어요. 홈 화면에 추가하면 더 안전하게 보관돼요."; }).catch(() => {});
   }
 }
 

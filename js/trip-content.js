@@ -721,79 +721,126 @@ function placeInfo(id){
  const guide=placeGuides[id];
  const options=(guide.places||[]).map(key=>{
   const [name,where,cn,addr,why,refs,order]=nearbyPlaces[key];
-  return '<details class="near-shop"><summary><span class="name"><strong>'+H(name)+'</strong><small>'+H(where)+'</small></span></summary><div class="near-info"><p>'+H(why)+'</p>'+address({cn,addr})+diningPanel(key)+(order?btn('food',order,'메뉴와 주문 열기'):'')+sourceLinks(guideSources(refs))+'</div></details>';
+  return '<details class="near-shop"><summary><span class="name"><strong>'+H(name)+'</strong><small>'+H(where)+'</small></span></summary><div class="near-info">'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(key)+(order?btn('food',order,'메뉴와 주문 열기'):'')+sourceLinks(guideSources(refs))+'</div></details>';
  }).join('');
  const phrases=(guide.phrases||[]).map(([ko,cn])=>'<details class="phrase"><summary>'+H(ko)+'</summary><p lang="zh-CN" class="phrase-cn">'+H(cn)+'</p>'+speechControls(cn)+btn('copy',cn,'중국어 복사','lite')+'</details>').join('');
  const story=guide.history?'<h3>'+H(guide.historyTitle||(id==='dinner1'?'음식 이야기':'이곳의 이야기'))+'</h3><p>'+H(guide.history)+'</p>':'';
  return '<section class="place-story"><h3>'+H(guide.aboutTitle||'어떤 곳인가요?')+'</h3><p>'+H(guide.about)+'</p>'+story+(officialPlaces[id]?sourceLinks(guideSources(officialPlaces[id]),'장소 설명 · 공식 자료'):'')+visitorPanel(id)+'<h3>'+H(guide.pointsTitle||'꼭 볼 포인트')+'</h3><ul>'+guide.points.map(point=>'<li>'+H(point)+'</li>').join('')+'</ul>'+phrases+(options?'<h3>근처에서 들를 곳</h3>'+options:'')+(guide.sources?sourceLinks(guideSources(guide.sources)):'')+'</section>';
 }
 
+/* 중국어 듣기 — 기기에 저장된 중국어 음성으로만 읽어요.
+   음성이 없거나 늦게 잡혀도 화면의 중국어 문장과 복사 버튼은 그대로 쓸 수 있어요.
+   상태: 음성 확인 중 / 기기 음성을 찾지 못함 / 재생 시작 실패 / 브라우저가 음성 읽기를 지원하지 않음 */
 let currentReading = null;
-const offlineVoiceHelp = '휴대폰 설정에서 ‘글자 읽어주기’ 또는 ‘텍스트 음성 변환’을 찾아, 사용 중인 엔진에 중국어(중국) 음성을 설치하세요. 그다음 브라우저에서 다시 열어 주세요.';
+let speechSeq = 0;
+const SPEECH_WAIT_MS = 5000, SPEECH_START_MS = 4000;
+const speechHelp = '휴대폰 설정에서 “텍스트 음성 변환”을 검색해 보세요. 음성 데이터 목록에 중국어(중국)가 있으면 내려받은 뒤 여행수첩으로 돌아와 다시 시도해 주세요. 메뉴 이름은 휴대폰마다 조금 달라요.';
 function speechControls(text) {
-  return '<div class="speech-actions"><button type="button" class="btn" data-speak="'+H(text)+'" aria-pressed="false">중국어로 듣기</button><span class="speech-status" role="status"></span></div>';
+  return '<div class="speech-actions"><button type="button" class="btn" data-speak="'+H(text)+'" aria-pressed="false">중국어로 듣기</button><span class="speech-status" role="status"></span><button type="button" class="lite speech-retry" data-speak-retry hidden>다시 시도</button><details class="speech-help" hidden><summary>중국어 음성 설정 방법</summary><p>'+H(speechHelp)+'</p></details></div>';
 }
 function selectMandarin(voices) {
   const tags=['zh-cn','zh-hans-cn','cmn-cn','cmn-hans-cn','zh-hans','cmn','zh','zh-sg','zh-hans-sg','cmn-hans'];
-  const local=voices.filter(v=>v.localService===true);
+  const local=(voices||[]).filter(v=>v.localService===true);
   for(const tag of tags){
-    const voice=local.find(v=>v.lang.replace(/_/g,'-').toLowerCase()===tag);
+    const voice=local.find(v=>String(v.lang||'').replace(/_/g,'-').toLowerCase()===tag);
     if(voice)return voice;
   }
   return null;
 }
-function stopReading(message='') {
+/* 듣지 못할 때의 안내: 주문서 화면과 그 밖의 회화를 구분해요 */
+function speechFallback(button) {
+  return button.closest('.sheetbody')?.querySelector('.order-slip')
+    ? '지금은 중국어를 읽어 드릴 수 없어요. 화면의 주문서를 직원에게 보여주세요.'
+    : '지금은 중국어를 읽어 드릴 수 없어요. 이 문장을 직원에게 보여주세요.';
+}
+function speechUI(button, state, message) {
+  const box=button.parentElement;
+  const status=box.querySelector('.speech-status'), retry=box.querySelector('.speech-retry'), help=box.querySelector('.speech-help');
+  const failed=state==='novoice'||state==='starterror'||state==='unsupported';
+  button.textContent=state==='playing'||state==='checking'?'멈추기':'중국어로 듣기';
+  button.setAttribute('aria-pressed',String(state==='playing'||state==='checking'));
+  box.dataset.state=state;
+  if(status)status.textContent=message||'';
+  if(retry)retry.hidden=!(state==='novoice'||state==='starterror');
+  if(help)help.hidden=!failed;
+}
+function stopReading(state='idle', message='') {
   if (!currentReading) return;
   const reading=currentReading;
-  currentReading=null;
-  clearTimeout(reading.timer);
-  if(reading.voiceListener)reading.engine.removeEventListener('voiceschanged',reading.voiceListener);
-  if(reading.utterance)reading.engine.cancel();
-  reading.button.textContent='중국어로 듣기';
-  reading.button.setAttribute('aria-pressed','false');
-  reading.status.textContent=message;
+  currentReading=null; speechSeq++;
+  clearTimeout(reading.timer); clearInterval(reading.poll);
+  if(reading.voiceListener)try{reading.engine.removeEventListener('voiceschanged',reading.voiceListener);}catch{}
+  try{reading.engine.cancel();}catch{}
+  if(reading.button.isConnected)speechUI(reading.button,state,message);
 }
 function readMandarin(button) {
   const wasPlaying=currentReading?.button===button;
   stopReading();
   if(wasPlaying)return;
-  const status=button.parentElement.querySelector('.speech-status');
   const engine=window.speechSynthesis;
   if(!engine || !window.SpeechSynthesisUtterance){
-    status.textContent='음성 재생을 지원하는 브라우저에서 열어 주세요. 갤럭시에서는 내려받은 파일을 Chrome으로 열 수 있어요.';
+    speechUI(button,'unsupported','이 브라우저는 음성 읽기를 지원하지 않아요. '+speechFallback(button).replace('지금은 중국어를 읽어 드릴 수 없어요. ',''));
     return;
   }
   const parts=button.dataset.speak.trim().replace(/　2([份只])/g,' 两$1').split(/\n+/).filter(Boolean);
-  const reading={button,status,engine,utterance:null,timer:0,voiceListener:null};
+  const reading={button,engine,timer:0,poll:0,voiceListener:null,started:false};
+  const seq=++speechSeq;
   currentReading=reading;
-  button.textContent='읽기 중지';button.setAttribute('aria-pressed','true');
-  status.textContent='중국어 음성을 준비하고 있어요.';
+  const live=()=>currentReading===reading && seq===speechSeq;
+  speechUI(button,'checking','중국어 음성을 확인하고 있어요.');
   let index=0;
   function speakPart(voice){
-    if(currentReading!==reading)return;
-    if(index===parts.length){stopReading('재생을 마쳤어요.');return;}
+    if(!live())return;
+    if(index===parts.length){stopReading('idle','끝까지 읽었어요.');return;}
     const utterance=new window.SpeechSynthesisUtterance(parts[index++]);
-    reading.utterance=utterance;utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=0.9;
-    utterance.onstart=()=>{if(currentReading===reading){clearTimeout(reading.timer);status.textContent='중국어를 읽고 있어요.';}};
-    utterance.onend=()=>{if(currentReading!==reading)return;clearTimeout(reading.timer);reading.utterance=null;speakPart(voice);};
-    utterance.onerror=()=>{if(currentReading===reading)stopReading('음성을 재생하지 못했어요. '+offlineVoiceHelp);};
-    reading.timer=setTimeout(()=>{if(currentReading===reading)stopReading('음성이 시작되지 않았어요. '+offlineVoiceHelp);},8000);
-    try{engine.speak(utterance);}catch{stopReading('이 브라우저에서 재생할 수 없어요. '+offlineVoiceHelp);}
+    utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=0.9;
+    utterance.onstart=()=>{if(live()){clearTimeout(reading.timer);speechUI(button,'playing','중국어를 읽고 있어요.');}};
+    utterance.onend=()=>{if(!live())return;clearTimeout(reading.timer);speakPart(voice);};
+    utterance.onerror=e=>{if(!live())return;if(e&&(e.error==='canceled'||e.error==='interrupted'))return;stopReading('starterror',speechFallback(button));};
+    clearTimeout(reading.timer);
+    reading.timer=setTimeout(()=>{if(live())stopReading('starterror',speechFallback(button));},SPEECH_START_MS);
+    try{engine.speak(utterance);}catch{stopReading('starterror',speechFallback(button));}
   }
+  /* 음성 목록이 늦게 도착하는 기기가 있어요. voiceschanged와 주기 확인으로 SPEECH_WAIT_MS까지 기다려요.
+     늦게 도착한 이벤트가 겹쳐도 재생은 한 번만 시작해요. */
   function startIfReady(){
-    if(currentReading!==reading)return;
-    const voice=selectMandarin(engine.getVoices());
+    if(!live() || reading.started)return;
+    let voice=null;
+    try{voice=selectMandarin(engine.getVoices());}catch{}
     if(!voice)return;
-    if(reading.voiceListener){engine.removeEventListener('voiceschanged',reading.voiceListener);reading.voiceListener=null;}
-    clearTimeout(reading.timer);speakPart(voice);
+    reading.started=true;
+    clearInterval(reading.poll);clearTimeout(reading.timer);
+    if(reading.voiceListener){try{engine.removeEventListener('voiceschanged',reading.voiceListener);}catch{}reading.voiceListener=null;}
+    speakPart(voice);
   }
-  reading.voiceListener=startIfReady;engine.addEventListener('voiceschanged',startIfReady);
-  reading.timer=setTimeout(()=>{if(currentReading===reading)stopReading('이 브라우저에서 기기에 저장된 중국어 음성을 찾지 못했어요. '+offlineVoiceHelp);},1800);
+  reading.voiceListener=startIfReady;
+  try{engine.addEventListener('voiceschanged',startIfReady);}catch{}
+  reading.poll=setInterval(startIfReady,250);
+  reading.timer=setTimeout(()=>{if(live()&&!reading.started)stopReading('novoice',speechFallback(button));},SPEECH_WAIT_MS);
   startIfReady();
 }
-// Ask the browser to enumerate installed voices before the first tap.
-window.speechSynthesis?.getVoices();
-document.addEventListener('click',e=>{const button=e.target.closest('[data-speak]');if(button)readMandarin(button);});
+/* ‘다시 시도’와 설정에서 돌아왔을 때: 최신 음성 목록만 다시 읽어요. 재생은 사용자가 ‘중국어로 듣기’를 누를 때 시작해요. */
+function recheckMandarin(box) {
+  const button=box.querySelector('[data-speak]');
+  if(!button || currentReading?.button===button)return;
+  const engine=window.speechSynthesis;
+  if(!engine || !window.SpeechSynthesisUtterance)return;
+  let voice=null;
+  try{voice=selectMandarin(engine.getVoices());}catch{}
+  if(voice)speechUI(button,'idle','중국어 음성을 찾았어요. ‘중국어로 듣기’를 눌러 주세요.');
+  else speechUI(button,'novoice','아직 기기에서 중국어 음성을 찾지 못했어요. '+speechFallback(button).replace('지금은 중국어를 읽어 드릴 수 없어요. ',''));
+}
+// 첫 탭 전에 브라우저가 설치된 음성을 미리 읽도록 요청해요.
+try{window.speechSynthesis?.getVoices();}catch{}
+document.addEventListener('click',e=>{
+  const retry=e.target.closest('[data-speak-retry]');
+  if(retry){recheckMandarin(retry.parentElement);return;}
+  const button=e.target.closest('[data-speak]');if(button)readMandarin(button);
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopReading();return;}
+  document.querySelectorAll('.speech-actions[data-state="novoice"], .speech-actions[data-state="starterror"]').forEach(recheckMandarin);
+});
 document.addEventListener('toggle',e=>{if(!e.target.open && currentReading && e.target.contains(currentReading.button))stopReading();},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReading();});
 
@@ -814,12 +861,12 @@ const rideLinks = [
  ['난징동루역 · 출구와 엘리베이터 안내', 'https://metroman.cc/cities/shanghai/stations/east-nanjing-road/guide'],
  ['고덕지도 · 호텔과 1번 출구', 'https://www.amap.com/place/B0FFIS2CPT']
 ];
-function sourceLinks(links,label='참고한 현지 안내') {
+function sourceLinks(links,label='출처 보기') {
   return '<details class="field-sources"><summary>'+H(label)+'</summary>' + links.map(([title,url])=>'<p><a target="_blank" rel="noopener" href="'+H(url)+'">'+H(title)+'</a></p>').join('')+'</details>';
 }
 function routeGuide(includeStopInfo=false) {
   const steps=rideSteps.map(([title,sign,description,chinese,korean],index)=>'<li class="ride-step"><h3>'+H(title)+'</h3><div class="ride-sign">'+H(sign)+'</div><p>'+H(description)+'</p>'+(chinese?'<details class="phrase"><summary>직원에게 물어보기</summary><div class="phrase-cn" lang="zh-CN">'+H(chinese)+'</div><p>'+H(korean)+'</p>'+speechControls(chinese)+btn('copy',chinese,'중국어 복사','lite')+'</details>':'')+'</li>').join('');
-  return '<p class="kicker">12월 26일 · 공항에서 숙소까지</p><h2>자기부상열차로 호텔 가기</h2><p class="route-lede">푸동 T1 → 롱양루 환승 → 난징동루 → 호텔</p>'+(includeStopInfo?'<details class="rail-visit"><summary>자기부상열차 이야기 · 관람 포인트 · 주변 카페</summary>'+placeInfo('maglev')+'</details>':'')+'<ol class="ride-list">'+steps+'</ol>'+address({cn:'上海南京路步行街锦江都城南京饭店',addr:hotel.addr})+sourceLinks(rideLinks);
+  return '<p class="kicker">12월 26일 · 공항에서 숙소까지</p><h2>자기부상열차로 호텔 가기</h2><p class="route-lede">푸동 T1 → 롱양루 환승 → 난징동루 → 호텔</p>'+(includeStopInfo?'<details class="rail-visit"><summary>자기부상열차 이야기 · 관람 포인트 · 주변 카페</summary>'+placeInfo('maglev')+'</details>':'')+'<ol class="ride-list">'+steps+'</ol>'+address({cn:'上海南京路步行街锦江都城南京饭店',addr:hotel.addr})+sourceLinks(rideLinks,'교통 정보 출처');
 }
 const lunchShops={
   fei:{address:'上海市浦东新区陆家嘴西路168号正大广场6楼',links:[['고덕지도 · 페이다추 정대광장점','https://www.amap.com/place/B0JKLK451D'],['지점 메뉴 안내','https://you.ctrip.com/food/2/136412786.html']]},
@@ -1021,15 +1068,15 @@ const parkRides = [
   {ko:'렉스 레이서',cn:'抱抱龙冲天赛车',min:120,area:'토이스토리 랜드',feel:'커다란 장난감 자동차가 가파른 U자 레일을 앞뒤로 달려요.',ref:'rexRide'},
   {ko:'트론 라이트사이클',cn:'创极速光轮',min:122,area:'투모로우랜드',feel:'오토바이처럼 몸을 앞으로 기울이고 빠르게 출발하는 롤러코스터예요.',ref:'tronRide'}
 ];
-const parkFilters = [['allThree','세 아이 함께'],['tall','110cm만 추가'],['later','아직 키가 모자라요']];
+const parkFilters = [['allThree','세 아이 모두'],['tall','110cm 아이만'],['later','다음에 탈 놀이기구']];
 function heightGuide(group) {
   const list=parkRides.filter(ride=>group==='tall'?ride.min>90 && ride.min<=110:group==='later'?ride.min>110:ride.min<=90);
   const tabs=parkFilters.map(([key,label])=>'<button class="field-shortcut" aria-pressed="'+(key===group)+'" data-act="rideFilter" data-id="'+key+'">'+H(label)+'</button>').join('');
   const cards=list.map(ride=>{
     const height=ride.min?ride.min+'cm 이상':'키 제한 없음';
-    return '<details class="park-ride"><summary><strong>'+H(ride.ko)+'</strong><small>'+H(ride.area)+' · '+height+'</small></summary><p>'+H(ride.feel)+'</p><p lang="zh-CN">'+H(ride.cn)+'</p>'+btn('copy',ride.cn,'중국어 이름 복사','lite')+sourceLinks(guideSources(ride.ref))+'</details>';
+    return '<details class="park-ride"><summary><strong>'+H(ride.ko)+'</strong><small>'+H(ride.area)+' · '+height+'</small></summary><p>'+H(ride.feel)+'</p><p lang="zh-CN">'+H(ride.cn)+'</p>'+btn('copy',ride.cn,'중국어 이름 복사','lite')+sourceLinks(guideSources(ride.ref),'놀이기구 정보 출처')+'</details>';
   }).join('');
-  return '<span class="kicker">상하이 디즈니랜드 · 12월 28일</span><h2>키별 놀이기구</h2><p>90cm 두 명 · 110cm 한 명</p><div class="park-filters" role="group" aria-label="탑승 키 기준">'+tabs+'</div><p class="muted">만 7세 미만은 만 16세 이상과 함께 타요. 입구에서 키와 동반 좌석을 확인해 주세요.</p>'+cards+sourceLinks(guideSources('parkRules'));
+  return '<span class="kicker">상하이 디즈니랜드 · 12월 28일</span><h2>키별 놀이기구</h2><p>90cm 두 명 · 110cm 한 명</p><div class="park-filters" role="group" aria-label="탑승 키 기준">'+tabs+'</div><p class="muted">만 7세 미만은 만 16세 이상과 함께 타요. 입구에서 키와 동반 좌석을 확인해 주세요.</p>'+(group==='later'?'<p class="note">우리 아이들 키로는 이번에 타기 어려워요.</p>':'')+cards+sourceLinks(guideSources('parkRules'),'탑승 기준 출처');
 }
 
 const classicFriends = [
@@ -1043,7 +1090,7 @@ const classicWatch = [
   {title:'미키의 스토리북 익스프레스 · 낮 퍼레이드',why:'행렬이 지나갈 때 아는 얼굴을 찾아 손을 흔들어요. 주토피아를 즐기고 난 뒤 회차가 맞을 때 보는 후보예요. 당일 경로와 등장 캐릭터를 확인해요.',refs:'parade26'}
 ];
 function classicGuide(){
-  const meets=classicFriends.map(m=>'<details class="park-ride friend"><summary><strong>'+H(m.name)+' · '+H(m.cn)+'</strong><small>'+H(m.area)+'</small></summary><p>'+H(m.tip)+'</p><p lang="zh-CN">'+H(m.spot)+'</p>'+btn('copy',m.spot,'공식 앱 검색명 복사','lite')+'<details class="phrase"><summary>직원에게 만남·마감 묻기</summary><p class="phrase-cn" lang="zh-CN">'+H(m.ask)+'</p>'+speechControls(m.ask)+btn('copy',m.ask,'중국어 복사','lite')+'</details>'+sourceLinks(guideSources(m.refs))+'</details>').join('');
+  const meets=classicFriends.map(m=>'<details class="park-ride friend"><summary><strong>'+H(m.name)+' · '+H(m.cn)+'</strong><small>'+H(m.area)+'</small></summary><p>'+H(m.tip)+'</p><p lang="zh-CN">'+H(m.spot)+'</p>'+btn('copy',m.spot,'공식 앱 검색명 복사','lite')+'<details class="phrase"><summary>캐릭터를 어디서 몇 시까지 만날 수 있나요?</summary><p class="phrase-cn" lang="zh-CN">'+H(m.ask)+'</p>'+speechControls(m.ask)+btn('copy',m.ask,'중국어 복사','lite')+'</details>'+sourceLinks(guideSources(m.refs))+'</details>').join('');
   const shows=classicWatch.map(v=>'<h3>'+H(v.title)+'</h3><p>'+H(v.why)+'</p>'+sourceLinks(guideSources(v.refs))).join('');
   return '<span class="kicker">12월 28일 · 상하이 디즈니랜드</span><h2>미키와 친구들 만나기</h2><p>13시 밴에서 공식 앱을 열어 마지막 만남 시각과 트리 점등 회차를 저장해요. 주토피아를 즐긴 뒤 운영 중인 한 곳을 골라요.</p><h3 class="section">함께 사진 찍기</h3>'+meets+'<h3 class="section">멀리서 보고 손 흔들기</h3>'+shows;
 }
@@ -1125,24 +1172,24 @@ const visitorNotes = {
   pack:['배달을 이용한 한국어 후기에는 기사에게 객실이 아닌 로비 수령 장소를 따로 알려준 경험이 나와요. 산시난루 숙소의 실제 수령 위치는 첫날 프런트에서 미리 물어봐요.','ref_hotelDelivery']
 };
 const diningNotes = {
-  fei:['한국어 시식기 · 상하이 체인, 지점 미상','고추 돼지고기볶음(费大厨辣椒炒肉)을 밥과 먹으려고 여행 중 두 번 갔다는 후기가 있어요. 고추와 마늘이 주재료라 어른용으로 한 접시, 아이들은 같은 상에서 덜 매운 요리를 따로 골라요.','ref_fei'],
-  dim:['한국어 시식기 · 정대광장점','직접 이 지점에서 먹은 여행자는 바삭한 새우 홍미창펀(金莎海虾红米肠)을 특히 좋아했고 완탕면은 다소 심심하게 느꼈어요. 첫 주문 한 접시로는 홍미창펀을 추천해요.','ref_dim'],
-  yang:['한국어 시식기 · 난징동루 제일식품상점 지점','돼지고기 성젠과 새우 성젠을 함께 먹은 여행자가 새우의 탄력과 뜨거운 육즙을 꼽았어요. 일정의 훙이광장점에서는 鲜肉生煎을 먼저 보고, 새우 맛은 당일 메뉴판에서 찾아요.','ref_dum'],
-  crab:['한국어 시식기 · 와이탄 셰자다위안','게살국수를 먹은 여행자는 처음에는 고소했지만 몇 입 뒤에는 진하게 느껴졌다고 해요. 성인들이 한 그릇을 먼저 나눠 맛보고 더 주문하는 편이 좋아요. 옆 가게와 헷갈렸다는 후기라 입구의 蟹家大院 간판도 확인해요.','ref_crab'],
-  dongbei:['한국어 시식기 · 난징동루 인근 동북인가','부모님과 함께 간 일행은 꿔바로우(锅包肉)와 지삼선(地三鲜) 등을 주문했고 특히 지삼선 반응이 좋았어요. 고기튀김에 가지·감자·피망 볶음을 곁들여 일곱 명이 나눌 만해요.','ref_dong'],
-  hotpot:['한국어 시식기 · 같은 브랜드, 일월광 지점 여부 미확인','소고기를 추가 주문한 방문자는 백탕·토마토탕·마라탕을 나눠 먹었어요. 우리 가족은 백탕(清汤)과 토마토탕(番茄锅)부터 물어보고, 맵기와 소스 비용을 확인해요.','ref_hot'],
-  snack:['한국어 지역 음식 가이드 · 주가각 북대가','잎을 벗겨 먹는 돼지고기 자러우(扎肉)와 찹쌀 쫑쯔(粽子)가 소개돼요. 점심이 뒤에 있으니 한 개를 사서 나눠 맛보는 간식으로 골라요.','ref_riverGuide'],
-  weishui:['주가각 지역 가이드 · 지점 시식기 미확인','한국어 지역 가이드가 소개한 민물새우·농어찜은 주가각에서 먹는 요리예요. 웨이수이위안 메뉴 자료에는 민물새우 볶음(油爆河虾)과 뱅어 달걀볶음(银鱼炒蛋)이 있어요. 지역 추천과 이 지점의 메뉴를 구분해 골라요.','ref_riverGuide weishui'],
-  river:['한국어 지역 음식 가이드 · 강변 식당','농어찜(清蒸鲈鱼)과 민물새우 요리가 주가각 지역 음식으로 소개돼요. 생선은 한 마리 가격과 무게를 확인한 뒤 주문해요.','ref_riverGuide'],
-  cafe:['한국어 방문기 · 강남제일다루','차를 주문해 다과와 함께 먹은 방문자는 금목서 아이스티를 골랐어요. 자스민을 더 좋아하면 “有茉莉花茶吗？”라고 물어요. 현재 메뉴와 창가 자리 비용은 직원에게 확인해요.','ref_firstTea'],
-  firstTea:['한국어 방문기 · 강남제일다루','2층 강변 좌석은 위치에 따라 비용이 달랐다는 후기가 있어요. 금목서차와 자스민차는 다른 꽃차이니 茉莉花茶라고 보여 주세요.','ref_firstTea'],
-  huxin:['상하이저널 한국어 현지 기사 · 호심정','다리를 건넌 뒤 차를 마시고 싶다면 1층 찻집을 먼저 보고, 2층의 별실과 차 도구 공간은 이용 조건을 물어보세요.','ref_hub'],
-  shen:['한국어 시식기 · 난징동루 선다청','떡을 좋아하는 여행자는 부드러우면서도 쫀득한 식감을 마음에 들어 했고 줄이 길었다고 해요. 아이들과는 대기가 짧을 때 작은 포장 한 개만 골라요.','ref_tart'],
-  laoji:['매장·현지 메뉴 자료 · BFC점 한국어 시식기 미확인','현지 방문 자료에 훈위(熏鱼, 양념 생선튀김)와 술에 재운 게(熟醉大闸蟹)가 나와요. 메뉴 후보로만 보고, 어른은 판매·가격을, 아이와 먹을 요리는 술과 맵기를 따로 물어요.','bfc laofish laocrab'],
-  pvk:['디즈니 공식 메뉴 · 한국어 시식기 미확인','어린이 토마토 치즈 피자(番茄芝士披萨)는 공식 메뉴에서 확인한 후보예요. 토마토와 치즈를 먹는 아이가 있으면 입구에서 당일 어린이 세트 구성을 확인해요.','pizzaloc pizzamenu'],
-  bbq:['한국어 가족 시식기 · 트레저 코브 해적 식당','폭립·닭다리·옥수수 등이 나온 모둠을 먹은 가족은 아이들은 잘 먹었고 어른은 가격에 비해 평범했다고 적었어요. 모둠을 고른다면 함께 나오는 밥의 양을 먼저 보고 추가 주문해요.','ref_bbq bbqmenu'],
-  souvenir:['한국어 시식기 · 릴리안 베이커리','치즈 타르트는 크림치즈가 부드럽다는 후기가 있어요. 첫 방문이면 기본 에그타르트(蛋挞)와 치즈 맛을 하나씩 나눠 먹어 보세요.','ref_tart ref_lily'],
-  chicken:['메뉴·위치 자료 · 산시난루점 한국어 시식기 미확인','닭죽(鸡粥)은 호텔과 같은 길에 있는 샤오사오싱의 메뉴 후보예요. 부드러운 아침을 원할 때의 가족용 제안이에요. 배달 가능 여부는 메이퇀에서 확인해요.','chicken chickenloc congee4']
+  fei:['다녀온 사람들의 후기 · 같은 체인, 어느 지점인지는 미확인','고추 돼지고기볶음(费大厨辣椒炒肉)을 밥과 먹으려고 여행 중 두 번 갔다는 후기가 있어요. 고추와 마늘이 주재료라 어른용으로 한 접시, 아이들은 같은 상에서 덜 매운 요리를 따로 골라요.','ref_fei'],
+  dim:['다녀온 사람들의 후기 · 정대광장점','직접 이 지점에서 먹은 여행자는 바삭한 새우 홍미창펀(金莎海虾红米肠)을 특히 좋아했고 완탕면은 다소 심심하게 느꼈어요. 첫 주문 한 접시로는 홍미창펀을 추천해요.','ref_dim'],
+  yang:['다녀온 사람들의 후기 · 난징동루 제일식품상점 지점','돼지고기 성젠과 새우 성젠을 함께 먹은 여행자가 새우의 탄력과 뜨거운 육즙을 꼽았어요. 일정의 훙이광장점에서는 鲜肉生煎을 먼저 보고, 새우 맛은 당일 메뉴판에서 찾아요.','ref_dum'],
+  crab:['다녀온 사람들의 후기 · 와이탄 셰자다위안','게살국수를 먹은 여행자는 처음에는 고소했지만 몇 입 뒤에는 진하게 느껴졌다고 해요. 성인들이 한 그릇을 먼저 나눠 맛보고 더 주문하는 편이 좋아요. 옆 가게와 헷갈렸다는 후기라 입구의 蟹家大院 간판도 확인해요.','ref_crab'],
+  dongbei:['다녀온 사람들의 후기 · 난징동루 근처 동북인가','부모님과 함께 간 일행은 꿔바로우(锅包肉)와 지삼선(地三鲜) 등을 주문했고 특히 지삼선 반응이 좋았어요. 고기튀김에 가지·감자·피망 볶음을 곁들여 일곱 명이 나눌 만해요.','ref_dong'],
+  hotpot:['다녀온 사람들의 후기 · 같은 브랜드, 일월광 지점인지는 미확인','소고기를 추가 주문한 방문자는 백탕·토마토탕·마라탕을 나눠 먹었어요. 우리 가족은 백탕(清汤)과 토마토탕(番茄锅)부터 물어보고, 맵기와 소스 비용을 확인해요.','ref_hot'],
+  snack:['주가각 북대가 간식 안내','잎을 벗겨 먹는 돼지고기 자러우(扎肉)와 찹쌀 쫑쯔(粽子)가 소개돼요. 점심이 뒤에 있으니 한 개를 사서 나눠 맛보는 간식으로 골라요.','ref_riverGuide'],
+  weishui:['웨이수이위안 메뉴','가게 메뉴에는 민물새우 볶음(油爆河虾)과 뱅어 달걀볶음(银鱼炒蛋)이 있어요. 농어찜은 주가각 지역 안내에 소개된 요리예요. 이 가게에서 파는지는 확인하지 못했어요.','ref_riverGuide weishui','이 지점을 다룬 한국어 방문 후기는 아직 확인하지 못했어요.'],
+  river:['주가각 강변 식당 음식 안내','농어찜(清蒸鲈鱼)과 민물새우 요리가 주가각 지역 음식으로 소개돼요. 생선은 한 마리 가격과 무게를 확인한 뒤 주문해요.','ref_riverGuide'],
+  cafe:['다녀온 사람들의 후기 · 강남제일다루','차를 주문해 다과와 함께 먹은 방문자는 금목서 아이스티를 골랐어요. 자스민을 더 좋아하면 “有茉莉花茶吗？”라고 물어요. 현재 메뉴와 창가 자리 비용은 직원에게 확인해요.','ref_firstTea'],
+  firstTea:['다녀온 사람들의 후기 · 강남제일다루','2층 강변 좌석은 위치에 따라 비용이 달랐다는 후기가 있어요. 금목서차와 자스민차는 다른 꽃차이니 茉莉花茶라고 보여 주세요.','ref_firstTea'],
+  huxin:['상하이저널 기사 · 호심정','다리를 건넌 뒤 차를 마시고 싶다면 1층 찻집을 먼저 보고, 2층의 별실과 차 도구 공간은 이용 조건을 물어보세요.','ref_hub'],
+  shen:['다녀온 사람들의 후기 · 난징동루 선다청','떡을 좋아하는 여행자는 부드러우면서도 쫀득한 식감을 마음에 들어 했고 줄이 길었다고 해요. 아이들과는 대기가 짧을 때 작은 포장 한 개만 골라요.','ref_tart'],
+  laoji:['가게 메뉴 자료 · BFC점 한국어 후기는 미확인','현지 방문 자료에 훈위(熏鱼, 양념 생선튀김)와 술에 재운 게(熟醉大闸蟹)가 나와요. 메뉴 후보로만 보고, 어른은 판매·가격을, 아이와 먹을 요리는 술과 맵기를 따로 물어요.','bfc laofish laocrab'],
+  pvk:['디즈니 공식 메뉴 · 한국어 후기는 미확인','어린이 토마토 치즈 피자(番茄芝士披萨)는 공식 메뉴에서 확인한 후보예요. 토마토와 치즈를 먹는 아이가 있으면 입구에서 당일 어린이 세트 구성을 확인해요.','pizzaloc pizzamenu'],
+  bbq:['가족 방문 후기 · 트레저 코브 해적 식당','폭립·닭다리·옥수수 등이 나온 모둠을 먹은 가족은 아이들은 잘 먹었고 어른은 가격에 비해 평범했다고 적었어요. 모둠을 고른다면 함께 나오는 밥의 양을 먼저 보고 추가 주문해요.','ref_bbq bbqmenu'],
+  souvenir:['다녀온 사람들의 후기 · 릴리안 베이커리','치즈 타르트는 크림치즈가 부드럽다는 후기가 있어요. 첫 방문이면 기본 에그타르트(蛋挞)와 치즈 맛을 하나씩 나눠 먹어 보세요.','ref_tart ref_lily'],
+  chicken:['메뉴·위치 자료 · 산시난루점 한국어 후기는 미확인','닭죽(鸡粥)은 호텔과 같은 길에 있는 샤오사오싱의 메뉴 후보예요. 부드러운 아침을 원할 때의 가족용 제안이에요. 배달 가능 여부는 메이퇀에서 확인해요.','chicken chickenloc congee4']
 };
 const jasmineGuide={
   primary:'차지 백아절현',cn:'伯牙绝弦',shop:'CHAGEE霸王茶姬(上海恒基名人店)',address:'上海市黄浦区南京东路300号恒基名人购物中心L115室',
@@ -1155,11 +1202,11 @@ const jasmineGuide={
 };
 function visitorPanel(id){
   const tip=visitorNotes[id];if(!tip)return '';
-  return '<h3>한국어 방문기에서 건진 팁</h3><p>'+H(tip[0])+'</p>'+sourceLinks(guideSources(tip[1]),'방문기 읽기');
+  return '<h3>다녀온 사람들의 팁</h3><p>'+H(tip[0])+'</p>'+sourceLinks(guideSources(tip[1]),'방문 후기 보기');
 }
 function diningPanel(id){
   const note=diningNotes[id];if(!note)return '';
-  return '<div class="food-reading"><h3>'+H(note[0])+'</h3><p>'+H(note[1])+'</p>'+sourceLinks(guideSources(note[2]),'메뉴 근거와 원문')+'</div>';
+  return '<div class="food-reading"><h3>'+H(note[0])+'</h3><p>'+H(note[1])+'</p>'+sourceLinks(guideSources(note[2]),'메뉴 정보 출처').replace('</summary>','</summary>'+(note[3]?'<p>'+H(note[3])+'</p>':''))+'</div>';
 }
 function jasminePanel(){
   const j=jasmineGuide;

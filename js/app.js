@@ -1,5 +1,5 @@
 const el=id=>document.getElementById(id);
-let day=0,tab="route",scope="places",search="",sheet=null,activeUpload=null,files=[],timeEdits={},mode="adult",screen="home",lastMode=null,homeQuery="";
+let day=0,tab="route",scope="places",search="",sheet=null,activeUpload=null,files=[],timeEdits={},mode="adult",screen="home",lastMode=null,homeQuery="",lastDay=0;
 try{lastMode=localStorage.getItem("shTripMode")}catch{}
 if(lastMode==="kid")mode="kid";
 const all=days.flatMap(d=>d.items);
@@ -60,9 +60,9 @@ function orderTotal(id){return draftFor(id).quantities.reduce((a,b)=>a+b,0)}
 function orderEditorV2(id){const draft=draftFor(id);
  const rows=food[id][3].map(([cn,ko,unit,koUnit],i)=>'<div class="dish"><div class="dish-name"><b>'+H(ko)+(koUnit?' ('+H(koUnit)+')':'')+'</b><small lang="zh-CN">'+H(cn)+'</small></div><div class="stepper"><button type="button" data-delta="-1" data-index="'+i+'" aria-label="'+H(ko)+' 수량 줄이기" '+(!draft.quantities[i]?'disabled':'')+'>−</button><input class="dish-qty" data-index="'+i+'" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="'+H(ko)+' 수량" value="'+draft.quantities[i]+'"><button type="button" data-delta="1" data-index="'+i+'" aria-label="'+H(ko)+' 수량 늘리기" '+(draft.quantities[i]===99?'disabled':'')+'>＋</button></div></div>').join('');
  const requests=mealRequests.map(([ko],i)=>'<label class="request"><input type="checkbox" data-request="'+i+'" '+(draft.requests[i]?'checked':'')+'>'+H(ko)+'</label>').join('');
- return '<div class="order-head"><h3 class="section">메뉴와 수량</h3><span class="muted">한 접시 단위</span></div>'+rows+'<details class="req-fold"'+(draft.requests.some(Boolean)?' open':'')+'><summary>함께 전할 말</summary>'+requests+'</details>'}
-function orderBar(id){const n=orderTotal(id);return '<div class="order-bar"><button class="btn present-order" data-act="showOrder" data-id="'+H(id)+'" '+(n?'':'disabled')+'><span id="orderTotal">총 '+n+'개 선택</span><b>점원에게 보여주기 ›</b></button></div>'}
-function refreshOrderBar(){const t=el("orderTotal");if(t&&sheet&&sheet[0]==="food"&&lunchShops[sheet[1]])t.textContent="총 "+orderTotal(sheet[1])+"개 선택"}
+ return '<div class="order-head"><h3 class="section">메뉴와 수량</h3><span class="muted" id="orderUnits">단위: '+H([...new Set(food[id][3].map(d=>d[3]||'접시'))].join(' · '))+'</span></div>'+rows+'<details class="req-fold"'+(draft.requests.some(Boolean)?' open':'')+'><summary>함께 전할 말</summary>'+requests+'</details>'}
+function orderBar(id){const n=orderTotal(id);return '<div class="order-bar"'+(n?'':' hidden')+'><button class="btn present-order" data-act="showOrder" data-id="'+H(id)+'" '+(n?'':'disabled')+'><span id="orderTotal">총 '+n+'개 선택</span><b>점원에게 보여주기 ›</b></button></div>'}
+function refreshOrderBar(){const t=el("orderTotal");if(t&&sheet&&sheet[0]==="food"&&lunchShops[sheet[1]]){const n=orderTotal(sheet[1]);t.textContent="총 "+n+"개 선택";const bar=t.closest(".order-bar");if(bar)bar.hidden=n===0}}
 document.addEventListener("click",e=>{if(e.target.closest("[data-delta]"))refreshOrderBar()});
 document.addEventListener("input",e=>{if(e.target.classList&&e.target.classList.contains("dish-qty"))refreshOrderBar()});
 function backLabel(){const st=curState();if(st.screen==="home")return homeQuery?"검색 결과":"첫 화면";return st.tab==="guide"?"장소·식당":st.tab==="wallet"?"바우처":(st.day+1)+"일차 지도"}
@@ -73,23 +73,29 @@ function curState(){const h=history.state;return h&&h.sh?h:{sh:1,idx:0,screen,mo
 function saveScroll(){const st=curState();if(!st.sheets.length&&st.y!==window.scrollY){try{history.replaceState({...st,y:window.scrollY},"")}catch{}}}
 function pushNav(patch,replace){const st=curState();const ns={...st,...patch,sh:1};if(replace){try{history.replaceState(ns,"")}catch{}}else{saveScroll();ns.idx=(st.idx||0)+1;try{history.pushState(ns,"")}catch{}}return ns}
 /* 기록(state)에 적힌 화면을 그대로 그려요. 새 기록은 만들지 않아요. */
-function applyState(st,restoreFocus){screen=st.screen;if(st.mode)mode=st.mode;homeQuery=st.screen==="home"?(st.q||""):homeQuery;day=st.day??day;tab=st.tab||"route";
+const focusQuery=f=>'[data-act="'+f[0]+'"][data-id="'+f[1]+'"]'+(f[3]?'[data-key="'+f[3]+'"]':"");
+function applyState(st,restoreFocus){screen=st.screen;if(st.mode)mode=st.mode;if(st.scope)scope=st.scope;if(st.screen==="app"&&st.tab==="guide")search=st.gq||"";homeQuery=st.screen==="home"?(st.q||""):homeQuery;day=st.day??day;tab=st.tab||"route";
  render();const top=st.sheets&&st.sheets.length?st.sheets[st.sheets.length-1]:null;
- if(top){stack=st.sheets.slice(0,-1);window.scrollTo(0,st.y||0);showSheet(top[0],top[1])}
- else{const was=el("modal").open;closeModal();window.scrollTo(0,st.y||0);if(was&&restoreFocus&&st.focus){const q='[data-act="'+st.focus[0]+'"][data-id="'+st.focus[1]+'"]'+(st.focus[3]?'[data-key="'+st.focus[3]+'"]':"");const t=(st.focus[2]&&document.querySelector(".route-map "+q))||document.querySelector("#content "+q);if(t)t.focus({preventScroll:true})}}}
+ if(top){stack=st.sheets.slice(0,-1);window.scrollTo(0,st.y||0);showSheet(top[0],top[1]);if(restoreFocus&&st.focus){/* 접힌 설명 안의 같은 버튼은 건너뛰고 화면에 보이는 버튼으로 돌아가요 */const t=[...document.querySelectorAll("#body "+focusQuery(st.focus))].find(b=>!b.closest("details:not([open])"));if(t)t.focus({preventScroll:true})}}
+ else{const was=el("modal").open;closeModal();window.scrollTo(0,st.y||0);if(was&&restoreFocus&&st.focus){const q=focusQuery(st.focus);const t=(st.focus[2]&&document.querySelector(".route-map "+q))||document.querySelector("#content "+q);if(t)t.focus({preventScroll:true})}}}
 function openSheet(type,id,push=true,trigger){const st=curState(),open=st.sheets.length>0;
  if(open&&!push){pushNav({sheets:[...st.sheets.slice(0,-1),[type,id]]},true)}
- else{if(!open){const f=trigger?[trigger.dataset.act,trigger.dataset.id||"",trigger.dataset.map?1:0,trigger.dataset.key||""]:null;try{history.replaceState({...st,y:window.scrollY,focus:f,q:st.screen==="home"?homeQuery:st.q,mode},"")}catch{}}
-  const base=curState();pushNav({sheets:[...base.sheets,[type,id]],y:open?base.y:window.scrollY})}
+ else{const f=trigger?[trigger.dataset.act,trigger.dataset.id||"",trigger.dataset.map?1:0,trigger.dataset.key||""]:null;
+  /* 상세를 여는 순간의 자리(스크롤·누른 버튼·검색어·장소 탭 상태)를 지금 기록에 남겨요. 중첩 상세도 단계마다 누른 버튼을 기억해요. */
+  if(!open){try{history.replaceState({...st,y:window.scrollY,focus:f,q:st.screen==="home"?homeQuery:st.q,mode,scope,gq:search},"")}catch{}}else{try{history.replaceState({...st,focus:f},"")}catch{}}
+  const base=curState();pushNav({sheets:[...base.sheets,[type,id]],y:open?base.y:window.scrollY,focus:null})}
  stack=curState().sheets.slice(0,-1);showSheet(type,id)}
 function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal");sheet=[type,id];let title="",html="";
  if(type==="kid"){
  title="아이용 · "+(placeMedia[id]?.title||byId[id].name);html=kidSheet(id);
  }else if(type==="offline"){
  title="오프라인 준비";html=offlinePanel();
+ }else if(type==="kidinfo"){
+ const [act,key]=String(id).split(":");const name=act==="hotel"?hotel.name:act==="food"?food[key][0]:nearbyPlaces[key][0];title="아이용 · "+name;
+ html='<div class="kid"><h2 class="kid-title">'+H(name)+'</h2><p class="note">이 장소의 사진과 이야기는 아직 준비 중이에요.</p><div class="btns">'+btn(act,key||"","어른용 안내 보기")+'</div></div>';
  }else if(type==="near"&&nearbyPlaces[id]){
  const [name,where,cn,addr,why,refs,order]=nearbyPlaces[id];title="장소 상세";
- html='<span class="kicker">'+H(where)+'</span><h2>'+H(name)+'</h2>'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(id)+(order?btn('food',order,'메뉴와 주문 열기'):'')+sourceLinks(guideSources(refs));
+ html='<span class="kicker">'+H(where)+'</span><h2>'+H(name)+'</h2>'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(id)+(order?btn('food',order,'메뉴와 주문 열기'):'')+(id==='firstTea'?btn('food','cafe','주변 찻집 함께 보기','btn subbtn'):'')+sourceLinks(guideSources(refs));
  }else if(type==="viewfile"){
  const f=files.find(f=>f.id===id);title="저장한 원본";html=f?fileViewer(f):'<p class="empty">파일을 찾지 못했어요.</p>';
  }else if(type==="ride" || type==="stop" && id==="maglev"){
@@ -139,7 +145,7 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
  const x=byId.tea;title="강변 찻집";html='<h2>강남제일다루와 주변 찻집</h2>'+address(x)+placeInfo("tea");
  }else if(type==="food" && lunchShops[id]){
  const f=food[id],shop=lunchShops[id];title="식당 상세";
- html='<div class="shop-head"><div><span class="kicker">'+H(f[2])+'</span><h2>'+H(f[0])+'</h2></div><img class="shop-icon" src="'+H(iconFiles.byKind.meal)+'" alt=""></div>'+address({cn:f[1],addr:shop.address})+orderEditorV2(id)+'<details class="edit dining-fold"><summary>메뉴 설명과 출처</summary><p class="muted">기본 단위는 1인분 또는 한 접시(份)예요. 오늘 판매하는 메뉴와 가격은 매장에서 확인하세요.</p>'+diningPanel(id)+sourceLinks(shop.links)+'</details>'+orderBar(id);
+ html='<div class="shop-head"><div><span class="kicker">'+H(f[2])+'</span><h2>'+H(f[0])+'</h2></div><img class="shop-icon" src="'+H(iconFiles.byKind.meal)+'" alt=""></div>'+address({cn:f[1],addr:shop.address})+orderEditorV2(id)+'<details class="edit dining-fold"><summary>메뉴 설명과 출처</summary><p class="muted">기본 단위는 1인분 또는 한 접시(份)예요. 오늘 판매하는 메뉴와 가격은 매장에서 확인하세요.</p>'+diningPanel(id)+sourceLinks(shop.links,'지점 정보 출처')+'</details>'+orderBar(id);
  }else if(type==="food"){const f=food[id];title="식당 상세";html='<span class="kicker">'+H(f[2])+'</span><h2>'+H(f[0])+'</h2>'+address({cn:f[1],addr:nearbyPlaces[id]?.[3]})+diningPanel(id)+'<h3 class="section">메뉴 중국어</h3>'+(f[3].length?'<p class="note">'+(f[4]?"대표 메뉴 · 방문일 판매 여부는 매장에서 확인":"주문할 때 쓰는 표현 · 지점별 실제 메뉴 확인 전")+'</p>'+f[3].map(([cn,ko])=>'<div class="menuItem"><strong>'+H(cn)+'</strong><p>'+H(ko)+'</p>'+btn("order",cn,"큰 글씨로 보기","btn subbtn")+'</div>').join(""):'<p class="empty">이 식당의 메뉴는 아직 등록 전이에요.</p>')+src(f[4]);
  }else if(type==="order"){title="주문할 때 보여주기";html='<p>이 메뉴로 주세요</p><h2 style="font-size:clamp(36px,10vw,60px);margin:22px 0">请给我这个</h2><div class="chinese">'+H(id)+'</div>'+speechControls('请给我这个，'+id+'。');
  }else if(type==="maps"){title="계획표 동선 지도";html='<h2>'+days[day].date+' 동선 지도</h2><p class="muted">남편분 계획표에 들어 있는 지도를 누르면 확대돼요.</p>'+days[day].maps.map(i=>'<button style="width:100%;text-align:left;margin-top:15px" data-act="map" data-id="'+i+'"><b>'+H(mapNames[i])+'</b><img class="panelmap" src="'+maps[i]+'" alt="'+H(mapNames[i])+' 동선 지도"></button>').join("");
@@ -160,7 +166,7 @@ function sheetBack(){if(curState().sheets.length>0)history.back();else closeModa
 window.addEventListener("popstate",e=>{const st=e.state&&e.state.sh?e.state:{sh:1,idx:0,screen:"home",mode,day,tab:"route",sheets:[],y:0};applyState(st,true)});
 let scrollTimer=0;window.addEventListener("scroll",()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveScroll,120)},{passive:true});
 window.addEventListener("pagehide",saveScroll);
-function enterMode(m){saveQuery();mode=m==="kid"?"kid":"adult";lastMode=mode;try{localStorage.setItem("shTripMode",mode)}catch{}screen="app";tab="route";pushNav({screen:"app",mode,day,tab:"route",sheets:[],y:0,focus:null});render();window.scrollTo(0,0)}
+function enterMode(m){saveQuery();day=lastDay;mode=m==="kid"?"kid":"adult";lastMode=mode;try{localStorage.setItem("shTripMode",mode)}catch{}screen="app";tab="route";pushNav({screen:"app",mode,day,tab:"route",sheets:[],y:0,focus:null});render();window.scrollTo(0,0)}
 function goHome(){const st=curState();if(st.idx>0)history.go(-st.idx);else{screen="home";pushNav({screen:"home",sheets:[],y:0},true);render();window.scrollTo(0,0)}}
 function goTab(t){if(t===tab)return;const from=tab;if(t==="route"&&curState().idx>1){history.back();return}tab=t;search="";pushNav({tab:t,day,y:0,focus:null},from!=="route");render();window.scrollTo(0,0)}
 function dbWrite(fn){return dbPromise.then(db=>new Promise((res,rej)=>{const tr=db.transaction("vouchers","readwrite");tr.oncomplete=res;tr.onerror=()=>rej(tr.error);tr.onabort=()=>rej(tr.error);fn(tr.objectStore("vouchers"))}))}
@@ -169,9 +175,9 @@ const dbPromise=new Promise((resolve,reject)=>{try{const req=indexedDB.open("Sha
 async function readFiles(){try{const db=await dbPromise;files=await new Promise((res,rej)=>{let r=db.transaction("vouchers").objectStore("vouchers").getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch{files=[]}}
 async function copy(t,what){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const n=document.createElement("textarea");n.value=t;n.style.cssText="position:fixed;top:0;opacity:0";(el("modal").open?el("body"):document.body).append(n);n.select();try{ok=document.execCommand("copy")}catch{}n.remove()}notify(ok?(what?what+" 복사했어요":"복사했어요"):"복사 권한이 없어요. 보이는 한자를 길게 눌러 복사하세요")}
 const modal=el("modal");modal.addEventListener("cancel",e=>{e.preventDefault();dismiss()});modal.addEventListener("close",()=>{if(!modal.open){stopReading();stopKidAudio();sheet=null;stack=[]}});modal.setAttribute("aria-labelledby","sheetTitle");modal.addEventListener("click",e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dismiss()}});
-document.addEventListener("input",e=>{if(e.target.id==="query"){search=e.target.value;renderGuide()}else if(e.target.id==="placeQuery"){homeQuery=e.target.value;renderSearch();clearTimeout(queryTimer);queryTimer=setTimeout(saveQuery,300)}});
+document.addEventListener("input",e=>{if(e.target.id==="query"){search=e.target.value;renderGuide()}else if(e.target.id==="placeQuery"){homeQuery=e.target.value;renderSearch();saveQuery()}});
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-act]");if(!trigger)return;const a=trigger.dataset.act,id=trigger.dataset.id;
- if(a==="timeline"){const section=el("timeline");section.focus({preventScroll:true});section.scrollIntoView({block:"start"})}else if(a==="tab")goTab(id);else if(a==="day"){day=Number(id);search="";try{localStorage.setItem("shTripDay",String(day))}catch{}pushNav({day,y:0,focus:null},true);render();window.scrollTo(0,0)}
+ if(a==="timeline"){const section=el("timeline");section.focus({preventScroll:true});section.scrollIntoView({block:"start"})}else if(a==="tab")goTab(id);else if(a==="day"){day=Number(id);lastDay=day;search="";try{localStorage.setItem("shTripDay",String(day))}catch{}pushNav({day,y:0,focus:null},true);render();window.scrollTo(0,0)}
  else if(a==="pick")pickMode(id);else if(a==="dates")enterMode(mode);else if(a==="home")goHome()
  else if(a==="searchClear"){homeQuery="";const i=el("placeQuery");if(i){i.value="";i.focus()}renderSearch();saveQuery()}
  else if(a==="copyName")copy(id,"장소명을");else if(a==="copyAddr")copy(id,"주소를")
@@ -187,6 +193,7 @@ document.addEventListener("click",e=>{const trigger=e.target.closest("[data-act]
  else if(a==="rideFilter"){openSheet("rides3",id,false);el("body").querySelector('[aria-pressed="true"]')?.focus({preventScroll:true})}
  else if(a==="saveTime"||a==="resetTime"){const t=el("edtime").value;if(a==="saveTime"&&!t){notify("시각을 선택하세요");return}if(a==="resetTime")delete timeEdits[id];else timeEdits[id]=t;let saved=true;try{localStorage.setItem("shTripTimes",JSON.stringify(timeEdits))}catch{saved=false}render();openSheet("stop",id,false);notify(saved?"일정을 반영했어요":"이 세션에만 반영했어요")}
  else if(a==="attach"){activeUpload=id;el("file").click()}
+ else if(mode==="kid"&&screen==="home"&&!el("modal").open&&["food","near","hotel"].includes(a)){saveQuery();openSheet("kidinfo",a+":"+id,true,trigger)}
  else{saveQuery();openSheet(a,id,true,trigger)}});
 el("file").addEventListener("change",async e=>{const f=e.target.files[0],slot=activeUpload;e.target.value="";if(!f||!slot)return;
  if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(f.type)){notify("PDF, JPG, PNG, WebP 파일을 선택하세요");return}
@@ -195,6 +202,7 @@ try{const obj=JSON.parse(localStorage.getItem("shTripTimes")||"{}");for(const [k
 const shDate=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const active=days.findIndex(d=>"2026-"+d.date.replace(".","-")===shDate);
 if(active>=0)day=active;else{try{const d=Number(localStorage.getItem("shTripDay"));if(d>=0&&d<days.length)day=d}catch{}}
+lastDay=day;
 try{history.scrollRestoration="manual"}catch{}
 /* 새로 실행하면 기록이 없어 메인이 열려요. 새로고침·뒤로·앞으로는 기록에 적힌 화면을 복원해요. */
 if(history.state&&history.state.sh){applyState(history.state,false)}else{screen="home";try{history.replaceState({sh:1,idx:0,screen:"home",mode,day,tab:"route",sheets:[],y:0},"")}catch{}render()}

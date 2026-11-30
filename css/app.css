@@ -202,3 +202,15 @@ body{font-size:16px}
 .place-copy{margin:8px 0 14px;padding:10px 14px 12px}
 .copy-name+.copy-btns,.copy-addr+.copy-btns{margin-top:8px}
 .rm-chip{max-width:80%}.rm-chip-text{white-space:nowrap}.rm-chip-text b{white-space:nowrap}
+
+/* ── v2.3 ───────────── */
+.order-bar[hidden]{display:none}
+.speech-actions .speech-retry{min-height:44px}
+.speech-help{font-size:14px;color:var(--muted)}.speech-help summary{min-height:44px;display:flex;align-items:center}
+.speech-actions [hidden]{display:none}
+
+/* ── v2.3 ───────────── */
+.order-bar[hidden]{display:none}
+.speech-actions .speech-retry{min-height:44px}
+.speech-help{font-size:14px;color:var(--muted)}.speech-help summary{min-height:44px;display:flex;align-items:center}
+.speech-actions [hidden]{display:none}
