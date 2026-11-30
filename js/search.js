@@ -62,7 +62,7 @@ function buildSearchIndex() {
       key: "shop:" + k, type: "shop", act: f ? "food" : "near", id: k, kidId: null,
       title, sub: np ? np[1] : f[2], cn, addr,
       days: [...(shopDays[k] || [])].sort(),
-      aliases: aliasesOf(title, f && f[0], cn, k === "firstTea" ? "주변 찻집" : "")
+      aliases: aliasesOf(title, f && f[0], cn, k === "firstTea" ? "주변 찻집" : "", ...((typeof searchAliases !== "undefined" && searchAliases[k]) || []))
     });
   });
   /* 숙소 */

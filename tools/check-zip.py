@@ -26,7 +26,7 @@ check("목록의 해시", "ZIP 안의 파일과 모두 일치", wrong or "불일
 import glob
 runs = sorted(glob.glob(os.path.join(root, "test-results", "run-*", "RESULTS.md")))
 res = runs[-1] if runs else os.path.join(root, "test-results", "RESULTS.md")
-check("실행 결과 파일", "test-results/run-*/RESULTS.md 포함(화면 캡처는 별도 ZIP일 수 있음)", "%s, PNG %d개" % (os.path.exists(res), len([n for n in names if n.startswith("shanghai-trip/test-results/") and n.endswith(".png")])), os.path.exists(res))
+check("실행 결과 파일", "test-results/run-*/RESULTS.md 포함(화면 캡처는 별도 ZIP일 수 있음)", "%s, 캡처 %d개" % (os.path.exists(res), len([n for n in names if n.startswith("shanghai-trip/test-results/") and n.endswith((".png", ".jpg"))])), os.path.exists(res))
 out = ["# 배포 ZIP 검사", "", "- 대상: %s (%d바이트)" % (os.path.basename(z), os.path.getsize(z)), "- 방법: Python zipfile로 빈 폴더에 풀어 검사", "", "| 항목 | 기대값 | 관찰값 | 결과 |", "|---|---|---|---|"] + ["| %s | %s | %s | %s |" % r for r in rows]
 print("\n".join(out))
 if len(sys.argv) > 2: open(sys.argv[2], "w", encoding="utf-8").write("\n".join(out) + "\n")

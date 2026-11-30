@@ -14,7 +14,7 @@ const routeMaps = [
     { id: "pearl", kind: "place", label: "동방명주" },
     { id: "tower", kind: "place", label: "상하이타워 52층 서점" },
     { id: "bund", kind: "place", label: "와이탄 야경", via: ["tunnel"] },
-    { id: "dinner1", kind: "meal", label: "와이탄 저녁" },
+    { id: "dinner1", kind: "meal", label: "와이탄 저녁", note: "가족 계획 식당 3곳" },
     { id: "nanjing", kind: "place", label: "난징동루 보행가" },
     { id: "home1", kind: "hotel", label: "호텔 체크인" }
   ]},

@@ -11,7 +11,8 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const APP = path.join(__dirname, '..');
-const V1 = process.argv[2] && fs.existsSync(path.join(process.argv[2], 'index.html')) ? path.resolve(process.argv[2]) : null;
+const dirArg = i => process.argv[i] && fs.existsSync(path.join(process.argv[i], 'index.html')) ? path.resolve(process.argv[i]) : null;
+const V1 = dirArg(2), V21 = dirArg(3), VIDEO = dirArg(4);   // v1 원본, v2.1, 영상 추천본 폴더(업데이트 시험용)
 /* 실행할 때마다 새 폴더에 써요. 이전 증빙은 지우지 않아요. */
 const OUT = path.join(APP, 'test-results', 'run-' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15));
 fs.mkdirSync(OUT, { recursive: true });
@@ -40,6 +41,19 @@ const EXPECT_MEALS = { lunch1: 2, dinner1: 3, riverlunch: 1, bfc: 1, hotpot: 1, 
 const WEISHUI_ORDER = ['您好，我们想点以下菜品：', '油爆河虾 2份', '米饭 1份', '谢谢！'];
 const MAGLEV_ASK = '请问，磁浮列车售票处怎么走？';
 const orderLines = t => t.split(/\n+/).map(l => l.replace(/[\s\u3000]+/g, ' ').trim()).filter(Boolean);
+/* 통합 과업지시서와 영상 추천본 원본에서 옮긴 기대값 */
+const PICKS = {
+  ytGrand: ['上海姥姥家常饭馆(福州路店)', '上海市黄浦区福州路70号', ['dinner1'], 'food'],
+  ytFish: ['江边城外烤全鱼(上海世茂店)', '上海市黄浦区南京东路789号上海世茂广场L4层L410', ['nanjing'], 'food'],
+  ytDumpling: ['大壶春(福州路文化街店)', '上海市黄浦区浙江中路136号', ['nanjing', 'walk4'], 'food'],
+  ytPancake: ['山东杂粮煎饼(德仁里店)', '上海市黄浦区广西北路430号', ['walk4'], 'food'],
+  ytMini: ['名创优品IP乐园(全球壹号店)', '上海市黄浦区南京东路479号', ['nanjing'], 'places'],
+  ytAhma: ['阿嬷手作·珍藏(上海新天地店)', '上海市黄浦区兴业路123弄6号1楼', ['xintiandi'], 'food'],
+  ytMuseum: ['浦东美术馆', '上海市浦东新区滨江大道2777号', ['pearl'], 'places']
+};
+const NOTE_LINKS = { crab: ['food', 't=1468s'], yuyuan: ['stop', 't=2226s'], tunnel: ['stop', 't=1735s'], gov: ['stop', 't=452s'], shop: ['stop', 't=978s'] };
+const LAMB_NAME = '很久以前羊肉串(南京路第一百货店)', LAMB_ADDR = '上海市黄浦区南京东路830号第一百货商业中心B馆6楼';
+const LAMB_ORDER = ['您好，我们想点以下菜品：', '呼伦贝尔羊肉串 2份', '烤茄子 1份', '谢谢！'];
 const HOTEL_ADDR = '上海市黄浦区山西南路200号';
 const MP3 = 'media/places/maglev/story-ko.mp3', MAP3 = 'media/maps/map3.webp';
 
@@ -103,7 +117,8 @@ const tapGet = async (page, n = 1) => { for (let i = 0; i < n; i++) await page.t
 const closeSheet = async page => { if (await page.evaluate(() => document.getElementById('modal').open)) { await page.click('#modal [data-act=close]'); await page.waitForFunction(() => !document.getElementById('modal').open); } };
 const enter = async (page, m) => { await page.tap(`[data-act=pick][data-id=${m}]`); await page.tap('[data-act=dates]'); await page.waitForSelector('#routeMap'); };
 const precacheOf = dir => { const s = {}; new Function('self', fs.readFileSync(path.join(dir, 'offline-files.js'), 'utf8'))(s); return s.PRECACHE; };
-const shot = (page, name, full) => page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: !!full });
+/* 검수 캡처는 용량을 줄이려고 JPEG로 남겨요 */
+const shot = (page, name, full) => page.screenshot({ path: path.join(OUT, name + '.jpg'), type: 'jpeg', quality: 62, fullPage: !!full });
 /* 새 실행 흉내: 빈 페이지를 거쳐 새 기록 항목으로 열기 */
 const fresh = async page => { await page.goto('about:blank'); await page.goto(URL0); };
 const titleOf = page => page.textContent('#sheetTitle');
@@ -153,6 +168,7 @@ async function scenarioA() {
   await closeSheet(page);
   await navFlow(page, 'E. 메인·뒤로·앞으로·새로고침 (온라인)');
   await searchFlow(page, 'H. 홈 검색·장소 복사 (온라인, 360×740)');
+  await mergeFlow(page, 'V. 영상 추천·양꼬치 통합 (온라인, 360×740)');
   await regression(page);
   await quit(ctx, page, profile); await stopServer();
 
@@ -174,6 +190,7 @@ async function scenarioA() {
   await page.tap('[data-act=home]'); await page.waitForSelector('[data-act=dates]');
   await navFlow(page, 'E. 메인·뒤로·앞으로·새로고침 (오프라인)');
   await searchFlow(page, 'H. 홈 검색·장소 복사 (오프라인, 360×740)');
+  await mergeFlow(page, 'V. 영상 추천·양꼬치 통합 (오프라인, 360×740)');
   // 1. 이미 활성 워커가 있는데 이번 등록 호출만 실패하는 경우
   const pr = await ctx.newPage(); await pr.addInitScript(() => { navigator.serviceWorker.register = () => Promise.reject(new Error('등록 차단(시험)')); });
   await pr.goto(URL0); await pr.waitForSelector('#placeQuery'); await waitState(pr, ['ready', 'missing', 'failed']).catch(() => {});
@@ -399,6 +416,94 @@ async function searchFlow(page, G) {
   await page.tap('[data-act=searchClear]'); await page.tap('[data-act=pick][data-id=adult]');
 }
 
+/* ══ V. 영상 추천본 통합과 헌지우이첸 양꼬치 ══ */
+async function mergeFlow(page, G) {
+  await fresh(page); await page.waitForSelector('#placeQuery'); await page.tap('[data-act=pick][data-id=adult]');
+  const keys = () => page.locator('#searchResults .search-hit').evaluateAll(a => a.map(b => b.dataset.key));
+  const type = async q => { await page.fill('#placeQuery', ''); await page.focus('#placeQuery'); await page.keyboard.insertText(q); await sleep(120); return keys(); };
+  if (VIDEO) { const same = fs.readFileSync(path.join(VIDEO, 'js/video-picks.js')).equals(fs.readFileSync(path.join(APP, 'js/video-picks.js'))); rec(G, '영상 추천본의 js/video-picks.js', '원본과 바이트 단위로 같음(출처·후보 7곳·메모 5건 전부)', same ? '같음' : '다름', same); }
+  const data = await page.evaluate(() => ({ picks: Object.fromEntries(videoCandidates.map(c => [c.id, [nearbyPlaces[c.id][2], nearbyPlaces[c.id][3], c.stops, c.scope, c.stops.every(s => placeGuides[s].places.includes(c.id)), nearbyPlaces[c.id][0].length > 0 && nearbyPlaces[c.id][4].length > 20, guideSources(nearbyPlaces[c.id][5]).length]])), items: days.map(d => d.items.length).join('·'), foods1: byId.dinner1.foods.join(','), notes: Object.keys(videoNotes).join(',') }));
+  const okPicks = Object.entries(PICKS).every(([id, [cn, addr, stops, scope]]) => { const d = data.picks[id]; return d && d[0] === cn && d[1] === addr && JSON.stringify(d[2]) === JSON.stringify(stops) && d[3] === scope && d[4] && d[5] && d[6] >= 2; });
+  rec(G, '영상 추천 7곳의 중국어명·주소·연결 일정·분류·설명·출처', Object.entries(PICKS).map(([id, v]) => id + '→' + v[2].join('+')).join(', '), Object.entries(data.picks).map(([id, v]) => `${id}:${v[0]}→${v[2].join('+')}(${v[3]}, 출처 ${v[6]})`).join(' / '), okPicks && Object.keys(data.picks).length === 7);
+  rec(G, '가족 확정 일정과 기본 저녁 후보', '일정 12·13·21·7, 1일차 저녁 후보 yang,crab,dongbei 그대로, 메모 5건', `${data.items} · ${data.foods1} · ${data.notes}`, data.items === '12·13·21·7' && data.foods1 === 'yang,crab,dongbei' && data.notes === 'crab,yuyuan,tunnel,gov,shop');
+  // 날짜별 목록
+  await page.tap('[data-act=dates]'); await page.waitForSelector('#routeMap');
+  const listOf = async (d, sc) => { await page.tap(`[data-act=day][data-id="${d}"]`); if (!(await page.locator('#query').count())) { await page.tap('[data-act=tab][data-id=guide]'); await page.waitForSelector('#query'); } await page.tap(`[data-act=scope][data-id=${sc}]`); return page.evaluate(() => { const rows = [...document.querySelectorAll('#results > *')]; const h = rows.findIndex(r => r.classList.contains('picks-head')); return { head: h >= 0 ? rows[h].textContent : '', picks: h >= 0 ? rows.slice(h + 1).map(r => r.dataset.id) : [], all: rows.filter(r => r.dataset.id).map(r => r.dataset.id) }; }); };
+  const d1f = await listOf(0, 'food'), d1p = await listOf(0, 'places'), d4f = await listOf(3, 'food'), d3f = await listOf(2, 'food');
+  rec(G, '날짜별 목록의 추천', "제목 '근처에서 더 가볼 곳'. 1일차 식당: ytGrand, ytFish, ytDumpling, lamb / 1일차 장소: ytMini, ytMuseum / 4일차 식당: ytDumpling, ytPancake / 3일차 식당: ytAhma. 같은 지점은 한 번만", `${d1f.head} · ${d1f.picks.join(',')} / ${d1p.picks.join(',')} / ${d4f.picks.join(',')} / ${d3f.picks.join(',')}`, d1f.head === '근처에서 더 가볼 곳' && d1f.picks.slice().sort().join() === 'lamb,ytDumpling,ytFish,ytGrand' && d1p.picks.slice().sort().join() === 'ytMini,ytMuseum' && d4f.picks.slice().sort().join() === 'ytDumpling,ytPancake' && d3f.picks.join() === 'ytAhma' && [d1f, d1p, d4f, d3f].every(l => new Set(l.all).size === l.all.length));
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await sleep(250); const gy = await page.evaluate(() => window.scrollY);
+  await page.tap('#results .listing[data-id=ytAhma]'); await page.waitForSelector('#body .place-copy');
+  const ah = await page.evaluate(() => ({ h2: document.querySelector('#body h2').textContent, text: document.getElementById('body').textContent.includes('쌀떡이 들어간 밀크티') && document.getElementById('body').textContent.includes('打·米麻薯'), links: [...document.querySelectorAll('#body details.field-sources a')].map(a => a.href).filter(h => h.includes('t=349s') || h.includes('B0I67HOYT9')).length }));
+  await page.tap('#body [data-act=copyName]'); await sleep(120); const ahc = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goBack(); await page.waitForFunction(() => !document.getElementById('modal').open);
+  const gb = await page.evaluate(() => ({ tab, scope, day, y: window.scrollY }));
+  rec(G, '3일차 주변 식당 → 아마수작 → 뒤로', `쌀모찌 밀크티 설명과 영상 시각·지점 출처, 장소명 복사 ${PICKS.ytAhma[0]}, 돌아오면 3일차 주변 식당 목록 위치(y=${gy})`, `${JSON.stringify(ah)} · 복사 "${ahc}" · ${JSON.stringify(gb)}`, ah.h2 === '아마수작 신천지점' && ah.text && ah.links === 2 && ahc === PICKS.ytAhma[0] && gb.tab === 'guide' && gb.scope === 'food' && gb.day === 2 && Math.abs(gb.y - gy) < 2);
+  // 기존 카드의 영상 메모 5건
+  const notes = await page.evaluate(L => { const out = {}; for (const [id, [t, tm]] of Object.entries(L)) { showSheet(t, id); const sec = document.querySelector('#body .video-note'); out[id] = !!sec && sec.querySelector('p').textContent === videoNotes[id][0] && [...sec.querySelectorAll('a')].some(a => a.href.includes(tm)); } closeModal(); return out; }, NOTE_LINKS);
+  rec(G, '기존 카드의 영상 메모 5건(해가대원·예원·관광터널·임시정부·마지막 날 간식)', '각 상세에 메모 본문과 재생 시각 링크(24:28, 37:06, 28:55, 07:32, 16:18)', JSON.stringify(notes), Object.values(notes).length === 5 && Object.values(notes).every(Boolean));
+  // 1일차 저녁 상세
+  await page.tap('[data-act=tab][data-id=route]'); await page.waitForSelector('#routeMap'); await page.tap('[data-act=day][data-id="0"]');
+  const pin = await page.textContent('.rm-stop[data-id=dinner1] small');
+  await page.tap('.rm-stop[data-id=dinner1]'); await page.waitForFunction(() => document.getElementById('modal').open);
+  const din = await page.evaluate(() => { const hs = [...document.querySelectorAll('#body > h3.section')]; const after = h => { const o = []; for (let e = h.nextElementSibling; e && e.classList.contains('listing'); e = e.nextElementSibling) o.push(e.dataset.id); return o; }; const fam = hs.find(h => h.textContent.includes('가족 계획')), more = hs.find(h => h.textContent === '주변에서 더 고르기'); return { fam: fam ? after(fam).join(',') : '', more: more ? after(more).join(',') : '' }; });
+  await page.tap('#body .listing[data-id=ytGrand]'); await page.waitForSelector('#body .place-copy'); const gr = await page.textContent('#body h2'); await closeSheet(page);
+  rec(G, '1일차 와이탄 저녁', "지도 핀 '가족 계획 식당 3곳', 상세의 '가족 계획' 3곳(yang,crab,dongbei)과 '주변에서 더 고르기'(ytGrand,lamb), 추천 카드가 실제로 열림", `${pin} · ${JSON.stringify(din)} · ${gr}`, pin === '가족 계획 식당 3곳' && din.fam === 'yang,crab,dongbei' && din.more === 'ytGrand,lamb' && gr === '상하이 라오라오 가정식');
+  // 검색
+  await page.tap('[data-act=home]'); await page.waitForSelector('#placeQuery');
+  const dh = await type('다후춘'); const dhDays = dh.length ? await page.textContent('.search-hit[data-key="shop:ytDumpling"] .count') : '';
+  const al = {}; for (const q of ['양꼬치', '헌지우이첸', '헌지우이치엔', '옛날옛적에', '很久以前羊肉串']) al[q] = (await type(q)).join(',');
+  rec(G, "검색: '다후춘'과 양꼬치 별칭 5개", '다후춘은 한 지점(shop:ytDumpling)에 두 날짜 12.26 · 12.29, 별칭은 모두 shop:lamb', `${dh.join(',')} (${dhDays}) · ${JSON.stringify(al)}`, dh.join() === 'shop:ytDumpling' && dhDays === '12.26 · 12.29' && Object.values(al).every(v => v.split(',')[0] === 'shop:lamb' && v.split(',').filter(k => k === 'shop:lamb').length === 1));
+  // 양꼬치 주문과 복사
+  await page.evaluate(() => localStorage.removeItem('shMealDraft:lamb')); await page.reload(); await page.waitForSelector('#placeQuery');
+  await type('양꼬치'); await page.tap('.search-hit[data-key="shop:lamb"]'); await page.waitForSelector('#body .place-copy');
+  const ll = await page.evaluate(() => { const b = document.getElementById('body'), n = b.querySelector('[data-act=copyName]').getBoundingClientRect(), a = b.querySelector('[data-act=copyAddr]').getBoundingClientRect(), d = b.querySelector('.dish').getBoundingClientRect(); return { vw: innerWidth, vh: innerHeight, h2: b.querySelector('h2').textContent, kicker: b.querySelector('.shop-head .kicker').textContent, nameBottom: Math.round(n.bottom), addrBottom: Math.round(a.bottom), firstDish: Math.round(d.top), dishes: [...b.querySelectorAll('.dish-name')].map(x => x.querySelector('b').textContent + '/' + x.querySelector('small').textContent).join(', '), qty: [...b.querySelectorAll('.dish-qty')].map(i => i.value).join(''), barHidden: b.querySelector('.order-bar').hidden, note: b.textContent.includes('전달받은 영상 다섯 편에서는 이 지점 방문을 확인하지 못했어요'), hOverflow: document.getElementById('modal').scrollWidth - document.getElementById('modal').clientWidth }; });
+  await page.tap('#body [data-act=copyName]'); await sleep(120); const c1 = await page.evaluate(() => navigator.clipboard.readText());
+  await page.tap('#body [data-act=copyAddr]'); await sleep(120); const c2 = await page.evaluate(() => navigator.clipboard.readText());
+  rec(G, "'양꼬치' 검색 → 헌지우이첸 상세(360×740)", `복사 버튼이 메뉴보다 위, 새 주문은 모두 0, 메뉴 3개(양꼬치는 세트 단위), 출처 안내 문장. 복사 값 ${LAMB_NAME} / ${LAMB_ADDR}`, `${JSON.stringify(ll)} · "${c1}" / "${c2}"`, ll.vw === 360 && ll.h2.startsWith('헌지우이첸 양꼬치') && ll.kicker === '난징동루 · 제일백화점 B관 6층' && ll.nameBottom < ll.firstDish && ll.addrBottom < ll.firstDish && ll.addrBottom <= 740 && ll.dishes === '후룬베이얼 양꼬치 (세트)/呼伦贝尔羊肉串, 가지구이/烤茄子, 옥수수알구이/烤玉米粒' && ll.qty === '000' && ll.barHidden && ll.note && ll.hOverflow <= 0 && c1 === LAMB_NAME && c2 === LAMB_ADDR);
+  await shot(page, G.includes('온라인') ? 'V1-lamb-detail' : 'V1-lamb-detail-offline');
+  const plus = i => page.tap(`#body button[data-delta="1"][data-index="${i}"]`);
+  await plus(0); await plus(0); await plus(1); await sleep(100); const tot = await page.textContent('#orderTotal');
+  const ph = await page.evaluate(() => [...document.querySelectorAll('#body details.phrase')].map(d => d.querySelector('summary').textContent + ':' + d.querySelector('.phrase-cn').textContent + ':' + !!d.querySelector('[data-speak]') + ':' + !!d.querySelector('[data-act=copy]')));
+  await page.tap('#body [data-act=showOrder]'); await page.waitForSelector('.order-text');
+  const lo = orderLines(await page.evaluate(() => document.querySelector('.order-text').innerText));
+  await page.tap('#body [data-act=copy]'); const lc = orderLines(await page.evaluate(() => navigator.clipboard.readText()));
+  rec(G, '양꼬치 2세트 · 가지구이 1개', `총 3개 선택, 주문문 ${LAMB_ORDER.join(' / ')}(옥수수알구이는 빠짐), 복사 값 동일, 아이 몫·대기 질문 2개`, `${tot} · ${lo.join(' / ')} · 복사 ${JSON.stringify(lc) === JSON.stringify(lo) ? '동일' : '다름'} · ${ph.join(' | ')}`, tot === '총 3개 선택' && JSON.stringify(lo) === JSON.stringify(LAMB_ORDER) && JSON.stringify(lc) === JSON.stringify(LAMB_ORDER) && ph.length === 2 && ph[0].includes('小朋友吃的，请不要放辣椒。:true:true') && ph[1].includes('我们一共七位，可以坐一桌吗？大概要等多久？:true:true'));
+  await shot(page, G.includes('온라인') ? 'V2-lamb-order' : 'V2-lamb-order-offline');
+  await closeSheet(page); await page.evaluate(() => localStorage.removeItem('shMealDraft:lamb'));
+  await page.tap('[data-act=pick][data-id=kid]'); await type('양꼬치'); await page.tap('.search-hit[data-key="shop:lamb"]'); await page.waitForFunction(() => document.getElementById('modal').open);
+  const kl = await page.evaluate(() => sheet.join('|') + ' · ' + document.getElementById('body').textContent.includes('준비 중'));
+  await closeSheet(page); await page.tap('[data-act=searchClear]'); await page.tap('[data-act=pick][data-id=adult]');
+  rec(G, "아이용에서 '양꼬치' 검색", '준비 안내가 먼저(kidinfo|food:lamb)', kl, kl === 'kidinfo|food:lamb · true');
+}
+
+/* ══ U. v2.1 · 영상 추천본을 쓰던 기기 → 통합본 업데이트 ══ */
+async function scenarioUpgrade(fromDir, label) {
+  const G = `U. ${label} 설치 기기 → 통합본 업데이트`;
+  if (!fromDir) { rec(G, '이전 버전 폴더가 주어지지 않음', '업데이트 전후 저장 자료 비교', '폴더 없이 실행', null); return; }
+  const PRE = precacheOf(APP), OLD = precacheOf(fromDir);
+  root = fromDir; faults = {}; hits = {}; await startServer();
+  const profile = newProfile(); let { ctx, page } = await launch(profile);
+  await page.goto(URL0); await waitState(page, ['ready']);
+  await page.evaluate(async () => { await addSampleVouchers(); timeEdits.pearl = '14:27'; localStorage.setItem('shTripTimes', JSON.stringify(timeEdits)); localStorage.setItem('shMealDraft:weishui', JSON.stringify({ quantities: { '油爆河虾': 2, '米饭': 1 }, requests: [] })); });
+  const snap = () => page.evaluate(async () => { await readFiles(); const out = []; for (const f of files) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await f.blob.arrayBuffer())); out.push(f.type.split('/')[1] + ':' + f.blob.size + ':' + [...d].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('')); } return out.sort().join(',') + ' · ' + localStorage.getItem('shTripTimes') + ' · ' + localStorage.getItem('shMealDraft:weishui'); });
+  const before = await snap();
+  root = APP; faults = { 'js/local-picks.js': 'html200' }; await page.reload(); await sleep(2500);
+  const mid = await page.evaluate(async () => ({ state: offlineState(), active: offline.active && offline.active.version, lamb: typeof extraPicks !== 'undefined' })); const midSnap = await snap();
+  rec(G, '통합본을 받는 중 새 파일(js/local-picks.js)에 오류 페이지', `기존 버전 ${OLD.version}이 계속 사용 가능, 저장 자료 그대로`, `${JSON.stringify(mid)} · ${midSnap === before ? '저장 자료 동일' : '저장 자료 다름'}`, mid.active === OLD.version && mid.state.startsWith('ready') && !mid.lamb && midSnap === before);
+  faults = {}; await page.reload();
+  for (const t0 = Date.now(); Date.now() - t0 < 40000;) { if (await page.evaluate(async ([v, o]) => { const r = await navigator.serviceWorker.getRegistration(), k = await caches.keys(); return k.includes('sh-trip-' + v) && !k.includes('sh-trip-' + o) && !!r.active && !r.installing && !r.waiting; }, [PRE.version, OLD.version]).catch(() => false)) break; await sleep(300); }
+  await sleep(500); await page.reload(); await page.waitForSelector('#placeQuery'); await waitState(page, ['ready']);
+  const after = await snap(); const p = await panel(page); await closeSheet(page);
+  rec(G, '서버 정상화 후 업데이트', `버전 ${PRE.version}, ${PRE.files.length} / ${PRE.files.length}, PDF·이미지 본문 해시·수정 시각 14:27·웨이수이위안 수량 그대로`, `${p.active} · ${p.count} · ${before === after ? '전후 동일: ' + after.slice(0, 70) : '다름: ' + before + ' → ' + after}`, p.active === PRE.version && p.count === `${PRE.files.length} / ${PRE.files.length}` && before === after && before.split(',').length >= 2);
+  await quit(ctx, page, profile); await stopServer();
+  ({ ctx, page } = await launch(profile, true));
+  await page.goto(URL0); await page.waitForSelector('#placeQuery'); await waitState(page, ['ready', 'missing', 'failed']).catch(() => {});
+  const off = await page.evaluate(() => ({ pill: document.getElementById('offlinePill').textContent, lamb: !!food.lamb, picks: videoCandidates.length, time: getTime(byId.pearl), draft: draftFor('weishui').quantities.join('') }));
+  const afterOff = await snap();
+  rec(G, '서버·브라우저 종료 후 오프라인 재실행', '준비 완료, 양꼬치·영상 추천 7곳 포함, 시각 14:27·웨이수이위안 수량(새우 2·흰밥 1)·바우처 그대로', `${JSON.stringify(off)} · ${afterOff === before ? '저장 자료 동일' : '다름'}`, off.pill === '오프라인 준비 완료' && off.lamb && off.picks === 7 && off.time === '14:27' && off.draft === '2001' && afterOff === before);
+  await ctx.close();
+}
+
 /* ══ S. 중국어 듣기: 음성이 있을 때·늦을 때·없을 때 ══ */
 function speechMock(cfg) {
   if (cfg.mode === 'unsupported') { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); window.SpeechSynthesisUtterance = undefined; return; }
@@ -593,7 +698,7 @@ async function regression(page) {
   await page.keyboard.press('Enter'); await sleep(200);
   const kb = { first: await px(265, 352), status: await page.textContent('#kidFillStatus'), pressed: await page.getAttribute('[data-act=kidColor][data-id="#e4572e"]', 'aria-pressed') };
   rec(G, "색칠: 키보드만으로 '빨강 → 앞 유리'", '앞 유리 228,87,46, 결과 문구 표시', JSON.stringify(kb) + ` (Tab ${tabs}회)`, kb.first === '228,87,46' && kb.status.includes('앞 유리') && kb.pressed === 'true');
-  await page.locator('#kidColoring').screenshot({ path: path.join(OUT, 'F-coloring.png') });
+  await page.locator('#kidColoring').screenshot({ path: path.join(OUT, 'F-coloring.jpg'), type: 'jpeg', quality: 62 });
   // 따라쓰기
   const tr = page.locator('#kidTrace'); await tr.scrollIntoViewIfNeeded();
   const tb = await tr.boundingBox();
@@ -670,6 +775,10 @@ async function scenarioBC() {
   p = await panel(page);
   rec(G, "서버 정상화 후 '자료 내려받기'(같은 배포, 새 버전 없음)", `오프라인 준비 완료 ${N} / ${N}`, `${p.title} · ${p.count} · ${p.active}`, p.title === '오프라인 준비 완료' && p.count === `${N} / ${N}` && p.active === PRE.version);
   await shot(page, 'C3-repaired');
+  await page.evaluate(async v => { const c = await caches.open('sh-trip-' + v); await c.delete(new URL('js/video-picks.js', location.href).href); }, PRE.version);
+  await page.tap('#body [data-act=offlineCheck]'); await waitState(page, ['missing']); const pm = await panel(page);
+  await tapGet(page); await waitState(page, ['ready']); const pr2 = await panel(page);
+  rec(G, '같은 버전에서 추천 데이터 파일(js/video-picks.js) 누락', `준비 화면이 빠진 파일을 지목 → '자료 내려받기'로 ${N} / ${N} 복구`, `${pm.title} · ${pm.bad.join('; ')} → ${pr2.title} · ${pr2.count}`, pm.count === `${N - 1} / ${N}` && pm.bad.join() === '빠짐: js/video-picks.js' && pr2.title === '오프라인 준비 완료' && pr2.count === `${N} / ${N}`);
   await closeSheet(page);
   await quit(ctx, page, profile); await stopServer();
   ({ ctx, page } = await launch(profile, true));
@@ -775,6 +884,8 @@ async function scenarioD() {
     await scenarioA();
     await scenarioBC();
     await scenarioD();
+    await scenarioUpgrade(V21, 'v2.1');
+    await scenarioUpgrade(VIDEO, '영상 추천본');
   } catch (e) {
     rec('실행 오류', '테스트 스크립트가 중단됨', '끝까지 실행', (e && e.stack || String(e)).split('\n').slice(0, 4).join(' '), false);
   } finally {
@@ -783,7 +894,7 @@ async function scenarioD() {
       results.push({ env: '갤럭시 실기기(Android Chrome)', group: 'G. 실기기', cond: item, expect: '-', observed: '기기와 HTTPS 배포 주소에서 실행하지 못함', status: '실기기 미확인' });
     const count = k => results.filter(r => r.status === k).length;
     const esc = s => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-    const md = ['# 테스트 실행 결과', '', `- 실행 시각: ${new Date().toISOString()}`, `- 자료 버전: ${precacheOf(APP).version} (필수 파일 ${precacheOf(APP).files.length}개)`, `- 브라우저 실행 환경: ${ENV}`, `- v1 업데이트 시험: ${V1 ? '원본 v1 폴더로 실행' : '미실행'}`, `- 합계: 통과 ${count('통과')} · 실패 ${count('실패')} · 미실행 ${count('미실행')} · 실기기 미확인 ${count('실기기 미확인')}`, '', '| 실행 환경 | 묶음 | 재현 조건 | 기대값 | 관찰값 | 결과 |', '|---|---|---|---|---|---|', ...results.map(r => `| ${esc(r.env)} | ${esc(r.group)} | ${esc(r.cond)} | ${esc(r.expect)} | ${esc(r.observed)} | ${r.status} |`), ''].join('\n');
+    const md = ['# 테스트 실행 결과', '', `- 실행 시각: ${new Date().toISOString()}`, `- 자료 버전: ${precacheOf(APP).version} (필수 파일 ${precacheOf(APP).files.length}개)`, `- 브라우저 실행 환경: ${ENV}`, `- 업데이트 시험: v1 ${V1 ? '실행' : '미실행'} · v2.1 ${V21 ? '실행' : '미실행'} · 영상 추천본 ${VIDEO ? '실행' : '미실행'}`, `- 시험한 앱 폴더: ${APP}`, `- 합계: 통과 ${count('통과')} · 실패 ${count('실패')} · 미실행 ${count('미실행')} · 실기기 미확인 ${count('실기기 미확인')}`, '', '| 실행 환경 | 묶음 | 재현 조건 | 기대값 | 관찰값 | 결과 |', '|---|---|---|---|---|---|', ...results.map(r => `| ${esc(r.env)} | ${esc(r.group)} | ${esc(r.cond)} | ${esc(r.expect)} | ${esc(r.observed)} | ${r.status} |`), ''].join('\n');
     fs.writeFileSync(path.join(OUT, 'RESULTS.md'), md);
     fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 1));
     fs.rmSync(TMP, { recursive: true, force: true });

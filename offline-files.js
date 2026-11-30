@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-231552a5fd",
+ "version": "v2-cc8a2b3f9f",
  "files": [
   {
    "path": "index.html",
-   "size": 1436,
-   "sha256": "8fce96d55fd52dbc85828a67ae61fb9d119a2dda375f4c83dc61f02ecea6a3ab"
+   "size": 1520,
+   "sha256": "2923a7c0705c28487a2322af94a9850eb1e9f6a921e6d934bcf173011ebbf50e"
   },
   {
    "path": "manifest.webmanifest",
@@ -34,13 +34,18 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 35915,
-   "sha256": "4550d4da91b3cc6a442c419bb3886467a588ffcb07f13aec6e9a4d984fca9110"
+   "size": 37981,
+   "sha256": "6841ec6665cc239426e26443b740c8dc68d5b05affa1972dbd7e4f28e361baf4"
   },
   {
    "path": "js/kid.js",
    "size": 12090,
    "sha256": "b8abe4e47fd2803de46a84daf21290aaa19477b4f54ad644cdc40f0c5faeda73"
+  },
+  {
+   "path": "js/local-picks.js",
+   "size": 3556,
+   "sha256": "29204c26a07bf61f6c629bdcafb292dbb53526428f9e4d1fe81cd1b2e74db153"
   },
   {
    "path": "js/offline.js",
@@ -54,23 +59,28 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-data.js",
-   "size": 4499,
-   "sha256": "ceeda0c60fd906c1807067119616bbf93532d9d85f371c8ce93d792850cfcf59"
+   "size": 4534,
+   "sha256": "d894bbebdfeb9ce68cdca8fae90cba39ebef2e04a9da0b3c438c0446dabee77d"
   },
   {
    "path": "js/route-map.js",
-   "size": 6473,
-   "sha256": "d8b2c9976ba4859a2090c834ef80828f3aa198ca4d59cc321c6de3a04f9cc0d8"
+   "size": 6519,
+   "sha256": "f12ee33b3eb9641c8c16262a81805983043b21d986e250c00990de9a29177876"
   },
   {
    "path": "js/search.js",
-   "size": 6173,
-   "sha256": "db035f8411c618f7da5709466955d7891156b2529df15117d5c5c66ab19b996d"
+   "size": 6244,
+   "sha256": "6adfa60b63d5599d5c6cd4195c0debba449ba4f8f0963726c3a11438b71f1635"
   },
   {
    "path": "js/trip-content.js",
    "size": 149383,
    "sha256": "e197e49980121dee5a330ffeb8cd006c58cc7e91e6334df3d853f49f9724f7bc"
+  },
+  {
+   "path": "js/video-picks.js",
+   "size": 8706,
+   "sha256": "23818ac0bf356d9f763317f6ebd815b5a78d93b3e81be42afacc4250b8ba0af4"
   },
   {
    "path": "media/icons/airliner-icon.webp",

@@ -1,4 +1,4 @@
-# 상하이 가족 여행수첩 · v2 (검수 보완판)
+# 상하이 가족 여행수첩 · v2.2 (v2.1 + 영상 추천 통합)
 
 안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 `test-results/run-<시각>/RESULTS.md`에 있어요.
 
@@ -30,6 +30,7 @@ v1을 이미 연 휴대폰은 같은 주소를 인터넷에 연결된 상태로 
 | `js/route-data.js` | 날짜별 지도의 방문 순서, 교통 아이콘, 지역 메뉴 가이드 구분(`foodGuides`) |
 | `js/place-media.js` | 지도 아이콘 그림(`iconFiles`), 장소별 사진·음성·색칠 도안·이름으로 고르는 색칠 영역·따라쓰기 단어 |
 | `js/search.js` | 홈 화면 장소 검색(초성·부분 일치·중국어) |
+| `js/video-picks.js` · `js/local-picks.js` | 여행 영상에서 고른 7곳과 기존 카드 메모 5건, 한국어 후기에서 고른 헌지우이첸 양꼬치와 날짜별 추천 연결 |
 | `js/route-map.js` · `js/kid.js` · `js/offline.js` · `js/app.js` | 지도, 아이용 화면, 오프라인 준비 화면, 화면 이동과 기록 |
 | `sw.js` · `offline-files.js` | 오프라인 저장과 검증. `offline-files.js`는 자동 생성 파일이에요 |
 | `media/` · `icons/` | 계획표 지도 6장, Gemini 지도 아이콘 15장(`media/icons/`), 기차 색칠 도안, 자기부상열차 테스트 사진·샘플 음성, 예시 바우처, 앱 아이콘 |
@@ -64,8 +65,8 @@ Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면
 node tools/check-protected.js /path/to/v1/shanghai-trip/js/trip-content.js
 ```
 
-배포 묶음은 드라이브 업로드 한도 때문에 셋으로 나눠요. `shanghai-trip-v2.1.zip`(앱·문서·테스트 소스·결과표)과 화면 캡처 ZIP 두 개이고, 각 파일의 크기와 SHA-256은 함께 전달하는 `shanghai-trip-v2.1-MANIFEST.md`에 있어요.
+배포 묶음은 `shanghai-trip-v2.2.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
 
 ```bash
-node tools/e2e-offline-test.js /path/to/v1/shanghai-trip
+node tools/e2e-offline-test.js /path/to/v1/shanghai-trip /path/to/v2.1/shanghai-trip /path/to/video-picks/shanghai-trip
 ```
