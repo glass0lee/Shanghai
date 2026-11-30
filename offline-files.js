@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-8c3ea07e41",
+ "version": "v2-ab6041082f",
  "files": [
   {
    "path": "index.html",
-   "size": 1594,
-   "sha256": "2b471586259b2d7e0e2996d6d662cc4c5e401efc96c91d8da052f48803812e75"
+   "size": 1632,
+   "sha256": "d56140ea799b7a01a9d62b64c70a9557ae63848448acf727ce0136f88600b051"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 32592,
-   "sha256": "63633dabfd022e09b91d3c1994d0f3100715600597c44d3a8e10b162c77c8bf3"
+   "size": 33877,
+   "sha256": "d6ef9010a2545e6d665fb2b71607eaf806cdf02e2aa1f4f4da8bc9336aa65fa8"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,8 +34,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 41096,
-   "sha256": "6a08efd8b40238699b5c7514b74c34b0cb845ee0b641cc88c3ac8867ee3e7285"
+   "size": 40260,
+   "sha256": "b12575edf4864d457e6eb1b25b8ba02fa757f246a8591fc5e526d5c86ec7f57e"
   },
   {
    "path": "js/extras.js",
@@ -64,8 +64,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/place-media.js",
-   "size": 3016,
-   "sha256": "d27940754c50271d8980221db7f27eb097ec984871214e36223fc0e3352ab113"
+   "size": 3262,
+   "sha256": "0c3e893073401cb3348247f2d991682f36ec2c6e9c0fb103e5d30376aae4c704"
+  },
+  {
+   "path": "js/reviews.js",
+   "size": 26314,
+   "sha256": "359dcbb5abc7044ab92aa491c7a15d54695ef5a2e2984640a145a1ef1da06843"
   },
   {
    "path": "js/route-data.js",
@@ -103,6 +108,11 @@ self.PRECACHE = {
    "sha256": "0f80fa8ac0a0bdbc551562fedac9af8a85f7b98333f491d092b0e6074bbd334e"
   },
   {
+   "path": "media/icons/disneyland-castle-icon.webp",
+   "size": 5640,
+   "sha256": "21b354094413f5f909e9e49275ff2de61c64ce63d46c3dfbaa52e0b616303523"
+  },
+  {
    "path": "media/icons/duoyun-books-icon.webp",
    "size": 6382,
    "sha256": "a41deaa229efe94536e9e235fd8332eacfb81f99a0e3faa97a4b35d05c5ab41a"
@@ -116,6 +126,16 @@ self.PRECACHE = {
    "path": "media/icons/garden-pavilion-icon.webp",
    "size": 7190,
    "sha256": "57a75af5e7c8c4104edcad00d47e9600746e42b2cc7f55b839e87fef19ec273e"
+  },
+  {
+   "path": "media/icons/home-adult-notebook.webp",
+   "size": 6022,
+   "sha256": "90d09393f8f34b18dc6b8df6b08b614317641d9ddd3f23eec92791837f9818ac"
+  },
+  {
+   "path": "media/icons/home-kids-sketchbook.webp",
+   "size": 7042,
+   "sha256": "e19b0854259c174b869e8ad8b732bff511b2e7541b2467afc87199529d1e3a39"
   },
   {
    "path": "media/icons/hotel-icon.webp",
@@ -151,6 +171,11 @@ self.PRECACHE = {
    "path": "media/icons/provisional-gov-icon.webp",
    "size": 6522,
    "sha256": "3c394106d917c7331dfcbacbc476d4862af574d4a056333763c79a6df0abbc52"
+  },
+  {
+   "path": "media/icons/pudong-airport-icon.webp",
+   "size": 5668,
+   "sha256": "c51515b092e9ada1cf832ae4dc65f6a9c99ed6e9e3658e9bf3ccfed9962c1914"
   },
   {
    "path": "media/icons/shikumen-icon.webp",

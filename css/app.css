@@ -254,3 +254,17 @@ body{font-size:16px}
 .speech-show{margin-top:6px}.speech-big{font:700 26px/1.4 var(--sans);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;padding:8px 0}
 .speech-show[hidden]{display:none}
 .kid-langs button{font-size:14px;word-break:keep-all}
+.home-card .home-pic{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff;flex-shrink:0}
+.home-card{min-height:128px}
+
+/* ── v2.4: 한국어 후기 ───────────── */
+.review-box{margin:14px 0;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.review-box h3{font:700 17px var(--sans);margin:0 0 4px}.review-box h3 small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.review-box h4{font:700 14px var(--sans);margin:10px 0 2px}
+.rv-lead{font-size:16px;margin:4px 0 6px}
+.rv-list{list-style:none;padding:0;margin:4px 0}.rv-item{padding:6px 0;border-top:1px solid var(--line)}
+.rv-item b{font:700 16px var(--sans)}.rv-item p{margin:2px 0 0;font-size:14.5px}.rv-item small{color:var(--muted)}
+.rv-tag{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:8px;font-size:12.5px;font-weight:700;border:1px solid}
+.rv-rec{background:#edf1e8;color:var(--green);border-color:#b6c6b8}.rv-ate{background:#f4f1e6;color:#6b5a2e;border-color:#e3d9c4}.rv-meh{background:#fdecea;color:#8a2f22;border-color:#e7b4ab}
+.rv-cn{font-size:14px;color:var(--muted)}
+.rv-src{padding-left:1.1em;margin:4px 0;font-size:13.5px;overflow-wrap:anywhere}.rv-src small{display:block;color:var(--muted)}

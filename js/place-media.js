@@ -26,7 +26,9 @@ const iconFiles = {
     nanjing: "media/icons/nanjing-road-icon.webp",
     walk4: "media/icons/nanjing-road-icon.webp",
     boat: "media/icons/water-town-boat-icon.webp",
-    zooland: "media/icons/zootopia-patrol-car-icon.webp"
+    zooland: "media/icons/zootopia-patrol-car-icon.webp",
+    disney: "media/icons/disneyland-castle-icon.webp",      // 정문 도착(핫 퍼슈트는 순찰차 그대로)
+    airport: "media/icons/pudong-airport-icon.webp"         // 4일차 푸동공항만(인천 출발·도착은 비행기 그림)
   },
   byKind: {
     meal: "media/icons/meal-icon.webp",

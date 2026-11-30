@@ -1,4 +1,4 @@
-# 상하이 가족 여행수첩 · v2.3 (실제 사진 · 식사 기록 · 아이용 기차 보완)
+# 상하이 가족 여행수첩 · v2.4 (한국어 방문 후기 반영)
 
 안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 `test-results/run-<시각>/RESULTS.md`에 있어요.
 
@@ -31,6 +31,7 @@ v1을 이미 연 휴대폰은 같은 주소를 인터넷에 연결된 상태로 
 | `js/place-media.js` | 지도 아이콘 그림(`iconFiles`), 장소별 사진·음성·색칠 도안·이름으로 고르는 색칠 영역·따라쓰기 단어 |
 | `js/search.js` | 홈 화면 장소 검색(초성·부분 일치·중국어) |
 | `js/photos.js` · `media/photos/` | 실제 사진 37장의 설명·촬영자·이용 조건과 장소 연결(`tools/build-photos.py`가 생성) |
+| `js/reviews.js` | 한국어 방문 후기(출처 28건, 카드별 추천·먹어본 메뉴·아쉬웠다는 평)와 새 선택 후보 5곳 |
 | `js/extras.js` | 사진 보기, ‘먹었어요’ 기록과 추천 순서, 밴 메모, 유모차 안내, 출발 전 확인 |
 | `js/video-picks.js` · `js/local-picks.js` | 여행 영상에서 고른 7곳과 기존 카드 메모 5건, 한국어 후기에서 고른 헌지우이첸 양꼬치와 날짜별 추천 연결 |
 | `js/route-map.js` · `js/kid.js` · `js/offline.js` · `js/app.js` | 지도, 아이용 화면, 오프라인 준비 화면, 화면 이동과 기록 |
@@ -67,8 +68,8 @@ Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면
 node tools/check-protected.js /path/to/v1/shanghai-trip/js/trip-content.js
 ```
 
-배포 묶음은 `shanghai-trip-v2.3.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
+배포 묶음은 `shanghai-trip-v2.4.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
 
 ```bash
-node tools/e2e-offline-test.js /path/to/v1/shanghai-trip /path/to/v2.1/shanghai-trip /path/to/video-picks/shanghai-trip /path/to/v2.2/shanghai-trip
+node tools/e2e-offline-test.js /path/to/v1/shanghai-trip /path/to/v2.1/shanghai-trip /path/to/video-picks/shanghai-trip /path/to/v2.2/shanghai-trip /path/to/v2.3/shanghai-trip
 ```

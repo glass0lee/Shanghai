@@ -12,7 +12,7 @@ const arrow='<span class="chev" aria-hidden="true"></span>';
 function row(a,id,title,subtitle="",trailing=""){return '<button class="listing" data-act="'+a+'" data-id="'+H(id)+'"><span class="name"><strong>'+H(title)+'</strong><span class="muted">'+H(subtitle)+'</span></span>'+trailing+arrow+'</button>'}
 function notify(s){const host=el("modal").open?el("modal"):document.body;host.append(el("toast"));el("toast").textContent=s;el("toast").hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>el("toast").hidden=true,2200)}
 function getTime(x){return timeEdits[x.id]||x.time}
-const homeArt={adult:'<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="10" width="104" height="70" rx="10" fill="#eef4ee" stroke="#22544c" stroke-width="3"/><path d="M24 62 44 40l16 12 18-24 18 20" fill="none" stroke="#98452d" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="24" cy="62" r="7" fill="#98452d"/><circle cx="96" cy="48" r="7" fill="#22544c"/><rect x="60" y="58" width="40" height="14" rx="4" fill="#fff" stroke="#22544c" stroke-width="2"/><path d="M66 65h28" stroke="#22544c" stroke-width="2"/></svg>',kid:'<svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="24" cy="20" r="10" fill="#f3a712"/><path d="M14 66V40q0-10 10-10h52q18 0 30 26 4 8 2 10z" fill="#fff" stroke="#3d7ea6" stroke-width="4" stroke-linejoin="round"/><rect x="24" y="38" width="14" height="13" rx="3" fill="#e4572e"/><rect x="44" y="38" width="14" height="13" rx="3" fill="#4f9d69"/><rect x="64" y="38" width="14" height="13" rx="3" fill="#8e5fa8"/><path d="M8 74h104" stroke="#596860" stroke-width="4" stroke-linecap="round"/><path d="M96 14l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="#e08a00"/></svg>'};
+const homeArt={adult:'<img class="home-pic" src="media/icons/home-adult-notebook.webp" alt="" width="64" height="64">',kid:'<img class="home-pic" src="media/icons/home-kids-sketchbook.webp" alt="" width="64" height="64">'};
 function offPill(){return '<button class="offpill" id="offlinePill" data-act="offline" data-id="" data-state="checking">'+H(offlineLabel())+'</button>'}
 function renderHome(){
  document.body.classList.add("is-home");
@@ -107,7 +107,7 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
  html='<div class="kid"><h2 class="kid-title">'+H(name)+'</h2><p class="note">이 장소의 사진과 이야기는 아직 준비 중이에요.</p><div class="btns">'+btn(act,key||"","어른용 안내 보기")+'</div></div>';
  }else if(type==="near"&&nearbyPlaces[id]){
  const [name,where,cn,addr,why,refs,order]=nearbyPlaces[id];title="장소 상세";
- html='<span class="kicker">'+H(where)+'</span><h2>'+H(name)+'</h2>'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(id)+(order?btn('food',order,'메뉴와 주문 열기'):'')+(id==='firstTea'?btn('food','cafe','주변 찻집 함께 보기','btn subbtn'):'')+sourceLinks(guideSources(refs));
+ html='<span class="kicker">'+H(where)+'</span><h2>'+H(name)+'</h2>'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(id)+(order?btn('food',order,'메뉴와 주문 열기'):'')+(id==='firstTea'?btn('food','cafe','주변 찻집 함께 보기','btn subbtn'):'')+(refs?sourceLinks(guideSources(refs)):'');
  }else if(type==="viewfile"){
  const f=files.find(f=>f.id===id);title="저장한 원본";html=f?fileViewer(f):'<p class="empty">파일을 찾지 못했어요.</p>';
  }else if(type==="ride" || type==="stop" && id==="maglev"){
@@ -170,8 +170,9 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
   const strip=key==="maglev"?"":photoStrip(key)+(vanCards[id]&&type==="stop"?vanHTML(id):"");
   if(html.includes("<!--copy-end-->"))html=html.replace("<!--copy-end-->",strip);else if(strip)html=html.replace("</h2>","</h2>"+strip);
   if(type==="stop"||type==="ride")before(strollerHTML(key));
+  if(type==="stop")before(stopReviewHTML(key));
   if((type==="stop"||type==="ride")&&["disney","familyrides","break3","zooland"].includes(key))before(sourceLinks(characterPages.filter(c=>safeUrl(c[1])),"공식 안내 · 캐릭터 만남"));
-  if(type==="food"||type==="near"){if(ateKey!==id){ateKey=id;ateDay=curState().screen==="app"?day:null}const a=ateHTML(id);if(a){const f=html.indexOf('<details class="edit dining-fold">');html=f>=0?html.slice(0,f)+a+html.slice(f):(()=>{before(a);return html})()}}}
+  if(type==="food"||type==="near"){if(ateKey!==id){ateKey=id;ateDay=curState().screen==="app"?day:null}const a=reviewHTML(id)+ateHTML(id);if(a){const f=html.indexOf('<details class="edit dining-fold">');html=f>=0?html.slice(0,f)+a+html.slice(f):(()=>{before(a);return html})()}}}
  html=html.split("<!--copy-end-->").join("");
  /* 일정 상세: 이 일정에 연결된 추천을 '주변에서 더 고르기'로 열어요(시간 수정 칸 위). */
  if(type==="stop"&&picksForStop(id).length){const ps=picksForStop(id),vd=days.findIndex(d=>d.items.some(i=>i.id===id)),fo=ateOrder(ps.filter(p=>p.scope==="food").map(p=>p.id),vd);let fi=0;
