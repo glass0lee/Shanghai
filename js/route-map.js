@@ -1,0 +1,72 @@
+/* 세로 동선 지도: 번호 핀 · 기본 아이콘 · 이동선. 위치·번호·이름은 모두 코드(route-data.js)로 관리해요. */
+const mapIcons = (() => {
+  const s = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  return {
+    place: s('<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>'),
+    hotel: s('<path d="M3 20V7"/><path d="M3 15h18v5"/><path d="M7 15v-3a2 2 0 0 1 2-2h8a4 4 0 0 1 4 4v1"/><circle cx="7.5" cy="9.5" r="1.5"/>'),
+    meal: s('<path d="M6 3v8a2 2 0 0 0 4 0V3"/><path d="M8 3v18"/><path d="M17 3c-2 2-3 5-3 9h3z"/><path d="M17 3v18"/>'),
+    airport: s('<path d="M2 20h20"/><path d="M4 14l4 1 11-5a2 2 0 0 0-2-3l-4 2-6-3-2 1 4 4-3 1-2-2z"/>'),
+    park: s('<path d="M4 21V10l3-2 2 3 3-8 3 8 2-3 3 2v11z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>'),
+    plane: s('<path d="M21 4c-1.5-1-3 0-4 1l-3 3-9-2-2 2 7 4-3 3-3-.5L3 16l4 1.5L8.500 21l1.5-1-.5-3 3-3 4 7 2-2-2-9 3-3c1-1 2-2.500 1.500-3z"/>'),
+    train: s('<path d="M3 16l1-6a4 4 0 0 1 4-3h6c4 0 7 4 7 9z"/><path d="M3.500 13H20"/><path d="M8 7v6"/><path d="M13 7v6"/><path d="M2 20h20"/>'),
+    metro: s('<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14"/><path d="M8 21l2-4"/><path d="M16 21l-2-4"/><path d="M9 14h.01"/><path d="M15 14h.01"/>'),
+    tram: s('<rect x="4" y="7" width="16" height="11" rx="3"/><path d="M4 12h16"/><path d="M9 3h6"/><path d="M12 3v4"/><path d="M8 21l1-3"/><path d="M16 21l-1-3"/>'),
+    car: s('<path d="M4 17h16v-4l-2-5a2 2 0 0 0-2-1H8a2 2 0 0 0-2 1l-2 5z"/><path d="M4 13h16"/><circle cx="7.500" cy="17.500" r="1.500"/><circle cx="16.500" cy="17.500" r="1.500"/>'),
+    boat: s('<path d="M3 14h18l-3 5H6z"/><path d="M12 14V4"/><path d="M12 5l6 6h-6"/><path d="M2 22c2-1 3-1 5 0s3 1 5 0 3-1 5 0 3 1 5 0"/>'),
+    walk: s('<circle cx="13" cy="4" r="2"/><path d="M10 22l2-7-3-3 1-5 4 2 3 2"/><path d="M7 12l2-5"/><path d="M15 22l-2-5"/>'),
+    meet: s('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.500"/><path d="M16 14a5 5 0 0 1 5 5"/>')
+  };
+})();
+
+function iconFor(id, kind) {
+  const custom = placeMedia[id] && placeMedia[id].icon;
+  if (custom) return '<img class="rm-custom" src="' + H(custom) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{innerHTML:mapIcons[\'' + kind + '\']}))">';
+  return mapIcons[kind] || mapIcons.place;
+}
+
+function routeMapHTML(dayIndex) {
+  const map = routeMaps[dayIndex], stops = map.stops;
+  const W = Math.max(280, Math.min(el("content").clientWidth || 328, 560));
+  const xL = 34, xR = W - 34, top = 44;
+  const pts = [];
+  let y = top;
+  stops.forEach((s, i) => {
+    const chips = (s.via || []).length;
+    if (i > 0) y += 104 + chips * 58;
+    const side = s.side || (i % 2 ? "R" : "L");
+    pts.push({ x: side === "L" ? xL : xR, y, side });
+  });
+  const height = y + 64;
+  let lines = "", buttons = "";
+  stops.forEach((s, i) => {
+    const p = pts[i], item = byId[s.id];
+    if (i > 0) {
+      const a = pts[i - 1], dx = p.x - a.x, dy = p.y - a.y, len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len;
+      lines += '<line x1="' + (a.x + ux * 30).toFixed(1) + '" y1="' + (a.y + uy * 30).toFixed(1) + '" x2="' + (p.x - ux * 36).toFixed(1) + '" y2="' + (p.y - uy * 36).toFixed(1) + '" marker-end="url(#rm-arrow)"/>';
+      (s.via || []).forEach((vid, k, arr) => {
+        const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name];
+        const kid = mode === "kid" && placeMedia[vid];
+        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + (a.x + dx * t).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
+      });
+    }
+    const kid = mode === "kid" && placeMedia[s.id];
+    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H(s.label || item.name) + '</b>' + (s.kind === "meal" && item.foods ? '<small>식당 후보 ' + item.foods.length + '곳</small>' : "") + '</span></button>';
+  });
+  const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";
+  return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +
+    '<svg class="rm-lines" width="' + W + '" height="' + height + '" viewBox="0 0 ' + W + ' ' + height + '" aria-hidden="true"><defs><marker id="rm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.500 8.500 5 1 8.500" fill="none" stroke="#98452d" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g stroke="#98452d" stroke-width="2.500" stroke-dasharray="1 8" stroke-linecap="round">' + lines + '</g></svg>' +
+    '<div class="rm-layer" style="height:' + height + 'px">' + buttons + '</div></div>' +
+    '<p class="rm-note">' + (map.background ? "" : "그림 준비 중 · 임시 번호 핀과 기본 아이콘이에요. ") + '번호는 방문 순서, 줄 위의 아이콘은 이동 수단이에요.</p>';
+}
+
+let rmResizeTimer = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(rmResizeTimer);
+  rmResizeTimer = setTimeout(() => {
+    const m = el("routeMap");
+    if (m && tab === "route" && Number(m.dataset.w) !== Math.max(280, Math.min(el("content").clientWidth || 328, 560))) {
+      const y = window.scrollY; render(); window.scrollTo(0, y);
+    }
+  }, 150);
+});

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>상하이 가족 여행수첩</title>
+<meta name="theme-color" content="#22544c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+<header><b><i>上海</i>상하이 여행수첩</b><button class="hotel" data-act="hotel">호텔 주소</button></header>
+<div id="dates"></div>
+<main id="content" class="wrap"></main>
+<nav class="bottom" id="nav" aria-label="메뉴"></nav>
+</div>
+<dialog class="detail" id="modal"><div class="sheethead"><b id="sheetLabel"></b><button data-act="close">닫기</button></div><div class="sheetbody" id="body"></div></dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+<input id="file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp">
+<script src="precache.js"></script>
+<script src="js/trip-content.js"></script>
+<script src="js/route-data.js"></script>
+<script src="js/place-media.js"></script>
+<script src="js/route-map.js"></script>
+<script src="js/kid.js"></script>
+<script src="js/offline.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
