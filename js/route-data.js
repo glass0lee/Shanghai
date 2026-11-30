@@ -51,6 +51,12 @@ const routeMaps = [
   ]}
 ];
 
+/* 식당 후보 가운데 '실제 지점'이 아닌 지역 메뉴 참고자료. 지도의 '식당 후보 n곳'에는 세지 않고,
+   끼니 상세에서 따로 '메뉴 참고'로 열어요. */
+const foodGuides = { river: "강변 식당 메뉴 참고" };
+const mealBranches = item => (item.foods || []).filter(k => !foodGuides[k]);
+const mealGuides = item => (item.foods || []).filter(k => foodGuides[k]);
+
 /* 교통 일정의 기본 아이콘 종류와 짧은 이름 */
 const transitInfo = {
   flightout: ["plane", "KE881 비행기"],

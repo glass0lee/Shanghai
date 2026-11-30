@@ -90,3 +90,27 @@ html::-webkit-scrollbar,.detail::-webkit-scrollbar{width:0}html,.detail{scrollba
 .off-list{padding-left:1.3em;margin:6px 0 12px}.off-list li{margin:6px 0}
 .sample-cue{margin-top:18px}.sample-cue .btn{margin-top:8px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
+/* ── v2: 메인 선택 · 홈 버튼 · 이름으로 색칠 ───────────── */
+body.is-home .bottom{display:none}
+.home-cards{display:grid;gap:14px;margin:18px 0}
+.home-card{display:flex;align-items:center;gap:14px;width:100%;min-height:132px;padding:14px 16px;border-radius:20px;border:2.5px solid var(--green);background:#fff;text-align:left;box-shadow:0 3px 10px #1d353318}
+.home-card svg{width:120px;height:90px;flex-shrink:0}
+.home-card.home-kid{border-color:#e08a00;background:#fff8e6}
+.home-text b{display:block;font:700 32px var(--sans);letter-spacing:-.04em;color:var(--ink)}
+.home-text span{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.home-text small{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:8px;background:#edf1e8;color:var(--green);font-size:12.5px;font-weight:700}
+.home-card:active{transform:scale(.99);background:#f7e7c8}
+.home-off{display:flex;justify-content:center;margin-top:6px}
+@media(max-width:360px){.home-card svg{width:96px;height:72px}.home-text b{font-size:28px}}
+.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:10px;border:1.5px solid var(--green);background:#fff;color:var(--green);font-size:15px;font-weight:700;flex-shrink:0}
+.homebtn svg{width:20px;height:20px}
+.modename{font-size:15px;color:var(--ink);flex:1;min-width:0}
+.offpill{min-height:48px}
+.offpill[data-state="ready-note"]{color:var(--green);border-color:#b6c6b8;background:#edf1e8}.offpill[data-state="ready-note"]::before{background:#c9a227}
+.offpill[data-state="missing"]::before{background:var(--accent)}
+.off-bad{margin:8px 0;padding:8px 10px 8px 1.6em;border-radius:8px;background:#fdecea;border:1px solid #e7b4ab;font-size:14px;overflow-wrap:anywhere}
+.kid-regions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kid-region{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid #22544c;background:#fff;color:#22544c;font-size:16px;font-weight:700}
+.kid-palette button:focus-visible,.kid-region:focus-visible,.home-card:focus-visible,.homebtn:focus-visible{outline:4px solid #1b6fd1;outline-offset:2px}
+.kid-credit{color:var(--ink)}

@@ -2,10 +2,15 @@
 const kidColors = [["#e4572e", "빨강"], ["#f3a712", "노랑"], ["#4f9d69", "초록"], ["#3d7ea6", "파랑"], ["#8e5fa8", "보라"], ["#ffffff", "지우개"]];
 let kidColor = kidColors[0][0], kidPhoto = 0;
 
-function kidBadge(status) {
-  if (status === "test") return '<span class="kid-badge">임시 테스트 그림 · 실제 사진 준비 중</span>';
-  if (status === "sample") return '<span class="kid-badge">샘플 음성(기계 합성) · 정식 녹음 준비 중</span>';
-  return "";
+/* 자료 종류(photo · audio · coloring)와 상태에 맞는 임시 표시 */
+function kidBadge(kind, status) {
+  if (status === "final" || !status) return "";
+  const text = ({
+    photo: "임시 테스트 그림 · 실제 사진 준비 중",
+    audio: "샘플 음성(기계 합성) · 정식 녹음 준비 중",
+    coloring: "테스트 색칠 도안 · 정식 도안 준비 중"
+  })[kind];
+  return text ? '<span class="kid-badge" data-kind="' + kind + '">' + text + '</span>' : "";
 }
 
 function kidSheet(id) {
@@ -15,13 +20,13 @@ function kidSheet(id) {
   }
   let html = '<div class="kid"><h2 class="kid-title">' + H(m.title || x.name) + '</h2>';
   if (m.photos && m.photos.length) {
-    html += '<section class="kid-card" aria-label="사진"><div class="kid-photos" id="kidPhotos">' + m.photos.map((p, i) => '<figure><img src="' + H(p.src) + '" alt="' + H(p.caption || (m.title + " 사진 " + (i + 1))) + '" draggable="false">' + kidBadge(p.status) + '<figcaption>' + H(p.caption || "") + (p.credit ? ' · ' + H(p.credit) : "") + '</figcaption></figure>').join("") + '</div><div class="kid-row"><button class="kid-btn" data-act="kidPhoto" data-id="-1" aria-label="이전 사진">◀ 이전</button><b id="kidPhotoCount" aria-live="polite">1 / ' + m.photos.length + '</b><button class="kid-btn" data-act="kidPhoto" data-id="1" aria-label="다음 사진">다음 ▶</button></div></section>';
+    html += '<section class="kid-card" aria-label="사진"><div class="kid-photos" id="kidPhotos">' + m.photos.map((p, i) => '<figure><img src="' + H(p.src) + '" alt="' + H(p.caption || (m.title + " 사진 " + (i + 1))) + '" draggable="false">' + kidBadge("photo", p.status) + '<figcaption>' + H(p.caption || "") + (p.credit ? ' · <span class="kid-credit">출처: ' + H(p.credit) + '</span>' : "") + '</figcaption></figure>').join("") + '</div><div class="kid-row"><button class="kid-btn" data-act="kidPhoto" data-id="-1" aria-label="이전 사진">◀ 이전</button><b id="kidPhotoCount" aria-live="polite">1 / ' + m.photos.length + '</b><button class="kid-btn" data-act="kidPhoto" data-id="1" aria-label="다음 사진">다음 ▶</button></div></section>';
   }
   if (m.audio) {
-    html += '<section class="kid-card" aria-label="이야기 듣기"><h3>이야기 듣기</h3>' + kidBadge(m.audio.status) + '<p class="kid-story">' + H(m.audio.text) + '</p><audio id="kidAudio" preload="auto" src="' + H(m.audio.src) + '"></audio><div class="kid-row"><button class="kid-btn kid-main" data-act="kidPlay" data-id="" id="kidPlayBtn" aria-pressed="false">▶ 듣기</button><button class="kid-btn" data-act="kidReplay" data-id="">처음부터 다시 듣기</button></div><p class="kid-status" id="kidAudioStatus" role="status"></p></section>';
+    html += '<section class="kid-card" aria-label="이야기 듣기"><h3>이야기 듣기</h3>' + kidBadge("audio", m.audio.status) + '<p class="kid-story">' + H(m.audio.text) + '</p><audio id="kidAudio" preload="auto" src="' + H(m.audio.src) + '"></audio><div class="kid-row"><button class="kid-btn kid-main" data-act="kidPlay" data-id="" id="kidPlayBtn" aria-pressed="false">▶ 듣기</button><button class="kid-btn" data-act="kidReplay" data-id="">처음부터 다시 듣기</button></div><p class="kid-status" id="kidAudioStatus" role="status"></p></section>';
   }
   if (m.coloring) {
-    html += '<section class="kid-card" aria-label="색칠하기"><h3>색칠하기</h3>' + kidBadge(m.coloring.status) + '<p class="kid-story">' + H(m.coloring.hint || "색을 고르고 그림을 눌러 보세요.") + '</p><canvas id="kidColoring" class="kid-canvas" width="800" height="600" data-src="' + H(m.coloring.src) + '" role="img" aria-label="색칠 도안"></canvas><div class="kid-palette" role="group" aria-label="색 고르기">' + kidColors.map(([c, n]) => '<button data-act="kidColor" data-id="' + c + '" aria-label="' + n + '" aria-pressed="' + (c === kidColor) + '" style="background:' + c + '"></button>').join("") + '</div><div class="kid-row"><button class="kid-btn" data-act="kidResetColoring" data-id="">처음부터 다시 칠하기</button></div></section>';
+    html += '<section class="kid-card" aria-label="색칠하기"><h3>색칠하기</h3>' + kidBadge("coloring", m.coloring.status) + '<p class="kid-story">' + H(m.coloring.hint || "색을 고르고 그림을 눌러 보세요.") + '</p><canvas id="kidColoring" class="kid-canvas" width="800" height="600" data-src="' + H(m.coloring.src) + '" role="img" aria-label="색칠 도안. 아래의 색과 칠할 곳 버튼으로도 칠할 수 있어요"></canvas><div class="kid-palette" role="group" aria-label="색 고르기">' + kidColors.map(([c, n]) => '<button data-act="kidColor" data-id="' + c + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (c === kidColor) + '" style="background:' + c + '"></button>').join("") + '</div>' + (m.coloring.regions && m.coloring.regions.length ? '<div class="kid-regions" role="group" aria-label="칠할 곳 고르기">' + m.coloring.regions.map((r, i) => '<button class="kid-region" data-act="kidFill" data-id="' + i + '">' + H(r.name) + '</button>').join("") + '</div>' : "") + '<p class="kid-status" id="kidFillStatus" role="status"></p><div class="kid-row"><button class="kid-btn" data-act="kidResetColoring" data-id="">처음부터 다시 칠하기</button></div></section>';
   }
   if (m.word) {
     html += '<section class="kid-card" aria-label="따라쓰기"><h3>‘' + H(m.word) + '’ 따라 쓰기</h3><p class="kid-story">손가락으로 글자를 따라 써 보세요.</p><canvas id="kidTrace" class="kid-canvas kid-trace" width="800" height="440" data-word="' + H(m.word) + '" role="img" aria-label="' + H(m.word) + ' 따라쓰기 판"></canvas><div class="kid-row"><button class="kid-btn" data-act="kidResetTrace" data-id="">지우고 다시 쓰기</button></div></section>';
@@ -99,6 +104,19 @@ function floodFill(c, px, py, hex) {
   }
   ctx.putImageData(image, 0, 0);
   return true;
+}
+
+/* 이름으로 고른 영역을 지금 고른 색으로 칠해요(키보드·화면 낭독용) */
+function kidFillRegion(index) {
+  const c = el("kidColoring"), m = sheet && placeMedia[sheet[1]];
+  const r = m && m.coloring && m.coloring.regions && m.coloring.regions[index];
+  if (!c || !r) return;
+  const say = t => { const s = el("kidFillStatus"); if (s) s.textContent = t; };
+  if (c.dataset.ready !== "1") { say("도안을 여는 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }
+  const x = Math.round(r.x * c.width / 800), y = Math.round(r.y * c.height / 600);
+  const name = (kidColors.find(k => k[0] === kidColor) || ["", "고른 색"])[1];
+  if (floodFill(c, x, y, kidColor)) { c.dataset.fills = String(Number(c.dataset.fills || 0) + 1); say(r.name + ": " + name + " 색으로 칠했어요."); }
+  else say(r.name + ": 이미 " + name + " 색이에요.");
 }
 
 function drawTraceGuide() {
