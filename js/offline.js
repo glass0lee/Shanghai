@@ -35,6 +35,7 @@ function offlineUI() {
   const st = offlineState();
   document.querySelectorAll(".offpill").forEach(pill => { pill.textContent = offlineLabel(); pill.dataset.state = st.startsWith("ready") ? (st === "ready" ? "ready" : "ready-note") : st; });
   if (typeof sheet !== "undefined" && sheet && sheet[0] === "offline") el("body").innerHTML = offlinePanel();
+  const box = el("setOfflineBox"); if (box) box.innerHTML = offlinePanel();   // 설정 탭의 ‘오프라인 저장’도 같은 판정을 보여줘요
 }
 
 function offlinePanel() {

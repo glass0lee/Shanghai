@@ -62,7 +62,7 @@ function buildSearchIndex() {
       key: "shop:" + k, type: "shop", act: f ? "food" : "near", id: k, kidId: null,
       title, sub: np ? np[1] : f[2], cn, addr,
       days: [...(shopDays[k] || [])].sort(),
-      aliases: aliasesOf(title, f && f[0], cn, k === "firstTea" ? "주변 찻집" : "", ...((typeof searchAliases !== "undefined" && searchAliases[k]) || []))
+      aliases: aliasesOf(title, f && f[0], cn, k === "firstTea" ? "주변 찻집" : "", ...(isShop(k) ? [shopMeta[k][0], shopMeta[k][1]] : []), ...((typeof searchAliases !== "undefined" && searchAliases[k]) || []))
     });
   });
   /* 숙소 */
@@ -100,6 +100,8 @@ function searchResultsHTML(query) {
   if (!list.length) return '<p class="empty" id="searchEmpty">일치하는 장소가 없어요.</p>' + btn("searchClear", "", "검색어 지우기", "btn subbtn");
   return '<p class="muted search-count" id="searchCount">' + list.length + '곳</p>' + list.map(e => {
     const kid = mode === "kid" && e.kidId && hasKidStuff(e.kidId);
+    /* 식당·카페는 목록·상세와 같은 그림과 대표 음식 줄로 보여줘요 */
+    if (e.type === "shop" && isShop(e.id)) return row(e.act, e.id, e.title, shopWhere(e.id), e.dayText ? '<span class="count">' + H(e.dayText) + '</span>' : "").replace('class="listing shop-card"', 'class="listing shop-card search-hit" data-key="' + H(e.key) + '"');
     return '<button class="listing search-hit" data-act="' + e.act + '" data-id="' + H(e.id) + '" data-key="' + H(e.key) + '"><span class="name"><strong>' + (kid ? '<span class="kidstar" aria-label="아이용 자료 있음">★</span>' : "") + H(e.title) + '</strong><span class="muted">' + H(e.type === "stop" ? e.date + " " + getTime(byId[e.id]) + (e.cn && /[\u3400-\u9fff]/.test(e.cn) ? " · " + e.cn : "") : e.sub) + '</span></span>' + (e.type !== "stop" && e.dayText ? '<span class="count">' + H(e.dayText) + '</span>' : "") + arrow + '</button>';
   }).join("");
 }

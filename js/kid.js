@@ -9,7 +9,7 @@ const kidColors = [
 const KID_ERASER = "eraser";
 const traceLangs = [["ko", "한글"], ["en", "영어"], ["zh", "중국어"]];
 /* 같은 상세를 보는 동안 유지하는 상태(언어를 바꿔도 사진·색칠·획이 남아요) */
-let kidColor = kidColors[0][0], kidPhoto = 0, kidLang = "ko", kidStrokes = {}, kidBase = null;
+let kidColor = kidColors[0][0], kidPhoto = 0, kidLang = "ko", kidStrokes = {}, kidBase = null, kidPlayMode = "", kidFilled = null;
 /* 아이가 소리 내 읽기 좋은 장소 소개 */
 const kidIntro = {
   gov: "이곳은 대한민국 임시정부가 상하이에서 활동하던 청사예요. 독립운동가들이 이곳에 모여 우리나라의 독립을 준비했어요."
@@ -41,8 +41,8 @@ function kidSheet(id) {
   const adultBtn = '<div class="btns">' + btn("adult", id, "어른용 안내 보기", m ? "btn subbtn" : "btn") + '</div>';
   if (!m) {
     const intro = '<p class="kid-lede">' + H(kidIntro[id] || x.desc) + '</p>';
-    if (photos) return '<div class="kid"><h2 class="kid-title">' + H(x.name) + '</h2>' + intro + photos + adultBtn + '</div>';
-    return '<div class="kid"><h2 class="kid-title">' + H(x.name) + '</h2>' + intro + '<p class="note">이 장소의 사진과 이야기는 아직 준비 중이에요.</p>' + adultBtn + '</div>';
+    const art = kidArtHTML(id);
+    return '<div class="kid"><h2 class="kid-title">' + H(shortName[id] || x.name) + '</h2>' + photos + art + intro + adultBtn + '</div>';
   }
   let html = '<div class="kid"><h2 class="kid-title">' + H(m.title || x.name) + '</h2>' + photos;
   if (m.audio) {
@@ -50,7 +50,8 @@ function kidSheet(id) {
   }
   if (m.coloring) {
     const size = m.coloring.size || [800, 600];
-    html += '<section class="kid-card" aria-label="색칠하기"><h3>색칠하기</h3>' + kidBadge("coloring", m.coloring.status) + '<p class="kid-story">' + H(m.coloring.hint || "색을 고르고 그림을 눌러 보세요.") + '</p><canvas id="kidColoring" class="kid-canvas" width="' + size[0] + '" height="' + size[1] + '" data-src="' + H(m.coloring.src) + '" role="img" aria-label="색칠 도안. 아래의 색과 칠할 곳 버튼으로도 칠할 수 있어요"></canvas>' +
+    html += '<div class="kid-plays" role="group" aria-label="놀이 고르기"><button class="kid-btn kid-play" data-act="kidPlayMode" data-id="color" aria-pressed="' + (kidPlayMode === "color") + '" aria-controls="kidPlayColor">🖍 색칠하기</button>' + (kidWords(m) ? '<button class="kid-btn kid-play" data-act="kidPlayMode" data-id="trace" aria-pressed="' + (kidPlayMode === "trace") + '" aria-controls="kidPlayTrace">✏ 따라쓰기</button>' : "") + '</div>';
+    html += '<section class="kid-card kid-playbox" id="kidPlayColor" aria-label="색칠하기"' + (kidPlayMode === "color" ? "" : " hidden") + '><h3>색칠하기</h3>' + kidBadge("coloring", m.coloring.status) + '<p class="kid-story">' + H(m.coloring.hint || "색을 고르고 그림을 눌러 보세요.") + '</p><canvas id="kidColoring" class="kid-canvas" width="' + size[0] + '" height="' + size[1] + '" data-src="' + H(m.coloring.src) + '" role="img" aria-label="색칠 도안. 아래의 색과 칠할 곳 버튼으로도 칠할 수 있어요"></canvas>' +
       '<p class="kid-picked" id="kidPicked" aria-live="polite">고른 색: ' + H((kidColors.find(c => c[0] === kidColor) || ["", "지우개"])[1]) + '</p>' +
       '<div class="kid-palette" role="group" aria-label="색 고르기">' + kidColors.map(([c, n]) => '<button data-act="kidColor" data-id="' + c + '" aria-label="' + n + '" title="' + n + '" aria-pressed="' + (c === kidColor) + '"><i style="background:' + c + '"></i><span>' + n + '</span></button>').join("") + '</div>' +
       '<div class="kid-row"><button class="kid-btn kid-eraser" data-act="kidColor" data-id="' + KID_ERASER + '" aria-pressed="' + (kidColor === KID_ERASER) + '">지우개</button><button class="kid-btn" data-act="kidResetColoring" data-id="">처음부터 다시 칠하기</button></div>' +
@@ -59,11 +60,27 @@ function kidSheet(id) {
   const words = kidWords(m);
   if (words) {
     const langs = traceLangs.filter(([k]) => words[k]);
-    html += '<section class="kid-card" aria-label="따라쓰기"><h3>따라 쓰기</h3><p class="kid-story">손가락으로 글자를 따라 써 보세요.</p>' +
+    html += '<section class="kid-card kid-playbox" id="kidPlayTrace" aria-label="따라쓰기"' + (kidPlayMode === "trace" ? "" : " hidden") + '><h3>따라 쓰기</h3><p class="kid-story">손가락으로 글자를 따라 써 보세요.</p>' +
       (langs.length > 1 ? '<div class="kid-langs" role="group" aria-label="따라 쓸 글자">' + langs.map(([k, n]) => '<button data-act="kidLang" data-id="' + k + '" aria-pressed="' + (k === kidLang) + '" lang="' + (k === "zh" ? "zh-CN" : k) + '">' + n + ' · ' + H(words[k]) + '</button>').join("") + '</div>' : "") +
       '<canvas id="kidTrace" class="kid-canvas kid-trace" width="800" height="440" role="img" aria-label="따라쓰기 판"></canvas><div class="kid-row"><button class="kid-btn" data-act="kidResetTrace" data-id="">지우고 다시 쓰기</button></div></section>';
   }
-  return html + adultBtn + '</div>';
+  return html + kidArtHTML(id) + adultBtn + '</div>';
+}
+/* 놀이를 고르면 같은 카드에서 그 판만 크게 펼쳐요. 다른 놀이로 옮겨도 사진·색칠·획은 그대로 남아요. */
+function kidSetPlay(which) {
+  kidPlayMode = kidPlayMode === which ? "" : which;
+  el("body").querySelectorAll('[data-act="kidPlayMode"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === kidPlayMode)));
+  [["color", "kidPlayColor"], ["trace", "kidPlayTrace"]].forEach(([k, id]) => { const s = el(id); if (s) s.hidden = kidPlayMode !== k; });
+  if (kidPlayMode === "trace") drawTraceGuide();
+  const open = el(kidPlayMode === "color" ? "kidPlayColor" : kidPlayMode === "trace" ? "kidPlayTrace" : "");
+  if (open) open.scrollIntoView({ block: "nearest" });
+}
+/* 받침에 맞는 조사: 옆 창문을 / 앞 유리를, 남색으로 / 하늘로 */
+function josa(word, withFinal, noFinal, rieulAsNoFinal) {
+  const c = String(word).charCodeAt(String(word).length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return word + noFinal;
+  const jong = (c - 0xac00) % 28;
+  return word + (jong === 0 || (rieulAsNoFinal && jong === 8) ? noFinal : withFinal);
 }
 
 function stopKidAudio() { const a = el("kidAudio"); if (a) { try { a.pause(); } catch {} } }
@@ -111,6 +128,8 @@ function drawColoring() {
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
     try { kidBase = ctx.getImageData(0, 0, c.width, c.height); } catch { kidBase = null; }   // 원본 도안(윤곽·영역 판정용)
+    /* 그림 크게 보기·어른용 안내에 다녀와도 칠한 색이 남아요 */
+    if (kidBase && kidFilled && kidFilled.width === c.width && kidFilled.height === c.height) { ctx.putImageData(kidFilled, 0, 0); c.dataset.restored = "1"; }
     c.dataset.ready = "1";
   };
   img.onerror = () => { ctx.fillStyle = "#596860"; ctx.font = "32px sans-serif"; ctx.textAlign = "center"; ctx.fillText("도안을 열지 못했어요", c.width / 2, c.height / 2); };
@@ -145,6 +164,7 @@ function floodFill(c, px, py, color) {
     }
   }
   ctx.putImageData(image, 0, 0);
+  if (changed) kidFilled = image;
   return changed;
 }
 
@@ -156,8 +176,8 @@ function kidFillRegion(index) {
   const say = t => { const s = el("kidFillStatus"); if (s) s.textContent = t; };
   if (c.dataset.ready !== "1") { say("도안을 여는 중이에요. 잠시 뒤 다시 눌러 주세요."); return; }
   const erase = kidColor === KID_ERASER, name = erase ? "" : (kidColors.find(k => k[0] === kidColor) || ["", "고른 색"])[1];
-  if (floodFill(c, Math.round(r.x), Math.round(r.y), kidColor)) { c.dataset.fills = String(Number(c.dataset.fills || 0) + 1); say(erase ? r.name + ": 지웠어요." : r.name + ": " + name + " 색으로 칠했어요."); }
-  else say(erase ? r.name + ": 지울 색이 없어요." : r.name + ": 이미 " + name + " 색이에요.");
+  if (floodFill(c, Math.round(r.x), Math.round(r.y), kidColor)) { c.dataset.fills = String(Number(c.dataset.fills || 0) + 1); say(erase ? josa(r.name, "을", "를") + " 지웠어요." : josa(r.name, "을", "를") + " " + josa(name, "으로", "로", true) + " 칠했어요."); }
+  else say(erase ? josa(r.name, "은", "는") + " 지울 색이 없어요." : josa(r.name, "은", "는") + " 이미 " + josa(name, "이에요", "예요") + ".");
 }
 
 const kidTraceWord = () => { const m = sheet && placeMedia[sheet[1]]; const w = m && kidWords(m); return w ? (w[kidLang] || w.ko || "") : ""; };
@@ -200,7 +220,7 @@ function canvasPoint(c, e) {
 
 /* fresh=true: 상세를 새로 열었을 때(사진 번호·언어·획을 처음으로). 새로고침·복귀로 다시 그릴 때도 같은 함수를 써요. */
 function initKid(fresh) {
-  if (fresh) { kidPhoto = 0; kidLang = "ko"; kidStrokes = {}; }
+  if (fresh) { kidPhoto = 0; kidLang = "ko"; kidStrokes = {}; kidPlayMode = ""; kidFilled = null; }
   const a = el("kidAudio");
   if (a) ["play", "pause", "ended", "error", "playing"].forEach(t => a.addEventListener(t, kidAudioUI));
   const photos = el("kidPhotos");

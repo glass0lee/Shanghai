@@ -28,10 +28,11 @@ const iconFiles = {
     boat: "media/icons/water-town-boat-icon.webp",
     zooland: "media/icons/zootopia-patrol-car-icon.webp",
     disney: "media/icons/disneyland-castle-icon.webp",      // 정문 도착(핫 퍼슈트는 순찰차 그대로)
+    hotpot: "media/icons/food-hotpot.webp",                 // 3일차 좌정우원(식당이 정해진 끼니)
     airport: "media/icons/pudong-airport-icon.webp"         // 4일차 푸동공항만(인천 출발·도착은 비행기 그림)
   },
   byKind: {
-    meal: "media/icons/meal-icon.webp",
+    /* 끼니(meal) 핀은 ‘어디서 먹을까’를 뜻하는 중립 식사 기호(기본 아이콘)를 써요. 지점별 그림은 js/shops.js의 shopIconFiles에 있어요. */
     hotel: "media/icons/hotel-icon.webp",
     plane: "media/icons/airliner-icon.webp",
     airport: "media/icons/airliner-icon.webp"
@@ -57,5 +58,5 @@ const placeMedia = {
       ]
     }
   }
-  /* 다음 콘텐츠 작업용 도안(배·순찰차·비행기)은 tools/next-coloring/에 보관해요. 연결할 때 이 아래에 장소를 추가해요. */
+  /* 배·순찰차·비행기·성 선 그림은 media/coloring/에 있고, 아이용 카드의 ‘그림 크게 보기’(js/shops.js의 kidArt)로 열어요. */
 };

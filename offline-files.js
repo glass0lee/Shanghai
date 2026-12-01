@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-ab6041082f",
+ "version": "v2-d3769d8e9e",
  "files": [
   {
    "path": "index.html",
-   "size": 1632,
-   "sha256": "d56140ea799b7a01a9d62b64c70a9557ae63848448acf727ce0136f88600b051"
+   "size": 1928,
+   "sha256": "35591735226d8f11cc4ffa18f351b1937e6ee8663dec878545da767929e7982d"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 33877,
-   "sha256": "d6ef9010a2545e6d665fb2b71607eaf806cdf02e2aa1f4f4da8bc9336aa65fa8"
+   "size": 42684,
+   "sha256": "1e01ab4952c19f9bde3627ecc731b1ac72ca8e57e592ebd986e70bc343631ccf"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,8 +34,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 40260,
-   "sha256": "b12575edf4864d457e6eb1b25b8ba02fa757f246a8591fc5e526d5c86ec7f57e"
+   "size": 58538,
+   "sha256": "99ec9ae7a10e774dea50c5a1fc92c6bd0ed51a0ff1cd63930f62d03395c1e027"
   },
   {
    "path": "js/extras.js",
@@ -44,8 +44,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/kid.js",
-   "size": 16458,
-   "sha256": "6ebb7f6f50cf413ade79b7083d4724207e4fdb4c0ed6b64632b0770539a64fb9"
+   "size": 18525,
+   "sha256": "824c766c660558e4ecc86a9926e4ad6046ab72f4458f5a2ede1e9061425ecc69"
   },
   {
    "path": "js/local-picks.js",
@@ -54,8 +54,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/offline.js",
-   "size": 11834,
-   "sha256": "97e9ab29a7eccbe0840a0230d6480d338fe5fa5ec89e858f9f4ef9786b541807"
+   "size": 11988,
+   "sha256": "9c062248e5c66609d62822b0e78b367e9fec931b7107730d0fb26830954d0bf2"
   },
   {
    "path": "js/photos.js",
@@ -64,8 +64,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/place-media.js",
-   "size": 3262,
-   "sha256": "0c3e893073401cb3348247f2d991682f36ec2c6e9c0fb103e5d30376aae4c704"
+   "size": 3518,
+   "sha256": "818916893c7894fa71be66dd8f0e98acd479caee956b4135ed9e21c0a0b4f623"
   },
   {
    "path": "js/reviews.js",
@@ -79,13 +79,18 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 6521,
-   "sha256": "b592a4d615add32e1c88de5dc477237986508a09ed3e6a529a889f59cf01808b"
+   "size": 6668,
+   "sha256": "92265b2516ffd5646f067c1edc9fa6fe03d5decebea226114997e301f64d82db"
   },
   {
    "path": "js/search.js",
-   "size": 6245,
-   "sha256": "39f61a34f9b548cd008b94a45d16b27c0ce93e1a4da925b7400e388192d15fa2"
+   "size": 6665,
+   "sha256": "cd8cf7695f4727cbe535eb9182fb15545de25ebe83ad7d49b4ae83a9dab39036"
+  },
+  {
+   "path": "js/shops.js",
+   "size": 13950,
+   "sha256": "0add89dbb69881a6f3125d74318b2a80b4a60ca5c29ce6b2913f8fd819cf9023"
   },
   {
    "path": "js/trip-content.js",
@@ -96,6 +101,61 @@ self.PRECACHE = {
    "path": "js/video-picks.js",
    "size": 8706,
    "sha256": "23818ac0bf356d9f763317f6ebd815b5a78d93b3e81be42afacc4250b8ba0af4"
+  },
+  {
+   "path": "media/art/animal-tracks.webp",
+   "size": 57450,
+   "sha256": "a7486824bec4b545a8802c5e12fa2768501a2f5fecf1d5492a7af3935ae5bdd7"
+  },
+  {
+   "path": "media/art/day-01-pudong.webp",
+   "size": 49628,
+   "sha256": "8f29ca7bc7690a93d0b6ecebee5de235d9d4cca29ced2ff2af4d1941477e893d"
+  },
+  {
+   "path": "media/art/day-02-zhujiajiao.webp",
+   "size": 125706,
+   "sha256": "cbe68b4d0629945892a76774ce119dcc7be36dfea8b5ccee44d98a6c594d3c13"
+  },
+  {
+   "path": "media/art/day-03-xintiandi.webp",
+   "size": 75488,
+   "sha256": "c6abe43e8970fa58976641fe63690c49f1617828c219d1c97376942cb7aeab5b"
+  },
+  {
+   "path": "media/art/day-04-nanjing.webp",
+   "size": 85932,
+   "sha256": "b6a13abb9251ab458adff5f4a465fa30d250b862395c51689487c4e9cdead7b3"
+  },
+  {
+   "path": "media/art/pearl-sketchbook.webp",
+   "size": 25114,
+   "sha256": "17cafe2ce32a014ed04880483a1c333553b1f60f8760d6cc5949fd5e99166392"
+  },
+  {
+   "path": "media/art/route-paper.webp",
+   "size": 15982,
+   "sha256": "9a221da7b6686f1ff74a0164c74b0b95cc46057cd0c6b01cf9f3615828b131da"
+  },
+  {
+   "path": "media/coloring/airliner-coloring.png",
+   "size": 26678,
+   "sha256": "18b8629ac7df6588045db3f430417c7dea915eb2f5e69badaa1da1f25681ff9e"
+  },
+  {
+   "path": "media/coloring/disneyland-castle-coloring.png",
+   "size": 27304,
+   "sha256": "cc564232cfc9edd0058379e1b805f36d1141182416c8610d46050335f2acdef2"
+  },
+  {
+   "path": "media/coloring/water-town-boat-coloring.png",
+   "size": 17564,
+   "sha256": "cb162823f412d0560425c5ab9c51b3ba35a0db0b2b9858545f97709c5714d2ca"
+  },
+  {
+   "path": "media/coloring/zootopia-patrol-car-coloring.png",
+   "size": 44125,
+   "sha256": "1a126f6e885c3ffc48e1924d5731a0e6af174089f626c511d4e28fdfce963f85"
   },
   {
    "path": "media/icons/airliner-icon.webp",
@@ -123,19 +183,49 @@ self.PRECACHE = {
    "sha256": "2fa0aef2aa9ffd92405f1c0c80576a65d0c18ed5caefabfc56ffcb42d0ea4fdd"
   },
   {
+   "path": "media/icons/food-crab-noodles.webp",
+   "size": 10258,
+   "sha256": "04aa775a59bd8beca2af4fa64dc3be24ff8c9be641842c8cdd0df422e1729af8"
+  },
+  {
+   "path": "media/icons/food-hotpot.webp",
+   "size": 5628,
+   "sha256": "b7d2edbaddff718387f48cfe651f67edf1ef9087afce9e2510496da598e034af"
+  },
+  {
+   "path": "media/icons/food-lamb-skewers.webp",
+   "size": 5590,
+   "sha256": "ea0515ebf0afb36f46249a197c585c38188bbc496a16bc1cf2b97ee6ce5d5443"
+  },
+  {
+   "path": "media/icons/food-noodles.webp",
+   "size": 7948,
+   "sha256": "8e2670214cfe49a69528bc8795ffd299eb80084ebeeeb7110bd2abe986bb6c97"
+  },
+  {
+   "path": "media/icons/food-shengjian.webp",
+   "size": 4544,
+   "sha256": "d4c6cc02f1f014431568a46b6fd57d45f233ce19a35145526952a9eb730eb1d0"
+  },
+  {
+   "path": "media/icons/food-stirfry.webp",
+   "size": 6686,
+   "sha256": "97142c95e8162c5c1345a283b82e05979b911236c363153a37b8741afd27e40e"
+  },
+  {
    "path": "media/icons/garden-pavilion-icon.webp",
    "size": 7190,
    "sha256": "57a75af5e7c8c4104edcad00d47e9600746e42b2cc7f55b839e87fef19ec273e"
   },
   {
    "path": "media/icons/home-adult-notebook.webp",
-   "size": 6022,
-   "sha256": "90d09393f8f34b18dc6b8df6b08b614317641d9ddd3f23eec92791837f9818ac"
+   "size": 6538,
+   "sha256": "18143ff7b6c4e66918acd54a7aa73f050dd7b15d0963441d38d4b0b10f9919ba"
   },
   {
    "path": "media/icons/home-kids-sketchbook.webp",
-   "size": 7042,
-   "sha256": "e19b0854259c174b869e8ad8b732bff511b2e7541b2467afc87199529d1e3a39"
+   "size": 6952,
+   "sha256": "886ea1cbb4f137f6e66364d6ad48e8f28e2b039d6940966f522707a1065cb51e"
   },
   {
    "path": "media/icons/hotel-icon.webp",
@@ -146,6 +236,11 @@ self.PRECACHE = {
    "path": "media/icons/huxinting-icon.webp",
    "size": 6062,
    "sha256": "2a8e3b6e353d367ed29457c758d9c5f32f6a708e129dedab19a2bba67d940695"
+  },
+  {
+   "path": "media/icons/jasmine-milk-tea.webp",
+   "size": 5230,
+   "sha256": "0009d74a3aea012068d91156ed791485c0a70c92d5ac9ef6e6cf8e1adfaa8db2"
   },
   {
    "path": "media/icons/maglev-icon.webp",

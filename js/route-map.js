@@ -51,13 +51,13 @@ function routeMapHTML(dayIndex) {
       });
     }
     const kid = mode === "kid" && hasKidStuff(s.id);
-    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin' + (iconFiles.byId[s.id] || iconFiles.byKind[s.kind] ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H(s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
+    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin' + (iconFiles.byId[s.id] || iconFiles.byKind[s.kind] ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
   });
   const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";
   return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +
     '<svg class="rm-lines" width="' + W + '" height="' + height + '" viewBox="0 0 ' + W + ' ' + height + '" aria-hidden="true"><defs><marker id="rm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.500 8.500 5 1 8.500" fill="none" stroke="#98452d" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g stroke="#98452d" stroke-width="2.500" stroke-dasharray="1 8" stroke-linecap="round">' + lines + '</g></svg>' +
     '<div class="rm-layer" style="height:' + height + 'px">' + buttons + '</div></div>' +
-    '<p class="rm-note">' + "그림이 준비된 곳은 그림으로, 나머지는 기본 아이콘으로 보여요. " + '번호는 방문 순서, 줄 위의 아이콘은 이동 수단이에요.</p>';
+    '<p class="rm-note">' + (mode === "kid" ? "그림을 누르면 사진과 이야기가 나와요." : "번호는 방문 순서, 줄 위의 아이콘은 이동 수단이에요. 식사 기호는 ‘어디서 먹을까’를 고르는 끼니예요.") + '</p>';
 }
 
 let rmResizeTimer = 0;
@@ -65,7 +65,7 @@ window.addEventListener("resize", () => {
   clearTimeout(rmResizeTimer);
   rmResizeTimer = setTimeout(() => {
     const m = el("routeMap");
-    if (m && tab === "route" && Number(m.dataset.w) !== Math.max(280, Math.min(el("content").clientWidth || 328, 560))) {
+    if (m && tab === "home" && Number(m.dataset.w) !== Math.max(280, Math.min(el("content").clientWidth || 328, 560))) {
       const y = window.scrollY; render(); window.scrollTo(0, y);
     }
   }, 150);
