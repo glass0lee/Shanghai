@@ -365,3 +365,35 @@ body.kid-ui .date{font-size:14px;white-space:normal;line-height:1.15;padding:4px
 .home-search .search::placeholder{font-size:15.5px}
 .room-btns .btn:disabled{font-size:14.5px;padding:0 6px}
 input[type=search]::-webkit-search-cancel-button{display:none}
+
+/* ── v2.6: 아이용 카드 — 사진 상자 높이 고정, 설명 바로 아래 넘기기, 사진 가까이 듣기 버튼 ── */
+.kid-photocard{padding:10px}
+.kid-photos{border-radius:12px;background:#f3f1ea;outline:0}
+.kid-photos figure{display:block;flex:0 0 100%}
+.kid-photos img{width:100%;height:min(58vw,240px);max-height:none;aspect-ratio:auto;object-fit:contain;background:#f3f1ea;border-radius:12px}
+.kid-cap{margin:8px 2px 0;font-size:19px;line-height:1.4}.kid-cap b{display:block;font-size:17px}.kid-cap span{display:block}
+.kid-photonav{flex-wrap:nowrap;margin-top:8px}
+.kid-nav{min-width:104px;min-height:56px;font-size:19px;background:#fff6dd;border-color:#b86f00;color:#5c3a00}
+.kid-nav.kid-next{background:#e08a00;border-color:#b86f00;color:#fff}
+.kid-nav[aria-disabled=true]{opacity:.4}
+#kidPhotoCount{font-size:19px;min-width:56px;text-align:center}
+.kid-credit{margin-top:8px;font-size:13px;color:var(--muted)}.kid-credit summary{min-height:36px;display:flex;align-items:center;cursor:pointer}
+.kid-listen{padding:10px;border-color:#22544c55}
+.kid-listenrow{flex-wrap:nowrap;margin-top:0}
+.kid-listen .kid-main{min-height:60px;font-size:21px;flex:1}
+.kid-again{min-height:60px;font-size:15px;padding:0 10px;white-space:nowrap}
+.kid-script{margin-top:4px}.kid-script summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:#22544c;cursor:pointer}
+.kid-title{font-size:28px;margin:0 0 8px}
+.kid-plays{margin:4px 0 14px}
+.kid-credit summary,.kid-script summary{list-style:none}.kid-credit summary::-webkit-details-marker,.kid-script summary::-webkit-details-marker{display:none}
+.kid-credit summary::before,.kid-script summary::before{content:"▸";margin-right:6px}.kid-credit[open] summary::before,.kid-script[open] summary::before{content:"▾"}
+/* 좁은 화면·화면 확대(폭 320px 이하): 넘기기·듣기 버튼이 줄 밖으로 나가지 않게, 탭 다섯 칸은 48px 유지 */
+.kid-photonav .kid-nav{flex:1 1 0;min-width:0}
+#kidPhotoCount{flex:0 0 auto}
+@media(max-width:330px){
+ .bottomwrap .bottom{padding:0}.bottomwrap .bottom .nav-home{margin:2px 1px}.bottomwrap .bottom button{font-size:11px}.bottomwrap .bottom button span{letter-spacing:-.06em}
+ .kid-nav{font-size:16px;padding:0 6px}.kid-listenrow{flex-wrap:wrap}.kid-again{flex:1}
+ .kid-palette{grid-template-columns:repeat(4,1fr)}
+ .kid-plays{gap:6px}.kid-play{font-size:16px;padding:0 4px}
+ .detail .sheetbody{padding-left:12px;padding-right:12px}
+}

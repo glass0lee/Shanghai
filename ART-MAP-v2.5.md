@@ -52,7 +52,19 @@
 | 순찰차(채색) | `media/icons/zootopia-patrol-car-icon.webp` | `zooland` | 3일차 핀 |
 | 설치 아이콘 확정본 | `icons/icon-192.png` 등 | — | manifest(변경 없음) |
 
-같은 소재의 두 번째 판본(비행기 `VXAWTS`, 와이탄 `BtvuoP`, 둬윈서점 `peEw3G`, 딤섬 `6TOg_i`, 순찰차 `s4Lfln`)은 내려받아 비교하지 않았고 지금 그림을 그대로 뒀어요.
+### 같은 소재 다섯 종: 비교 완료, 현재 그림 유지 (v2.6 갱신)
+
+검수에서 드라이브의 동명 PNG 10장(1024판·2048판)을 지금 배포 중인 144×144 WebP 5장과 48px·72px로 놓고 비교했고, 다섯 경우 모두 같은 구도라 **현재 그림을 유지**해요(통합 지시서 0-2절 4). 새 파일을 겹쳐 배포하지 않았어요. 이 비교는 검수 쪽에서 한 것이고, 이 작업에서는 판정을 그대로 반영했어요.
+
+| 소재 | 1024판 / 2048판(Drive ID 끝 6자) | 유지 근거 | 배포 파일 |
+|---|---|---|---|
+| 비행기 | ppa64s / VXAWTS | 기수·날개·꼬리 배치가 같음 | `media/icons/airliner-icon.webp` |
+| 와이탄 | r4S0qs / BtvuoP | 강변 곡선과 탑·건물의 배치가 같음 | `media/icons/bund-view-icon.webp` |
+| 둬윈서점 | KWNthF / peEw3G | 둥근 창과 앞쪽 책장의 구도가 같음 | `media/icons/duoyun-books-icon.webp` |
+| 딤섬 | 1zkfa2 / 6TOg_i | 찜통 뚜껑·만두·김의 모양이 같음 | `media/icons/meal-icon.webp` |
+| 주토피아 순찰차 | HaGbLs / s4Lfln | 경광등과 차체·바퀴의 방향이 같음 | `media/icons/zootopia-patrol-car-icon.webp` |
+
+지도에서 CSS가 그림을 자르지 않는지는 자동 시험 I(지도 핀 그림이 모두 열림)와 캡처 `I0-home-adult-day1-full`로 확인했어요.
 
 ## 앱에 넣지 않은 그림과 이유
 

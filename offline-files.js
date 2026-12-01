@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-d3769d8e9e",
+ "version": "v2-4233d2a9c7",
  "files": [
   {
    "path": "index.html",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 42684,
-   "sha256": "1e01ab4952c19f9bde3627ecc731b1ac72ca8e57e592ebd986e70bc343631ccf"
+   "size": 45175,
+   "sha256": "b5cda4414503941dfa51572799503ee4341e97ca103e098eecacbcb26e2c3993"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,8 +34,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 58538,
-   "sha256": "99ec9ae7a10e774dea50c5a1fc92c6bd0ed51a0ff1cd63930f62d03395c1e027"
+   "size": 58478,
+   "sha256": "496c229ecd118dbc2c89b4ffc498fed061ec5c22cc02280ad53b937ce670ac36"
   },
   {
    "path": "js/extras.js",
@@ -44,8 +44,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/kid.js",
-   "size": 18525,
-   "sha256": "824c766c660558e4ecc86a9926e4ad6046ab72f4458f5a2ede1e9061425ecc69"
+   "size": 20052,
+   "sha256": "df6633b47f98e15b9f7ab8a37600a2addf2607c5880cdb3c02bc6ed0e9b797fd"
   },
   {
    "path": "js/local-picks.js",
@@ -94,8 +94,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/trip-content.js",
-   "size": 149805,
-   "sha256": "eafb8d3af548c703955726adc0b62c269dd693297ef58190105f0a1099ca22e7"
+   "size": 150191,
+   "sha256": "27be4dd65181e99a6b40c4b7d1e82293a40e117c9cb42bd63f3d8903f4b676fc"
   },
   {
    "path": "js/video-picks.js",

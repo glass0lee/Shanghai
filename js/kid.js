@@ -28,12 +28,28 @@ function kidBadge(kind, status) {
 const kidWords = m => m.words || (m.word ? { ko: m.word } : null);
 const hasKidStuff = id => !!(placeMedia[id] || (typeof placePhotos !== "undefined" && placePhotos[id]));
 
+/* 사진 상자는 높이를 고정해 가로·세로 사진이 섞여도 빈 칸이 생기지 않아요(사진 전체가 보여요).
+   지금 보는 사진의 설명 바로 아래에 ‘이전 · 2 / 3 · 다음’, 긴 출처는 그 뒤 ‘사진 출처’에 접어 둬요. */
+let kidPhotoIds = [];
 function kidPhotosHTML(id) {
   const ids = (typeof placePhotos !== "undefined" && placePhotos[id]) || [];
+  kidPhotoIds = ids;
   if (!ids.length) return "";
-  const many = ids.length > 1;
-  return '<section class="kid-card" aria-label="사진"><div class="kid-photos" id="kidPhotos">' + ids.map((pid, i) => { const p = photoBank[pid]; return '<figure><img src="' + H(p.file) + '" alt="' + H(p.alt) + '" width="' + p.w + '" height="' + p.h + '" draggable="false"' + (i ? ' loading="lazy"' : "") + '><figcaption><b>' + H(p.label) + '</b>' + H(p.child || p.adult) + '</figcaption>' + photoCredit(p) + '</figure>'; }).join("") + '</div>' +
-    (many ? '<div class="kid-row"><button class="kid-btn" data-act="kidPhoto" data-id="-1" aria-label="이전 사진">◀ 이전</button><b id="kidPhotoCount" aria-live="polite">1 / ' + ids.length + '</b><button class="kid-btn" data-act="kidPhoto" data-id="1" aria-label="다음 사진">다음 ▶</button></div>' : '<b id="kidPhotoCount" hidden>1 / 1</b>') + '</section>';
+  const many = ids.length > 1, cur = Math.max(0, Math.min(ids.length - 1, kidPhoto)), p0 = photoBank[ids[cur]] || photoBank[ids[0]];
+  return '<section class="kid-card kid-photocard" aria-label="사진"><div class="kid-photos" id="kidPhotos" tabindex="0" aria-label="사진 ' + ids.length + '장. 옆으로 넘겨 볼 수 있어요">' + ids.map((pid, i) => { const p = photoBank[pid]; return '<figure><img src="' + H(p.file) + '" alt="' + H(p.alt) + '" width="' + p.w + '" height="' + p.h + '" draggable="false"' + (i ? ' loading="lazy"' : "") + '></figure>'; }).join("") + '</div>' +
+    '<p class="kid-cap" id="kidCap" aria-live="polite"><b>' + H(p0.label) + '</b><span>' + H(p0.child || p0.adult) + '</span></p>' +
+    (many ? '<div class="kid-row kid-photonav"><button class="kid-btn kid-nav" data-act="kidPhoto" data-id="-1" aria-label="이전 사진">◀ 이전</button><b id="kidPhotoCount" aria-live="polite">' + (cur + 1) + ' / ' + ids.length + '</b><button class="kid-btn kid-nav kid-next" data-act="kidPhoto" data-id="1" aria-label="다음 사진">다음 ▶</button></div>' : '<b id="kidPhotoCount" hidden>1 / 1</b>') +
+    '<details class="kid-credit"><summary>사진 출처</summary><div id="kidCredit">' + photoCredit(p0) + '</div></details></section>';
+}
+function kidShowPhoto(i) {
+  const n = kidPhotoIds.length; if (!n) return;
+  kidPhoto = Math.max(0, Math.min(n - 1, i));
+  const p = photoBank[kidPhotoIds[kidPhoto]], cap = el("kidCap"), cr = el("kidCredit"), c = el("kidPhotoCount");
+  if (cap) cap.innerHTML = '<b>' + H(p.label) + '</b><span>' + H(p.child || p.adult) + '</span>';
+  if (cr) cr.innerHTML = photoCredit(p);
+  if (c) c.textContent = (kidPhoto + 1) + " / " + n;
+  const prev = document.querySelector('#body [data-act="kidPhoto"][data-id="-1"]'), next = document.querySelector('#body [data-act="kidPhoto"][data-id="1"]');
+  if (prev) prev.setAttribute("aria-disabled", String(kidPhoto === 0)); if (next) next.setAttribute("aria-disabled", String(kidPhoto === n - 1));
 }
 
 function kidSheet(id) {
@@ -46,7 +62,8 @@ function kidSheet(id) {
   }
   let html = '<div class="kid"><h2 class="kid-title">' + H(m.title || x.name) + '</h2>' + photos;
   if (m.audio) {
-    html += '<section class="kid-card" aria-label="이야기 듣기"><h3>이야기 듣기</h3>' + kidBadge("audio", m.audio.status) + '<p class="kid-story">' + H(m.audio.text) + '</p><audio id="kidAudio" preload="auto" src="' + H(m.audio.src) + '"></audio><div class="kid-row"><button class="kid-btn kid-main" data-act="kidPlay" data-id="" id="kidPlayBtn" aria-pressed="false">▶ 듣기</button><button class="kid-btn" data-act="kidReplay" data-id="">처음부터 다시 듣기</button></div><p class="kid-status" id="kidAudioStatus" role="status"></p></section>';
+    /* 사진 바로 아래에 큰 ‘이야기 듣기’. 샘플 음성 표시는 듣기 전에 보이고, 긴 이야기 글은 필요할 때 펼쳐요. */
+    html += '<section class="kid-card kid-listen" aria-label="이야기 듣기"><audio id="kidAudio" preload="auto" src="' + H(m.audio.src) + '"></audio><div class="kid-row kid-listenrow"><button class="kid-btn kid-main" data-act="kidPlay" data-id="" id="kidPlayBtn" aria-pressed="false">▶ 이야기 듣기</button><button class="kid-btn kid-again" data-act="kidReplay" data-id="">다시 듣기</button></div>' + kidBadge("audio", m.audio.status) + '<p class="kid-status" id="kidAudioStatus" role="status"></p><details class="kid-script"><summary>이야기 글 보기</summary><p class="kid-story">' + H(m.audio.text) + '</p></details></section>';
   }
   if (m.coloring) {
     const size = m.coloring.size || [800, 600];
@@ -89,7 +106,7 @@ function kidAudioUI() {
   const a = el("kidAudio"), b = el("kidPlayBtn"), s = el("kidAudioStatus");
   if (!a || !b) return;
   const playing = !a.paused && !a.ended;
-  b.textContent = playing ? "⏸ 멈춤" : "▶ 듣기";
+  b.textContent = playing ? "⏸ 멈추기" : "▶ 이야기 듣기";
   b.setAttribute("aria-pressed", String(playing));
   if (a.error) s.textContent = "음성 파일을 열지 못했어요. 오프라인 준비 상태를 확인해 주세요.";
   else if (a.ended) s.textContent = "끝까지 들었어요.";
@@ -106,10 +123,8 @@ function kidPlay(restart) {
 
 function kidGoPhoto(delta) {
   const box = el("kidPhotos"); if (!box) return;
-  const n = box.children.length;
-  kidPhoto = Math.max(0, Math.min(n - 1, kidPhoto + delta));
+  kidShowPhoto(kidPhoto + delta);
   box.scrollTo({ left: box.clientWidth * kidPhoto, behavior: "smooth" });
-  el("kidPhotoCount").textContent = (kidPhoto + 1) + " / " + n;
 }
 
 function kidPickColor(id) {
@@ -226,7 +241,7 @@ function initKid(fresh) {
   const photos = el("kidPhotos");
   if (photos) photos.addEventListener("scroll", () => {
     const i = Math.round(photos.scrollLeft / Math.max(1, photos.clientWidth));
-    if (i !== kidPhoto) { kidPhoto = i; el("kidPhotoCount").textContent = (i + 1) + " / " + photos.children.length; }
+    if (i !== kidPhoto) kidShowPhoto(i);
   }, { passive: true });
   const col = el("kidColoring");
   if (col) {

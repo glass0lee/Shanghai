@@ -1,4 +1,4 @@
-# 상하이 가족 여행수첩 · v2.5 (하단 다섯 탭 · 호텔 바우처 두 객실 · 새 그림 배치)
+# 상하이 가족 여행수첩 · v2.6 (중국어 읽기 복구 · 아이용 카드 정리 · 이전 시험 복원)
 
 안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 `test-results/run-<시각>/RESULTS.md`에 있어요.
 
@@ -75,10 +75,10 @@ Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면
 node tools/check-protected.js /path/to/v1/shanghai-trip/js/trip-content.js
 ```
 
-배포 묶음은 `shanghai-trip-v2.5.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
+배포 묶음은 `shanghai-trip-v2.6.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
 
 ```bash
-node tools/e2e-v25-test.js /path/to/v1/shanghai-trip /path/to/v2.2/shanghai-trip /path/to/v2.3/shanghai-trip /path/to/v2.4/shanghai-trip
+node tools/e2e-test.js /path/to/v1 /path/to/v2.2 /path/to/v2.3 /path/to/v2.4 /path/to/v2.5 /path/to/v2.1 /path/to/video-picks
 ```
 
-v2.5에서 첫 화면과 탐색 경로가 바뀌어 이전 시험(`tools/e2e-offline-test.js`, 240건)은 새 기대값으로 다시 쓴 `tools/e2e-v25-test.js`로 바꿨어요. 호텔 바우처 시험은 이 스크립트가 만드는 개인정보 없는 대체 PDF 4개로 해요.
+v2.5에서 첫 화면과 탐색 경로가 바뀌어 이전 시험(v2.4의 `tools/e2e-offline-test.js`)은 새 기대값의 `tools/e2e-test.js`로 바꿨고, v2.6에서 이전 시험의 조건을 새 경로로 옮겼어요. 조건별 대응은 [TEST-MAP-v2.6.md](TEST-MAP-v2.6.md)에 있어요. 일부 묶음만 빠르게 볼 때는 `SH_ONLY=K,S node tools/e2e-test.js`처럼 실행해요(최종 결과에는 전체 실행을 써요). 호텔 바우처 시험은 이 스크립트가 만드는 개인정보 없는 대체 PDF 4개로 해요.

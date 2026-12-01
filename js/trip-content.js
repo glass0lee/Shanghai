@@ -798,7 +798,7 @@ function readMandarin(button) {
     utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=0.9;
     utterance.onstart=()=>{if(live()){clearTimeout(reading.timer);speechUI(button,'playing','중국어를 읽고 있어요.');}};
     utterance.onend=()=>{if(!live())return;clearTimeout(reading.timer);speakPart(voice);};
-    utterance.onerror=e=>{if(!live())return;if(e&&(e.error==='canceled'||e.error==='interrupted'))return;stopReading('starterror',speechFallback(button));};
+    utterance.onerror=e=>{if(!live())return;/* 전화·다른 앱·시스템이 읽기를 끊었을 때: 재생 중 표시를 풀고 바로 다시 들을 수 있게 해요(음성이 없다는 안내는 띄우지 않아요). 앱이 먼저 멈춘 뒤에 온 알림은 위의 live()에서 걸러져요. */if(e&&(e.error==='canceled'||e.error==='interrupted')){stopReading('idle','읽기가 중간에 멈췄어요. ‘중국어로 듣기’를 누르면 처음부터 다시 읽어요.');return;}stopReading('starterror',speechFallback(button));};
     clearTimeout(reading.timer);
     reading.timer=setTimeout(()=>{if(live())stopReading('starterror',speechFallback(button));},SPEECH_START_MS);
     try{engine.speak(utterance);}catch{stopReading('starterror',speechFallback(button));}
