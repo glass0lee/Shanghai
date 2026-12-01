@@ -1,13 +1,13 @@
-# 실제 배포 주소 대조 (v2.6)
+# 실제 배포 주소 대조 (v2.7)
 
 - 배포 주소: https://glass0lee.github.io/Shanghai/
-- 대상 커밋: `e9dcff79b52acf18364e4f50b408423fe4323b33` (main) — 앱 파일은 이 커밋 그대로이고, 이 문서를 넣은 뒤의 커밋은 문서·시험 결과만 달라요.
-- 기준 파일: 최종 ZIP `shanghai-trip-v2.6.zip`을 새 폴더에 푼 것(빌드 `v2-4233d2a9c7`, 필수 104개).
-- 확인 시각: 2026-12-01 (UTC) · 확인한 곳: 이 작업 환경의 Linux(curl, headless Chromium 158). 갤럭시 실기기가 아니에요.
+- 대상 커밋: `c1dfd27dc3087217ef0bcaf44f91dca62a64d73a` (main) — 앱 파일은 이 커밋 그대로이고, 이 문서를 넣은 뒤의 커밋은 문서·시험 결과만 달라요.
+- 기준 파일: 최종 ZIP `shanghai-trip-v2.7.zip`을 새 폴더에 푼 것(빌드 `v2-30a1f2373f`, 필수 104개).
+- 확인한 날: 2026-12-01 (UTC) · 확인한 곳: 이 작업 환경의 Linux(curl, headless Chromium 158). 갤럭시 실기기가 아니에요.
 
 ## 1. HTTPS 응답 본문 대조 — 판정: 일치
 
-`index.html`을 포함한 필수 104개와 `sw.js`, `offline-files.js`를 각각 내려받아 응답 본문의 크기와 SHA-256을 ZIP 안의 파일과 비교했어요(`tools/check-deploy.py`). **106개 중 일치 106 · 불일치 0.** 도메인·커밋·배포 성공 표시만 보고 판정하지 않았어요.
+`index.html`을 포함한 필수 104개와 `sw.js`, `offline-files.js`를 각각 내려받아 응답 본문의 크기와 SHA-256을 ZIP 안의 파일과 비교했어요. **106개 중 일치 106 · 불일치 0.**
 
 ## 2. 일반 방문(새 브라우저 프로필) — 판정: 새 빌드로 준비 완료
 
@@ -15,58 +15,54 @@
 |---|---|
 | 첫 응답 | HTTP 200, 서비스워커 경유 아님 |
 | 하단 상태 | 오프라인 준비 완료 |
-| 사용 중인 빌드 | v2-4233d2a9c7 |
+| 사용 중인 빌드 | v2-30a1f2373f |
 | 서비스워커가 확인한 파일 | 104 / 104 |
-| 캐시 | sh-trip-v2-4233d2a9c7 |
-| 중국어 읽기 수정 포함 | 예(`readMandarin`에 중단 복구 문구) |
+| 캐시 | sh-trip-v2-30a1f2373f |
 
 캡처: `test-results/deploy/live-fresh-visit.jpg`
 
-## 3. 기존 설치본 업데이트(v2.5가 설치된 같은 프로필) — 판정: 새 빌드로 교체
+## 3. 기존 설치본 업데이트(v2.6이 설치된 같은 프로필) — 판정: 새 빌드로 교체
 
-배포 전에 같은 주소에서 v2.5(`v2-d3769d8e9e`)를 104 / 104까지 설치해 둔 브라우저 프로필로, 배포 뒤 다시 열었어요.
-
-| 단계 | 하단 상태 | 사용 중 | 받는 중 | 캐시 |
-|---|---|---|---|---|
-| 열기(서비스워커 경유) | 오프라인 준비 확인 중… → 오프라인 준비 완료 | v2-d3769d8e9e | - | 이전 것 1개 |
-| 3초 | 기존 버전 사용 가능 · 새 버전 받는 중 104 / 104 | v2-d3769d8e9e | v2-4233d2a9c7 104/104 | 이전 + 새 것 |
-| 5초 | 오프라인 준비 완료 · 다시 열면 새 버전 | v2-4233d2a9c7 | - | 새 것 1개 |
-| 다시 열기(서비스워커 경유) | 오프라인 준비 완료 | v2-4233d2a9c7 | - | 새 것 1개, 수정 포함 |
+| 단계 | 하단 상태 | 사용 중 | 받는 중 |
+|---|---|---|---|
+| 열기(서비스워커 경유) | 오프라인 준비 확인 중… → 오프라인 준비 완료 | v2-4233d2a9c7 | - |
+| 3~14초 | 기존 버전 사용 가능 · 새 버전 받는 중 13 → 104 / 104 | v2-4233d2a9c7 | v2-30a1f2373f |
+| 15초 | 오프라인 준비 완료 · 다시 열면 새 버전 | v2-30a1f2373f | - |
+| 다시 열기(서비스워커 경유) | 오프라인 준비 완료 | v2-30a1f2373f | - |
 
 캡처: `test-results/deploy/live-existing-install-updated.jpg`
-
-참고: v2.5 배포본도 배포 전에 같은 방법으로 v2.5 ZIP과 대조했고 106 / 106 일치였어요.
 
 ## 4. 여기서 확인하지 못한 것
 
 - 갤럭시 실기기에서의 홈 화면 설치 → 준비 완료 → 호텔 PDF 4개 등록 → 비행기 모드 → 앱 완전 종료 → 홈 아이콘으로 다시 열기. 기기가 없어 **미확인**이에요.
-- 위 2·3은 네트워크가 연결된 상태의 headless Chromium 결과예요. 실제 주소에서 비행기 모드로 다시 여는 확인은 하지 않았어요(같은 절차를 로컬 시험 서버에서는 시험 A·U·D로 확인).
+- 실제 주소에서 비행기 모드로 다시 여는 확인(같은 절차는 로컬 시험 서버에서 시험 A·U·D로 확인).
 
 ## 5. 파일별 대조표
 
 | 파일 | HTTP | ZIP 크기 | 응답 크기 | ZIP SHA-256(앞 16) | 응답 SHA-256(앞 16) | 판정 |
 |---|---|---|---|---|---|---|
 | sw.js | 200 | 6083 | 6083 | f932f69bfad94f50 | f932f69bfad94f50 | 일치 |
-| offline-files.js | 200 | 15625 | 15625 | 0950995d05675770 | 0950995d05675770 | 일치 |
-| index.html | 200 | 1928 | 1928 | 35591735226d8f11 | 35591735226d8f11 | 일치 |
+| offline-files.js | 200 | 15608 | 15608 | f2f87ab564b7fb63 | f2f87ab564b7fb63 | 일치 |
+| index.html | 200 | 2028 | 2028 | b1d132885e4526e3 | b1d132885e4526e3 | 일치 |
 | manifest.webmanifest | 200 | 683 | 683 | 108b652e7d905666 | 108b652e7d905666 | 일치 |
-| css/app.css | 200 | 45175 | 45175 | b5cda4414503941d | b5cda4414503941d | 일치 |
+| css/app.css | 200 | 49779 | 49779 | 67e392cde46bfac1 | 67e392cde46bfac1 | 일치 |
 | icons/icon-192.png | 200 | 24677 | 24677 | 73c93bb49ea231c6 | 73c93bb49ea231c6 | 일치 |
 | icons/icon-512.png | 200 | 190607 | 190607 | f7f53483476295a8 | f7f53483476295a8 | 일치 |
 | icons/icon-maskable-512.png | 200 | 139462 | 139462 | 71d13e9d6ec774dd | 71d13e9d6ec774dd | 일치 |
-| js/app.js | 200 | 58478 | 58478 | 496c229ecd118dbc | 496c229ecd118dbc | 일치 |
-| js/extras.js | 200 | 13412 | 13412 | 1926a175cac5de1e | 1926a175cac5de1e | 일치 |
+| js/app.js | 200 | 60011 | 60011 | f131ffe5fb877b96 | f131ffe5fb877b96 | 일치 |
+| js/extras.js | 200 | 13510 | 13510 | e9ad181f82060969 | e9ad181f82060969 | 일치 |
 | js/kid.js | 200 | 20052 | 20052 | df6633b47f98e15b | df6633b47f98e15b | 일치 |
 | js/local-picks.js | 200 | 3639 | 3639 | a6fa21171d0e6a52 | a6fa21171d0e6a52 | 일치 |
 | js/offline.js | 200 | 11988 | 11988 | 9c062248e5c66609 | 9c062248e5c66609 | 일치 |
 | js/photos.js | 200 | 33003 | 33003 | 1e48ab4c451be70d | 1e48ab4c451be70d | 일치 |
 | js/place-media.js | 200 | 3518 | 3518 | 818916893c7894fa | 818916893c7894fa | 일치 |
-| js/reviews.js | 200 | 26314 | 26314 | 359dcbb5abc7044a | 359dcbb5abc7044a | 일치 |
+| js/reviews.js | 200 | 26723 | 26723 | f39f3854ff653a47 | f39f3854ff653a47 | 일치 |
 | js/route-data.js | 200 | 4534 | 4534 | d894bbebdfeb9ce6 | d894bbebdfeb9ce6 | 일치 |
-| js/route-map.js | 200 | 6668 | 6668 | 92265b2516ffd564 | 92265b2516ffd564 | 일치 |
-| js/search.js | 200 | 6665 | 6665 | cd8cf7695f4727cb | cd8cf7695f4727cb | 일치 |
-| js/shops.js | 200 | 13950 | 13950 | 0add89dbb69881a6 | 0add89dbb69881a6 | 일치 |
-| js/trip-content.js | 200 | 150191 | 150191 | 27be4dd65181e99a | 27be4dd65181e99a | 일치 |
+| js/route-map.js | 200 | 7917 | 7917 | 7c106cb7d7fbbe1f | 7c106cb7d7fbbe1f | 일치 |
+| js/search.js | 200 | 7444 | 7444 | a151d0e06422b1da | a151d0e06422b1da | 일치 |
+| js/shops.js | 200 | 14658 | 14658 | 0c86dafbe598bbc3 | 0c86dafbe598bbc3 | 일치 |
+| js/trip-content.js | 200 | 151129 | 151129 | c8ee1182250881d5 | c8ee1182250881d5 | 일치 |
+| js/v27.js | 200 | 44399 | 44399 | 2edb5d7fabb3ad43 | 2edb5d7fabb3ad43 | 일치 |
 | js/video-picks.js | 200 | 8706 | 8706 | 23818ac0bf356d9f | 23818ac0bf356d9f | 일치 |
 | media/art/animal-tracks.webp | 200 | 57450 | 57450 | a7486824bec4b545 | a7486824bec4b545 | 일치 |
 | media/art/day-01-pudong.webp | 200 | 49628 | 49628 | 8f29ca7bc7690a93 | 8f29ca7bc7690a93 | 일치 |
@@ -74,7 +70,6 @@
 | media/art/day-03-xintiandi.webp | 200 | 75488 | 75488 | c6abe43e8970fa58 | c6abe43e8970fa58 | 일치 |
 | media/art/day-04-nanjing.webp | 200 | 85932 | 85932 | b6a13abb9251ab45 | b6a13abb9251ab45 | 일치 |
 | media/art/pearl-sketchbook.webp | 200 | 25114 | 25114 | 17cafe2ce32a014e | 17cafe2ce32a014e | 일치 |
-| media/art/route-paper.webp | 200 | 15982 | 15982 | 9a221da7b6686f1f | 9a221da7b6686f1f | 일치 |
 | media/coloring/airliner-coloring.png | 200 | 26678 | 26678 | 18b8629ac7df6588 | 18b8629ac7df6588 | 일치 |
 | media/coloring/disneyland-castle-coloring.png | 200 | 27304 | 27304 | cc564232cfc9edd0 | cc564232cfc9edd0 | 일치 |
 | media/coloring/water-town-boat-coloring.png | 200 | 17564 | 17564 | cb162823f412d056 | cb162823f412d056 | 일치 |
