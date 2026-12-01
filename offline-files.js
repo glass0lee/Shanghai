@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-4233d2a9c7",
+ "version": "v2-a58d840f6c",
  "files": [
   {
    "path": "index.html",
-   "size": 1928,
-   "sha256": "35591735226d8f11cc4ffa18f351b1937e6ee8663dec878545da767929e7982d"
+   "size": 2028,
+   "sha256": "b1d132885e4526e350342a2fa1f6af11e12a0cbe6143c0604c363e21fd050acb"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 45175,
-   "sha256": "b5cda4414503941dfa51572799503ee4341e97ca103e098eecacbcb26e2c3993"
+   "size": 49961,
+   "sha256": "1acb14b346e4dd371dda7a1dd3ec98b2ab345b78cd16609208785b8d00c27d30"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,13 +34,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 58478,
-   "sha256": "496c229ecd118dbc2c89b4ffc498fed061ec5c22cc02280ad53b937ce670ac36"
+   "size": 60011,
+   "sha256": "f131ffe5fb877b96470cfa03a1f80f04ee36a172b79ef93ecc44fffe0f3b5366"
   },
   {
    "path": "js/extras.js",
-   "size": 13412,
-   "sha256": "1926a175cac5de1ec4d6eee99115196498b6b54a7dcac34af45709433e53d5bc"
+   "size": 13510,
+   "sha256": "e9ad181f820609698e5b65b994b59aa17cd0c735702804716c06daefd6f40fc0"
   },
   {
    "path": "js/kid.js",
@@ -69,8 +69,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/reviews.js",
-   "size": 26314,
-   "sha256": "359dcbb5abc7044ab92aa491c7a15d54695ef5a2e2984640a145a1ef1da06843"
+   "size": 26723,
+   "sha256": "f39f3854ff653a47063cc7a3292284438394124b7b0278d68988a1db8da0ec5c"
   },
   {
    "path": "js/route-data.js",
@@ -79,23 +79,28 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 6668,
-   "sha256": "92265b2516ffd5646f067c1edc9fa6fe03d5decebea226114997e301f64d82db"
+   "size": 7996,
+   "sha256": "52d3b91b6dba12ad5266c17373840c9edd5ba42616cd208e2ec48319ef75f734"
   },
   {
    "path": "js/search.js",
-   "size": 6665,
-   "sha256": "cd8cf7695f4727cbe535eb9182fb15545de25ebe83ad7d49b4ae83a9dab39036"
+   "size": 7444,
+   "sha256": "a151d0e06422b1dab4ba4ec26a1db2100b05a335d39da1efbf6428d9660c8ed0"
   },
   {
    "path": "js/shops.js",
-   "size": 13950,
-   "sha256": "0add89dbb69881a6f3125d74318b2a80b4a60ca5c29ce6b2913f8fd819cf9023"
+   "size": 14658,
+   "sha256": "0c86dafbe598bbc3899346680de7a8edac9b04ae75c9797bf99518a5b72d446d"
   },
   {
    "path": "js/trip-content.js",
-   "size": 150191,
-   "sha256": "27be4dd65181e99a6b40c4b7d1e82293a40e117c9cb42bd63f3d8903f4b676fc"
+   "size": 151129,
+   "sha256": "c8ee1182250881d5b6df3c252d773d49682afed512d62a41e3aa1ab496634ec3"
+  },
+  {
+   "path": "js/v27.js",
+   "size": 44399,
+   "sha256": "2edb5d7fabb3ad43c945044533ca2c3bc54fa2ddfde2d083c2fd031e949d4e28"
   },
   {
    "path": "js/video-picks.js",
@@ -131,11 +136,6 @@ self.PRECACHE = {
    "path": "media/art/pearl-sketchbook.webp",
    "size": 25114,
    "sha256": "17cafe2ce32a014ed04880483a1c333553b1f60f8760d6cc5949fd5e99166392"
-  },
-  {
-   "path": "media/art/route-paper.webp",
-   "size": 15982,
-   "sha256": "9a221da7b6686f1ff74a0164c74b0b95cc46057cd0c6b01cf9f3615828b131da"
   },
   {
    "path": "media/coloring/airliner-coloring.png",

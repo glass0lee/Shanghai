@@ -24,6 +24,16 @@ function iconFor(id, kind) {
   return mapIcons[kind] || mapIcons.place;
 }
 
+/* 그날의 그림을 지도 바탕에 옅게 깔아요(장식: 터치·포커스·화면 낭독에서 제외).
+   긴 지도에 그림 한 장을 억지로 늘리지 않고, 위·가운데·아래 세 장면을 지도의 처음·중간·끝에 한 번씩 놓아요. 파일은 표지와 같은 한 장이에요. */
+/* 가족 요청(12월 1일): 가장자리 종이 장식(판다·구름)은 빼고 그날 그림만, 더 진하게 */
+const DAY_ART_OPACITY = [0.45, 0.42, 0.45, 0.45];
+function dayArtBands(dayIndex, W, height) {
+  const a = typeof artBank !== "undefined" && artBank["cover" + dayIndex]; if (!a) return "";
+  const full = W * a.h / a.w, band = Math.min(full / 3, height / 3), tops = [0, (height - band) / 2, height - band];   // 장면 하나의 원래 높이 그대로(늘리지 않아요)
+  return '<div class="rm-art" id="rmArt" aria-hidden="true" data-art="' + H(a.file.split("/").pop()) + '" style="opacity:' + DAY_ART_OPACITY[dayIndex] + '">' + tops.map((t, i) => '<span class="rm-band" style="top:' + t.toFixed(0) + 'px;height:' + band.toFixed(0) + 'px;background-image:url(' + H(a.file) + ');background-size:' + W + 'px ' + full.toFixed(0) + 'px;background-position:0 ' + (-(full / 3) * i - (full / 3 - band) / 2).toFixed(0) + 'px"></span>').join("") + '</div>';
+}
+
 function routeMapHTML(dayIndex) {
   const map = routeMaps[dayIndex], stops = map.stops;
   const W = Math.max(280, Math.min(el("content").clientWidth || 328, 560));
@@ -55,6 +65,7 @@ function routeMapHTML(dayIndex) {
   });
   const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";
   return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +
+    dayArtBands(dayIndex, W, height) +
     '<svg class="rm-lines" width="' + W + '" height="' + height + '" viewBox="0 0 ' + W + ' ' + height + '" aria-hidden="true"><defs><marker id="rm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.500 8.500 5 1 8.500" fill="none" stroke="#98452d" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g stroke="#98452d" stroke-width="2.500" stroke-dasharray="1 8" stroke-linecap="round">' + lines + '</g></svg>' +
     '<div class="rm-layer" style="height:' + height + 'px">' + buttons + '</div></div>' +
     '<p class="rm-note">' + (mode === "kid" ? "그림을 누르면 사진과 이야기가 나와요." : "번호는 방문 순서, 줄 위의 아이콘은 이동 수단이에요. 식사 기호는 ‘어디서 먹을까’를 고르는 끼니예요.") + '</p>';

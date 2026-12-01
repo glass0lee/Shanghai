@@ -85,7 +85,7 @@ function ateSave(list) { try { localStorage.setItem("shTripAte", JSON.stringify(
 let ateDay = null;   // 식사 기록에 쓸 날짜(날짜 화면에서 열면 그날, 홈 검색에서 열면 직접 고름)
 const ateItemsOf = shop => food[shop] && food[shop][3].length ? food[shop][3].map(d => [d[0], d[1]]) : (signatureDishes[shop] || []);
 function ateHTML(shop) {
-  const items = ateItemsOf(shop); if (!items.length) return "";
+  const items = ateItemsOf(shop).filter((it, i, a) => a.findIndex(x => x[0] === it[0]) === i); if (!items.length) return "";   // 같은 메뉴 키는 한 줄만
   const list = ateList();
   const chips = days.map((d, i) => '<button data-act="ateDay" data-id="' + i + '" aria-pressed="' + (ateDay === i) + '">' + (i + 1) + '일차 <small>' + d.date + '</small></button>').join("");
   const rows = items.map(([id, ko]) => { const on = ateDay !== null && list.some(r => r.day === ateDay && r.shop === shop && r.item === id); const other = list.filter(r => r.shop === shop && r.item === id && r.day !== ateDay).map(r => (r.day + 1) + "일차").join(", "); return '<label class="ate-row"><input type="checkbox" data-ate="' + H(id) + '" data-shop="' + H(shop) + '"' + (on ? " checked" : "") + '><span><b>' + H(ko) + '</b>' + (other ? '<small>' + H(other) + '에 먹었어요</small>' : "") + '</span><em>먹었어요</em></label>'; }).join("");

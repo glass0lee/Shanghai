@@ -298,7 +298,7 @@ body.kid-ui .greeting{font-size:22px;color:#7a3d10}
 .cover-btn{flex-shrink:0;width:72px;border:2px solid #cfc6ac;border-radius:12px;overflow:hidden;padding:0;background:#fff;line-height:0;box-shadow:0 2px 6px #4c3a1c22}
 .cover-btn img{width:100%;height:96px;object-fit:cover;object-position:top}
 .map-more{margin-top:4px}
-.route-map{background-color:#fdfaf0;background-image:url(../media/art/route-paper.webp);background-size:100% auto;background-repeat:repeat-y;background-position:top center}
+.route-map{background-color:#fdfaf0;background-image:none}
 .rm-label{background:#fffdf3}
 .art-full{border-radius:12px;border:1px solid var(--line)}
 /* 일정(4일 시간표) */
@@ -397,3 +397,43 @@ input[type=search]::-webkit-search-cancel-button{display:none}
  .kid-plays{gap:6px}.kid-play{font-size:16px;padding:0 4px}
  .detail .sheetbody{padding-left:12px;padding-right:12px}
 }
+
+/* ── v2.7: 날짜 그림 배경 · 내 메모 · 체인 지점 · 쇼핑리스트 · 예약 안내 · 메뉴/교통 사진 ── */
+#noteFile{display:none}
+.rm-art{position:absolute;inset:0;pointer-events:none;z-index:0}
+.rm-band{position:absolute;left:0;right:0;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%)}
+.route-map .rm-lines,.route-map .rm-layer{position:relative;z-index:1}
+.route-map .rm-lines{position:absolute}
+.rm-label{background:#fffdf3;box-shadow:0 0 0 2px #fffdf3cc}
+.rm-chip{background-color:#fffdf3}
+.memo-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:8px;background:#fff0c2;border:1px solid #d9b65a;color:#6b4a00;font-size:12px;font-weight:700;white-space:nowrap}
+.my-notes{margin:18px 0 6px;padding:12px 14px;border:1.5px solid #d9b65a;border-radius:14px;background:#fffbea}
+.my-notes .section{margin-top:0}.my-notes .section small{font-size:13px;font-weight:400;color:var(--muted)}
+.note-item{padding:10px 0;border-top:1px dashed #d9c58a}.note-item:first-of-type{border-top:0}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px;line-height:1.5}
+.note-extra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;font-size:15px;overflow-wrap:anywhere}.note-extra span{min-width:0}
+.note-acts{display:flex;gap:14px;justify-content:flex-end}
+.note-form label{display:block;margin:10px 0 4px;font-size:14.5px;font-weight:700}.note-form label small{font-weight:400;color:var(--muted)}
+.note-form textarea,.note-form input{width:100%;margin:0;padding:10px 12px;border:1px solid #b9c2b6;border-radius:10px;background:#fff;font:inherit;font-size:16.5px;min-height:48px}
+.note-form textarea{min-height:110px;resize:vertical}
+.import-sum{padding-left:18px;margin:8px 0}.note-conflict{margin:10px 0}
+.conflict-seg button{display:block;text-align:left;padding:8px 10px;min-height:64px}.conflict-seg button span{display:block;font-size:13.5px;font-weight:400;overflow-wrap:anywhere}.conflict-seg button[aria-pressed=true]::before{content:""}
+.brand-here{margin:16px 0}.brand-next-h{margin:10px 0 2px;font-size:14.5px}.brand-when{margin:8px 0;font-size:15px}
+.booking{margin:14px 0}.book-steps{padding-left:20px;margin:6px 0}.book-steps li{margin:3px 0}
+details.booking>summary{font-weight:700}
+.menu-photos .section{margin-top:12px}.mp-row{display:flex;flex-wrap:wrap;gap:8px}
+.menu-photo{display:flex;align-items:center;gap:8px;min-height:60px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;font-weight:700;font-size:15px}
+.menu-photo img{width:52px;height:52px;object-fit:cover;border-radius:9px;flex-shrink:0}.menu-photo small{display:block;font-weight:400;color:var(--green);text-decoration:underline}
+.ride-photo{margin:8px 0}.ride-look{font-size:15px;margin-top:4px;padding:8px 10px;border-radius:10px;background:#edf1e8}.ride-look b{color:var(--green);margin-right:4px}
+.plan-walk,.plan-later{margin-top:16px}.walk-note{margin:2px 0 6px;font-size:13.5px}
+.next-stop{margin:14px 0 4px;padding:10px 12px;border-radius:10px;background:#f4f1e6;font-size:15.5px}.next-stop span{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:6px;background:var(--green);color:#fff;font-size:12.5px;font-weight:700}
+.place-extra{margin-top:22px;padding-bottom:4px;border-bottom:1px solid #cfd8cc}.place-extra small{font-size:13px;font-weight:400;color:var(--muted)}
+.buy-item{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.buy-head{display:flex;align-items:center;gap:8px}.buy-rank{flex-shrink:0;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--green);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.buy-name{flex:1;min-width:0;min-height:52px;text-align:left}.buy-name b{display:block;font-size:17px}.buy-name span{display:block;font-size:22px;color:#7c412c;text-decoration:underline;text-underline-offset:4px}
+.buy-check{display:flex;align-items:center;gap:6px;min-height:48px;font-size:14.5px;font-weight:700;white-space:nowrap}.buy-check input{width:24px;height:24px}
+.buy-more{display:flex;flex-wrap:wrap;gap:4px 12px}.bigword{font-size:clamp(44px,15vw,84px);line-height:1.2;margin:18px 0;overflow-wrap:anywhere}
+/* 아이용 주요 버튼의 그림 표식(글자는 그대로, 화면 낭독에는 넣지 않아요) */
+.kid [data-act=adult]::before,.kid .btns [data-act=food]::before,.kid .btns [data-act=near]::before,.kid .btns [data-act=hotel]::before{content:"🧑 "}
+.kid-eraser::before{content:"🧽 "}.kid [data-act=kidResetColoring]::before,.kid [data-act=kidResetTrace]::before{content:"↺ "}.kid-again::before{content:"↺ "}
+.kid-region::before{content:"🖌 "}

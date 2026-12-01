@@ -1,5 +1,5 @@
 /* 상하이 여행수첩 인수 시험(v2.5 다섯 탭 화면 기준, v2.6에서 이전 시험 복원) (Playwright + 내장 시험 서버, 360×740 터치 에뮬레이션)
-   실행: node tools/e2e-test.js [v1 폴더] [v2.2 폴더] [v2.3 폴더] [v2.4 폴더] [v2.5 폴더] [v2.1 폴더] [영상 추천본 폴더]
+   실행: node tools/e2e-test.js [v1 폴더] [v2.2 폴더] [v2.3 폴더] [v2.4 폴더] [v2.5 폴더] [v2.1 폴더] [영상 추천본 폴더] [v2.6 폴더]
    - 기대값은 최종 통합 지시서(0·0-1·7-1·8-1·8-3절)와 02 원고에서 옮겨 이 파일에 직접 적었어요.
      앱 데이터(routeMaps·shopMeta 등)를 기대값으로 다시 읽지 않아요.
    - 호텔 바우처는 개인정보가 없는 대체 PDF 4개(이 파일이 만들어요)로 시험해요. 가족 원본은 쓰지 않아요.
@@ -14,7 +14,7 @@ const { execFileSync } = require('child_process');
 
 const APP = path.join(__dirname, '..');
 const dirArg = i => process.argv[i] && fs.existsSync(path.join(process.argv[i], 'index.html')) ? path.resolve(process.argv[i]) : null;
-const V1 = dirArg(2), V22 = dirArg(3), V23 = dirArg(4), V24 = dirArg(5), V25 = dirArg(6), V21 = dirArg(7), VIDEO = dirArg(8);
+const V1 = dirArg(2), V22 = dirArg(3), V23 = dirArg(4), V24 = dirArg(5), V25 = dirArg(6), V21 = dirArg(7), VIDEO = dirArg(8), V26 = dirArg(9);
 const OUT = path.join(APP, 'test-results', 'run-' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15));
 fs.mkdirSync(OUT, { recursive: true });
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'shtrip-'));
@@ -35,8 +35,8 @@ const EXPECT_ART = [
 const NEUTRAL_MEALS = [['lunch1', 'dinner1'], ['riverlunch', 'bfc'], ['dinner3'], []];
 /* 7-1절 표: 지점 → [대표 음식 그룹, 둘째 줄] */
 const SHOP_TABLE = {
-  dim: ['딤섬', '홍미창펀 · 찐 새우 하가우'], hotpot: ['훠궈', '소고기 훠궈 · 소고기 완자'], lamb: ['양꼬치', '양꼬치 · 옥수수알꼬치'],
-  fei: ['볶음요리', '고추 돼지고기볶음 · 양배추볶음'], chagee: ['밀크티', '백아절현(자스민 밀크티)'], shen: ['디저트·간식', '코코넛 흑임자 떡 · 쑥팥떡']
+  dim: ['만두·딤섬', '홍미창펀 · 찐 새우 하가우'], hotpot: ['훠궈', '소고기 훠궈 · 소고기 완자'], lamb: ['양꼬치', '양꼬치 · 옥수수알꼬치'],
+  fei: ['중국 가정식·요리', '고추 돼지고기볶음 · 양배추볶음'], chagee: ['밀크티·차·카페', '백아절현 · 자스민 밀크티'], shen: ['디저트·간식', '코코넛 흑임자 떡 · 쑥팥떡']
 };
 /* 8-1절 표: 지점 → 그림 파일 */
 const SHOP_ICON = { lamb: 'food-lamb-skewers', hotpot: 'food-hotpot', yang: 'food-shengjian', ytDumpling: 'food-shengjian', crab: 'food-crab-noodles', fei: 'food-stirfry', dashidai: 'food-noodles', dim: 'meal-icon', dimXtd: 'meal-icon', chagee: 'jasmine-milk-tea' };
@@ -225,7 +225,7 @@ async function tabsFlow(page, G, freshLaunch) {
   await tabTo(page, 'home'); await page.tap('#offlinePill'); await page.waitForFunction(() => tab === 'settings'); await sleep(250);
   const f2 = await page.evaluate(() => ({ focus: document.activeElement.id, top: Math.round(document.getElementById('setOffline').getBoundingClientRect().top), secs: [...document.querySelectorAll('.set-sec > h2')].map(h => h.textContent), cards: document.querySelectorAll('.set-sec .home-card').length }));
   rec(G, '상태 줄의 모드 / 저장 상태 누르기', "모드 → 설정의 ‘이름과 사용 모드’, 저장 상태 → ‘오프라인 저장’으로 이동", `${JSON.stringify(f1)} · ${JSON.stringify(f2)}`, f1.focus === 'setMode' && f2.focus === 'setOffline' && f2.top < 300);
-  rec(G, '설정 탭 구성', '이름과 사용 모드 / 일정 변경 내보내기 / 오프라인 저장, 모드 버튼 2개', f2.secs.join(' / ') + ' · 모드 버튼 ' + f2.cards, f2.secs.join() === '이름과 사용 모드,일정 변경 내보내기,오프라인 저장' && f2.cards === 2);
+  rec(G, '설정 탭 구성', '이름과 사용 모드 / 일정 변경 내보내기 / 일정 메모 내보내기·가져오기 / 오프라인 저장, 모드 버튼 2개', f2.secs.join(' / ') + ' · 모드 버튼 ' + f2.cards, f2.secs.join() === '이름과 사용 모드,일정 변경 내보내기,일정 메모 내보내기 / 가져오기,오프라인 저장' && f2.cards === 2);
 
   // 홈 2일차 → 방생교 → 뒤로 / 앞으로 / 새로고침
   await tabTo(page, 'home'); await page.tap('#dates [data-id="1"]'); await sleep(250);
@@ -266,13 +266,13 @@ async function guideFlow(page, G) {
   await page.tap('.seg [data-id=food]'); await sleep(250);
   s = await page.evaluate(() => ({ pressed: document.querySelector('.seg [aria-pressed=true]').textContent, q: document.getElementById('query').value, groups: [...document.querySelectorAll('.food-group')].map(h => h.dataset.group), ids: [...document.querySelectorAll('#results .shop-card')].map(c => c.dataset.id) }));
   const dupIds = s.ids.filter((x, i) => s.ids.indexOf(x) !== i);
-  rec(G, '식당 목록으로 전환', "‘식당’ 선택 표시, 장소 검색어(방생)는 식당 쪽에 따라오지 않음, 대표 음식 그룹(딤섬·훠궈·양꼬치·밀크티·디저트 포함), 같은 지점 중복 없음, 점도덕 두 지점은 각각", `${s.pressed} · 검색어 "${s.q}" · 그룹 ${s.groups.join(',')} · ${s.ids.length}곳 · 중복 ${dupIds.join(',') || '없음'}`, s.pressed === '식당' && s.q === '' && ['딤섬', '훠궈', '양꼬치', '밀크티', '디저트·간식', '성젠', '볶음요리'].every(g => s.groups.includes(g)) && !dupIds.length && s.ids.includes('dim') && s.ids.includes('dimXtd') && s.ids.length >= 30);
+  rec(G, '식당 목록으로 전환', "‘식당’ 선택 표시, 장소 검색어(방생)는 식당 쪽에 따라오지 않음, 대표 음식 일곱 그룹, 같은 지점 중복 없음, 점도덕 두 지점은 각각", `${s.pressed} · 검색어 "${s.q}" · 그룹 ${s.groups.join(',')} · ${s.ids.length}곳 · 중복 ${dupIds.join(',') || '없음'}`, s.pressed === '식당' && s.q === '' && s.groups.length === 7 && ['만두·딤섬', '훠궈', '양꼬치', '밀크티·차·카페', '디저트·간식'].every(g => s.groups.includes(g)) && !dupIds.length && s.ids.includes('dim') && s.ids.includes('dimXtd') && s.ids.length >= 30);
   const table = await page.evaluate(ids => Object.fromEntries(ids.map(id => { const c = document.querySelector('#results .shop-card[data-id=' + id + ']'); let h = c; while (h && !h.classList.contains('food-group')) h = h.previousElementSibling; return [id, [h ? h.dataset.group : '', (c.querySelector('.dish-line') || {}).textContent || '', c.querySelector('.name .muted').textContent, c.querySelector('strong').textContent]]; })), Object.keys(SHOP_TABLE));
   const tableOk = Object.entries(SHOP_TABLE).every(([id, [g, d]]) => table[id][0] === g && table[id][1] === d);
   rec(G, '식당 카드 3줄(7-1절 표의 6곳)', JSON.stringify(SHOP_TABLE), JSON.stringify(table), tableOk);
   rec(G, '페이다추 카드', "둘째 줄 ‘고추 돼지고기볶음 · 양배추볶음’, 셋째 줄 ‘정대광장 6층’, ‘메뉴와 주문’ 공통 부제 없음", JSON.stringify(table.fei), table.fei[1] === '고추 돼지고기볶음 · 양배추볶음' && table.fei[2] === '정대광장 6층' && !JSON.stringify(table).includes('메뉴와 주문'));
   await shot(page, 'G2-food-by-dish');
-  await page.locator('.food-group[data-group="볶음요리"]').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -80)); await sleep(150); await shot(page, 'G3-food-feidachu-row');
+  await page.locator('#results .shop-card[data-id=fei]').scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -80)); await sleep(150); await shot(page, 'G3-food-feidachu-row');
 
   // 홈 날짜와 무관
   const sets = [];
@@ -291,7 +291,7 @@ async function guideFlow(page, G) {
   rec(G, "식당에서 ‘양꼬치’ → 헌지우이첸 상세 → 뒤로 → 새로고침", '검색 1곳(lamb) → 상세에 복사·주문·사진 3장, 먹은 날은 직접 고름(미선택) → 뒤로: 검색어·그룹(양꼬치)·포커스 복원 → 새로고침에도 같은 목록', `${hit.join()} · ${JSON.stringify(det)} → ${JSON.stringify(fb)} → ${JSON.stringify(fr)}`, hit.join() === 'lamb' && det.back.includes('식당 목록') && det.copy === 2 && det.dishes >= 3 && /3장/.test(det.photos) && det.ate === 0 && fb.q === '양꼬치' && fb.scope === 'food' && fb.ids === 'lamb' && fb.group === '양꼬치' && fb.focus === 'lamb' && fr.tab === 'guide' && fr.scope === 'food' && fr.q === '양꼬치' && fr.n === 1);
   const alias = {};
   for (const q of ['양배추볶음', 'ㅍㅇㄷㅊ', '훠궈', 'CHAGEE', '동북인가', '둥베이런자']) { await page.fill('#query', q); await sleep(150); alias[q] = await page.evaluate(() => [...document.querySelectorAll('#results .shop-card')].map(c => c.dataset.id).join()); }
-  rec(G, '식당 검색: 메뉴명·초성·그룹·영문·별칭', '양배추볶음→fei, ㅍㅇㄷㅊ→fei, 훠궈→hotpot, CHAGEE→chagee, 동북인가·둥베이런자→dongbei', JSON.stringify(alias), alias['양배추볶음'] === 'fei' && alias['ㅍㅇㄷㅊ'] === 'fei' && alias['훠궈'].split(',').includes('hotpot') && alias['CHAGEE'] === 'chagee' && alias['동북인가'] === 'dongbei' && alias['둥베이런자'] === 'dongbei');
+  rec(G, '식당 검색: 메뉴명·초성·그룹·영문·별칭', '양배추볶음→fei, ㅍㅇㄷㅊ→fei, 훠궈→hotpot, CHAGEE→chagee, 동북인가·둥베이런자→dongbei', JSON.stringify(alias), alias['양배추볶음'] === 'fei' && alias['ㅍㅇㄷㅊ'] === 'fei' && alias['훠궈'].split(',').includes('hotpot') && alias['CHAGEE'].split(',')[0] === 'chagee' && alias['CHAGEE'].split(',').every(i => i.startsWith('chagee')) && alias['동북인가'] === 'dongbei' && alias['둥베이런자'] === 'dongbei');
   await page.fill('#query', '양꼬치'); await sleep(100);
   await page.tap('.seg [data-id=places]'); await sleep(200); const qp = await page.inputValue('#query');
   await page.tap('.seg [data-id=food]'); await sleep(200); const qf = await page.inputValue('#query');
@@ -305,16 +305,15 @@ async function artFlow(page, G) {
   const pins = [], neutral = [], covers = [];
   for (let d = 0; d < 4; d++) {
     await page.tap(`#dates [data-id="${d}"]`); await sleep(250);
-    const r = await page.evaluate(async meals => { const a = [...document.querySelectorAll('#routeMap img.rm-custom')]; await Promise.all(a.map(i => i.decode().catch(() => {}))); return { art: a.map(i => i.getAttribute('src').split('/').pop().replace('.webp', '') + (i.naturalWidth > 0 ? '' : '(깨짐)')), neutral: meals.map(id => { const b = document.querySelector('.rm-stop[data-id=' + id + '] .rm-pin'); return id + ':' + (b && b.querySelector('svg') && !b.querySelector('img') ? '기호' : '그림'); }), cover: (() => { const i = document.querySelector('.cover-btn img'); return i.getAttribute('src').split('/').pop() + ':' + i.naturalWidth; })(), paper: getComputedStyle(document.getElementById('routeMap')).backgroundImage.includes('route-paper.webp') }; }, NEUTRAL_MEALS[d]);
-    pins.push(r.art.join()); neutral.push(...r.neutral); covers.push(r.cover + (r.paper ? '' : '(종이 없음)'));
+    const r = await page.evaluate(async meals => { const a = [...document.querySelectorAll('#routeMap img.rm-custom')]; await Promise.all(a.map(i => i.decode().catch(() => {}))); return { art: a.map(i => i.getAttribute('src').split('/').pop().replace('.webp', '') + (i.naturalWidth > 0 ? '' : '(깨짐)')), neutral: meals.map(id => { const b = document.querySelector('.rm-stop[data-id=' + id + '] .rm-pin'); return id + ':' + (b && b.querySelector('svg') && !b.querySelector('img') ? '기호' : '그림'); }), cover: (() => { const i = document.querySelector('.cover-btn img'); return i.getAttribute('src').split('/').pop() + ':' + i.naturalWidth; })(), paper: getComputedStyle(document.getElementById('routeMap')).backgroundImage === 'none' && !document.getElementById('routeMap').innerHTML.includes('route-paper') }; }, NEUTRAL_MEALS[d]);
+    pins.push(r.art.join()); neutral.push(...r.neutral); covers.push(r.cover + (r.paper ? '' : '(종이 장식이 남아 있음)'));
   }
   rec(G, '지도 핀 그림(1~4일차)', EXPECT_ART.map(a => a.join()).join(' | '), pins.join(' | '), pins.every((p, i) => p === EXPECT_ART[i].join()));
   rec(G, "‘어디서 먹을까’ 끼니 핀", '정대광장 점심·와이탄 저녁·강변 점심·BFC 저녁·파크 저녁은 중립 식사 기호', neutral.join(', '), neutral.length === 5 && neutral.every(n => n.endsWith('기호')));
-  rec(G, '날짜별 표지 그림과 지도 종이', COVERS.map(c => c + ':640').join(', ') + ' · 지도 배경 route-paper.webp', covers.join(', '), covers.every((c, i) => c === COVERS[i] + ':640'));
-  const paperOk = await page.evaluate(async () => { const r = await fetch('media/art/route-paper.webp'); const b = await createImageBitmap(await r.blob()); return b.width + '×' + b.height; }).catch(e => String(e));
+  rec(G, '날짜별 표지 그림 · 가장자리 종이 장식 제외', COVERS.map(c => c + ':640').join(', ') + ' · 판다·구름 종이 장식(route-paper)은 지도에 없음', covers.join(', '), covers.every((c, i) => c === COVERS[i] + ':640'));
   await page.tap('#dates [data-id="1"]'); await sleep(200);
-  const pinBox = await page.evaluate(() => { const lab = [...document.querySelectorAll('.rm-label')].map(l => getComputedStyle(l).backgroundColor); return [...new Set(lab)].join(); });
-  rec(G, '지도 종이 그림 위의 핀·이름', '종이 그림이 열리고(560×1003), 이름표는 불투명한 밝은 바탕이라 글자가 가려지지 않음', `${paperOk} · 이름표 바탕 ${pinBox}`, paperOk === '560×1003' && pinBox === 'rgb(255, 253, 243)');
+  const pinBox = await page.evaluate(() => [...new Set([...document.querySelectorAll('.rm-label')].map(l => getComputedStyle(l).backgroundColor))].join());
+  rec(G, '지도 이름표 바탕', '불투명한 밝은 바탕(rgb 255,253,243)이라 그림 위에서도 글자가 가려지지 않음', pinBox, pinBox === 'rgb(255, 253, 243)');
   await page.tap('.cover-btn'); await page.waitForSelector('#artImage'); await sleep(200);
   const cv = await page.evaluate(async () => { const i = document.getElementById('artImage'); await i.decode(); return { title: document.querySelector('#body h2').textContent, src: i.getAttribute('src').split('/').pop(), w: i.naturalWidth, shown: Math.round(i.getBoundingClientRect().width), back: document.querySelector('.sheet-back').textContent }; });
   await shot(page, 'I1-day2-cover-open');
@@ -339,7 +338,7 @@ async function artFlow(page, G) {
   }
   const iconOk = Object.entries(SHOP_ICON).every(([id, f]) => got[id][0] === f && got[id][1] === f);
   rec(G, '식당 목록과 지점 상세의 대표 음식 그림', JSON.stringify(SHOP_ICON) + ' · 공항 HOPE KAWEH·라오지탕은 중립 기호', JSON.stringify(got), iconOk && got.hopeKaweh[0] === '기호' && got.hopeKaweh[1] !== 'food-noodles' && got.laoji[0] === '기호');
-  for (const [g, slug] of [['양꼬치', 'lamb'], ['훠궈', 'hotpot'], ['성젠', 'shengjian'], ['게살 요리', 'crab'], ['국수', 'noodles'], ['밀크티', 'milktea']]) { await page.locator(`.food-group[data-group="${g}"]`).scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -70)); await sleep(120); await shot(page, 'I3-list-' + slug); }
+  for (const [g, slug] of [['lamb', 'lamb'], ['hotpot', 'hotpot'], ['yang', 'shengjian'], ['crab', 'crab'], ['dashidai', 'noodles'], ['chagee', 'milktea']]) { await page.locator(`#results .shop-card[data-id=${g}]`).scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -70)); await sleep(120); await shot(page, 'I3-list-' + slug); }
 
   // 홈 검색 '양꼬치' · 1일차 저녁 후보 · 난징동루
   await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150);
@@ -814,7 +813,8 @@ async function videoFlow(page, G) {
   await setMode(page, 'adult'); await tabTo(page, 'home');
   if (V24) { const same = ['js/video-picks.js', 'js/reviews.js'].map(f => fs.readFileSync(path.join(V24, f)).equals(fs.readFileSync(path.join(root, f)))); rec(G, '영상·후기 자료 파일', 'v2.4의 js/video-picks.js, js/reviews.js와 바이트 단위로 같음', same.join(), same.every(Boolean)); }
   const data = await page.evaluate(() => ({ picks: Object.fromEntries(videoCandidates.map(c => [c.id, [nearbyPlaces[c.id][2], nearbyPlaces[c.id][3], c.stops, c.scope, c.stops.every(s => placeGuides[s].places.includes(c.id)), nearbyPlaces[c.id][0].length > 0 && nearbyPlaces[c.id][4].length > 20, guideSources(nearbyPlaces[c.id][5]).length]])), items: days.map(d => d.items.length).join('·'), foods1: byId.dinner1.foods.join(','), notes: Object.keys(videoNotes).join(','), ids: days.flatMap(d => d.items.map(i => i.id)) }));
-  const okPicks = Object.entries(PICKS).every(([id, [cn, addr, stops, sc]]) => { const d = data.picks[id]; return d && d[0] === cn && d[1] === addr && JSON.stringify(d[2]) === JSON.stringify(stops) && d[3] === sc && d[4] && d[5] && d[6] >= 2; });
+  /* 푸둥미술관은 v2.7부터 동방명주의 주변 추천에 연결하지 않아요(0-3절). 한자·주소·분류·출처는 그대로 대조해요. */
+  const okPicks = Object.entries(PICKS).every(([id, [cn, addr, stops, sc]]) => { const d = data.picks[id]; return d && d[0] === cn && d[1] === addr && (id === 'ytMuseum' || (JSON.stringify(d[2]) === JSON.stringify(stops) && d[4])) && d[3] === sc && d[5] && d[6] >= 2; });
   rec(G, '영상 원자료: 7곳의 중국어명·주소·연결 일정·분류·설명·출처', Object.entries(PICKS).map(([id, v]) => id + '→' + v[2].join('+')).join(', '), Object.entries(data.picks).map(([id, v]) => `${id}:${v[0]}→${v[2].join('+')}(${v[3]}, 출처 ${v[6]})`).join(' / '), okPicks && Object.keys(data.picks).length === 7);
   rec(G, '가족 확정 일정과 선택지의 구분', '일정 12·13·21·7(53개)에 영상·후기 후보 ID가 하나도 없음, 1일차 저녁 기본 후보 yang,crab,dongbei, 메모 5건', `${data.items} · 일정 속 후보 ${data.ids.filter(i => /^yt|^lamb$|^yulan$|^nanxiang$|^dashidai$|^dimXtd$|^hopeKaweh$/.test(i)).join(',') || '없음'} · ${data.foods1} · ${data.notes}`, data.items === '12·13·21·7' && !data.ids.some(i => /^yt|^lamb$|^yulan$|^nanxiang$|^dashidai$|^dimXtd$|^hopeKaweh$/.test(i)) && data.foods1 === 'yang,crab,dongbei' && data.notes === 'crab,yuyuan,tunnel,gov,shop');
   /* 화면: 홈 검색 → 지점 상세 → 보이는 중국어명·주소 → 복사값 */
@@ -840,11 +840,11 @@ async function videoFlow(page, G) {
   const inPlaces = await page.evaluate(() => [...document.querySelectorAll('.place-card')].filter(c => /푸둥미술관|浦东美术馆/.test(c.textContent)).length);
   const pinned = []; await tabTo(page, 'home'); for (let d = 0; d < 4; d++) { await page.tap(`#dates [data-id="${d}"]`); await sleep(150); pinned.push(await page.evaluate(() => [...document.querySelectorAll('#routeMap [data-id]')].filter(b => /^yt/.test(b.dataset.id) || /푸둥미술관/.test(b.textContent)).length)); }
   const pearl = await stopPicks(page, 0, 'pearl');
-  rec(G, '푸둥미술관(ytMuseum)이 보이는 곳', "시간표 53줄·장소 목록(여행지)·지도 핀에는 없고, 동방명주 상세의 ‘주변에서 더 고르기’에만 있음", `시간표 ${inPlan} · 장소 목록 ${inPlaces} · 지도 핀 ${pinned.join('/')} · 동방명주 더 고르기 ${pearl.more}`, inPlan === '0/53' && inPlaces === 0 && pinned.every(n => n === 0) && pearl.more.split(',').includes('ytMuseum'));
+  rec(G, '푸둥미술관(ytMuseum)이 보이는 곳', "시간표 53줄·장소 목록(여행지)·지도 핀·동방명주의 ‘주변에서 더 고르기’ 어디에도 없고, 검색과 장소 탭의 ‘따로 시간을 내서 갈 곳’에서만 열림(시험 M)", `시간표 ${inPlan} · 장소 목록 ${inPlaces} · 지도 핀 ${pinned.join('/')} · 동방명주 더 고르기 "${pearl.more}"`, inPlan === '0/53' && inPlaces === 0 && pinned.every(n => n === 0) && !pearl.more.split(',').includes('ytMuseum'));
   /* 날짜별 목록 대신: 일정 상세의 ‘주변에서 더 고르기’ */
   const d1 = await stopPicks(page, 0, 'dinner1'), nj = await stopPicks(page, 0, 'nanjing'), w4 = await stopPicks(page, 3, 'walk4'), xt = await stopPicks(page, 2, 'xintiandi'), gv = await stopPicks(page, 2, 'gov'), yy = await stopPicks(page, 1, 'yuyuan'), ap = await stopPicks(page, 3, 'airport');
   const sorted = s => s.split(',').sort().join();
-  rec(G, '일정 상세의 선택지(예전 ‘날짜별 목록의 추천’)', "와이탄 저녁: 가족 계획 yang,crab,dongbei / 더 고르기 ytGrand,lamb · 난징동루: lamb,ytDumpling,ytFish,ytMini · 4일차 산책: ytDumpling,ytPancake · 신천지: ytAhma,dimXtd · 청사: dashidai · 예원: yulan,nanxiang · 공항: hopeKaweh", `저녁 ${d1.fam} / ${d1.more} · 난징동루 ${nj.more} · 산책 ${w4.more} · 신천지 ${xt.more} · 청사 ${gv.more} · 예원 ${yy.more} · 공항 ${ap.more}`, d1.fam === 'yang,crab,dongbei' && d1.more === 'ytGrand,lamb' && sorted(nj.more) === 'lamb,ytDumpling,ytFish,ytMini' && sorted(w4.more) === 'ytDumpling,ytPancake' && sorted(xt.more) === 'dimXtd,ytAhma' && gv.more === 'dashidai' && yy.more === 'yulan,nanxiang' && ap.more === 'hopeKaweh');
+  rec(G, '일정 상세의 선택지(예전 ‘날짜별 목록의 추천’)', "와이탄 저녁: 가족 계획 yang,crab,dongbei / 더 고르기 ytGrand,lamb · 난징동루: lamb,ytDumpling,ytFish,ytMini와 하이디라오 2곳 · 4일차 산책: ytDumpling,ytPancake · 신천지: ytAhma,dimXtd · 청사: dashidai · 예원: yulan,nanxiang · 공항: hopeKaweh", `저녁 ${d1.fam} / ${d1.more} · 난징동루 ${nj.more} · 산책 ${w4.more} · 신천지 ${xt.more} · 청사 ${gv.more} · 예원 ${yy.more} · 공항 ${ap.more}`, d1.fam === 'yang,crab,dongbei' && d1.more === 'ytGrand,lamb' && sorted(nj.more) === 'haidilaoBund,haidilaoPeople,lamb,ytDumpling,ytFish,ytMini' && sorted(w4.more) === 'ytDumpling,ytPancake' && sorted(xt.more) === 'dimXtd,ytAhma' && gv.more === 'dashidai' && yy.more === 'yulan,nanxiang' && ap.more === 'hopeKaweh');
   await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150);
   const pin = await page.textContent('.rm-stop[data-id=dinner1] small');
   rec(G, '1일차 와이탄 저녁 핀', "‘가족 계획 식당 3곳’(선택지 2곳은 세지 않음)", pin, pin === '가족 계획 식당 3곳');
@@ -871,7 +871,7 @@ async function videoFlow(page, G) {
   rec(G, "‘양꼬치’ 검색 → 헌지우이첸 상세(360×740)", `복사 버튼이 메뉴보다 위, 새 주문은 모두 0, 메뉴 3개(양꼬치는 세트 단위), 영상 출처 안내 문장. 복사 값 ${LAMB_NAME} / ${LAMB_ADDR}`, `${JSON.stringify(ll)} · "${c1}" / "${c2}"`, ll.h2.startsWith('헌지우이첸 양꼬치') && ll.kicker === '난징동루 · 제일백화점 B관 6층' && ll.nameBottom < ll.firstDish && ll.addrBottom < ll.firstDish && ll.addrBottom <= 740 && ll.dishes === '후룬베이얼 양꼬치 (세트)/呼伦贝尔羊肉串, 가지구이/烤茄子, 옥수수알구이/烤玉米粒' && ll.qty === '000' && ll.barHidden && ll.note && ll.hOverflow <= 0 && c1 === LAMB_NAME && c2 === LAMB_ADDR);
   const plus = i => page.locator(`#body button[data-delta="1"][data-index="${i}"]`);
   await plus(0).scrollIntoViewIfNeeded(); await plus(0).tap(); await plus(0).tap(); await plus(1).tap(); await sleep(200); const tot = await page.textContent('#orderTotal');
-  const ph = await page.evaluate(() => [...document.querySelectorAll('#body details.phrase')].map(d => d.querySelector('summary').textContent + ':' + d.querySelector('.phrase-cn').textContent + ':' + !!d.querySelector('[data-speak]') + ':' + !!d.querySelector('[data-act=copy]')));
+  const ph = await page.evaluate(() => [...document.querySelectorAll('#body details.phrase')].filter(d => !d.closest('.booking')).map(d => d.querySelector('summary').textContent + ':' + d.querySelector('.phrase-cn').textContent + ':' + !!d.querySelector('[data-speak]') + ':' + !!d.querySelector('[data-act=copy]')));
   await page.tap('#body [data-act=showOrder]'); await page.waitForSelector('.order-text'); await sleep(150);
   const lo = orderLines(await page.evaluate(() => document.querySelector('.order-text').innerText));
   await page.locator('#body .btns [data-act=copy]').first().tap(); await sleep(200); const lc = orderLines(await page.evaluate(() => navigator.clipboard.readText()));
@@ -1037,6 +1037,224 @@ async function bigTextFlow(ctx, G) {
   }
 }
 
+/* ══ B. 식당 상세의 후기·출처는 한 번만(v2.7) ══ */
+async function dedupeFlow(page, G) {
+  await setMode(page, 'adult'); await page.evaluate(() => { localStorage.removeItem('shTripAte'); localStorage.removeItem('shMealDraft:dim'); });
+  const read = () => page.evaluate(() => { const b = document.getElementById('body'); b.querySelectorAll('details').forEach(d => { d.open = true; }); const top = s => { const e = b.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + document.getElementById('modal').scrollTop) : -1; }; const box = b.querySelector('.review-box[data-review]'); return { heads: [...b.querySelectorAll('h3')].filter(h => /다녀온 사람들의 후기/.test(h.textContent)).map(h => h.textContent.trim()), srcLists: [...b.querySelectorAll('h4')].filter(h => /후기와 메뉴 출처|후기 출처/.test(h.textContent)).length, theqoo: [...b.querySelectorAll('a')].filter(a => /theqoo\.net\/travel\/4375520571/.test(a.href)).length, lead: box ? box.querySelector('.rv-lead').textContent : '', leadCount: box ? b.textContent.split(box.querySelector('.rv-lead').textContent).length - 1 : 0, oldText: b.textContent.includes('완탕면은 다소 심심하게 느꼈어요'), order: [top('.place-copy'), top('.dish'), top('.review-box'), top('#ateBox')], ate: [...b.querySelectorAll('.ate-row b')].map(x => x.textContent), box: box ? box.textContent.replace(/\s+/g, ' ') : '', links: [...b.querySelectorAll('a')].map(a => a.href), text: b.textContent }; });
+  await openShop(page, 'dim'); const viaList = await read(); await shot(page, 'B1-dim-detail-top');
+  await page.evaluate(() => { document.querySelector('#body .review-box').scrollIntoView(); }); await sleep(150); await shot(page, 'B1-dim-reviews-once'); await closeSheet(page);
+  rec(G, '장소식당 → 식당 → 점도덕 정대광장점(접힌 곳 모두 펼침)', "‘다녀온 사람들의 후기’ 영역 1개, 출처 목록(후기와 메뉴 출처) 1개, 같은 더쿠 원문 링크 1개, 후기 첫 문장 1번, 옛 후기 문단 없음, 순서는 주소 복사 → 메뉴·수량 → 후기 → 먹었어요", `제목 ${JSON.stringify(viaList.heads)} · 출처 목록 ${viaList.srcLists} · 더쿠 링크 ${viaList.theqoo} · 첫 문장 ${viaList.leadCount}번 · 옛 문단 ${viaList.oldText} · 위치 ${viaList.order.join(' < ')}`, viaList.heads.length === 1 && viaList.srcLists === 1 && viaList.theqoo === 1 && viaList.leadCount === 1 && !viaList.oldText && viaList.order.every((v, i, a) => v >= 0 && (!i || v > a[i - 1])));
+  await tabTo(page, 'home'); await page.fill('#placeQuery', '점도덕'); await sleep(220); await page.tap('.search-hit[data-key="shop:dim"]'); await page.waitForSelector('#body .dish'); await sleep(200); const viaSearch = await read(); await closeSheet(page); await page.tap('[data-act=searchClear]');
+  await page.tap('#dates [data-id="0"]'); await sleep(150); await page.locator('.rm-stop[data-id=lunch1]').scrollIntoViewIfNeeded(); await page.tap('.rm-stop[data-id=lunch1]'); await page.waitForSelector('#modal[open]'); await sleep(150); const lunchSub = await page.evaluate(() => [...document.querySelectorAll('#body .shop-card')].slice(0, 2).map(c => c.dataset.id + ':' + (c.querySelector('.dish-line') || {}).textContent + ':' + c.textContent.includes('메뉴와 주문')).join(' | ')); await page.locator('#body .shop-card[data-id=dim]').first().tap(); await page.waitForSelector('#body .dish'); await sleep(200); const viaMeal = await read(); await closeSheet(page);
+  rec(G, '검색 · 끼니 후보(정대광장 점심)로 들어간 같은 지점', "세 경로의 후기 상자 내용이 같고, 끼니 후보 줄에 ‘메뉴와 주문’ 대신 대표 메뉴(fei: 고추 돼지고기볶음 · 양배추볶음)", `목록=검색 ${viaList.box === viaSearch.box} · 목록=끼니 ${viaList.box === viaMeal.box} · 더쿠 링크 ${viaSearch.theqoo}/${viaMeal.theqoo} · ${lunchSub}`, viaList.box === viaSearch.box && viaList.box === viaMeal.box && viaSearch.theqoo === 1 && viaMeal.theqoo === 1 && lunchSub.startsWith('fei:고추 돼지고기볶음 · 양배추볶음:false') && lunchSub.includes('dim:홍미창펀 · 찐 새우 하가우:false'));
+  await openShop(page, 'dimXtd'); const xtd = await read(); await closeSheet(page);
+  await openShop(page, 'weishui'); const ws = await read(); await closeSheet(page);
+  await openShop(page, 'fei'); const fei = await read(); await closeSheet(page);
+  await openShop(page, 'ytFish'); const fish = await read(); await closeSheet(page);
+  await openShop(page, 'lamb'); const lamb = await read(); await closeSheet(page);
+  rec(G, '점도덕 신천지점 · 웨이수이위안 · 페이다추 · 후기 없는 지점 · 양꼬치', "신천지점에 ‘정대광장 6층 지점 후기’가 없음. 웨이수이위안은 후기 상자 없이 ‘웨이수이위안 메뉴’ 설명과 지역 가이드(tripstore)·지점 메뉴(ctrip) 출처가 각각 남음. 페이다추는 후기 1개·같은 글(jay-92) 1번. 후기 없는 지점(강변성외)에 빈 후기 제목 없음. 양꼬치의 marujjing 글은 한 번만", `신천지점 제목 ${JSON.stringify(xtd.heads)} · 웨이수이위안 후기 상자 ${ws.heads.length}, 메뉴 설명 ${ws.text.includes('웨이수이위안 메뉴')}, tripstore ${ws.links.filter(l => l.includes('tripstore.kr')).length}, ctrip ${ws.links.filter(l => l.includes('gs.ctrip.com')).length} · 페이다추 제목 ${fei.heads.length}, jay-92 ${fei.links.filter(l => l.includes('jay-92.tistory.com/47')).length} · 강변성외 제목 ${fish.heads.length} · 양꼬치 marujjing/62 ${lamb.links.filter(l => /marujjing\.tistory\.com\/62/.test(l)).length}`, xtd.heads.length === 1 && !xtd.heads[0].includes('정대광장') && !xtd.text.includes('정대광장 6층 지점 후기') && ws.heads.length === 0 && ws.text.includes('웨이수이위안 메뉴') && ws.links.filter(l => l.includes('tripstore.kr')).length === 1 && ws.links.filter(l => l.includes('gs.ctrip.com')).length >= 1 && fei.heads.length === 1 && fei.links.filter(l => l.includes('jay-92.tistory.com/47')).length === 1 && fish.heads.length === 0 && lamb.links.filter(l => /marujjing\.tistory\.com\/62/.test(l)).length === 1);
+  /* 먹었어요: 새 기기 / 옛 주문·중복 기록이 남은 기기 */
+  await page.evaluate(() => { localStorage.setItem('shMealDraft:dim', JSON.stringify({ quantities: { '蜜汁叉烧包': 1, '水晶三色虾饺': 2 }, requests: [] })); localStorage.setItem('shTripAte', JSON.stringify([{ day: 0, shop: 'dim', item: '蜜汁叉烧包' }, { day: 0, shop: 'dim', item: '蜜汁叉烧包' }])); });
+  await page.reload(); await page.waitForSelector('#nav button'); await sleep(250);
+  await openShop(page, 'dim'); const old = await read(); const tot = await page.textContent('#orderTotal');
+  await page.evaluate(() => { document.getElementById('ateBox').open = true; }); await page.tap('#ateBox [data-act=ateDay][data-id="0"]'); await sleep(200); await page.evaluate(() => { document.getElementById('ateBox').open = true; });
+  const checked = await page.evaluate(() => [...document.querySelectorAll('#ateBox input[data-ate]')].filter(i => i.checked).map(i => i.dataset.ate).join());
+  await page.tap('#body [data-act=copyAddr]'); await sleep(200); const addr = await page.evaluate(() => navigator.clipboard.readText()); await closeSheet(page);
+  await page.evaluate(() => { localStorage.removeItem('shMealDraft:dim'); localStorage.removeItem('shTripAte'); });
+  rec(G, '먹었어요 목록: 새 기기 / 옛 주문과 겹친 기록이 남은 기기', '두 경우 모두 네 메뉴가 한 줄씩(차슈 찐빵 1줄), 겹친 기록은 체크 하나로 보임, 주문 합계(총 3개)·주소 복사 정상', `새 기기 ${viaList.ate.join(',')} · 옛 기기 ${old.ate.join(',')} · 체크 ${checked} · ${tot} · ${addr}`, viaList.ate.length === 4 && new Set(viaList.ate).size === 4 && old.ate.length === 4 && old.ate.filter(a => a.includes('차슈')).length === 1 && checked === '蜜汁叉烧包' && tot === '총 3개 선택' && addr === '上海市浦东新区陆家嘴西路168号正大广场西区6楼614室');
+  await tabTo(page, 'home');
+}
+
+/* ══ C. 날짜별 그림을 지도 바탕에(v2.7) ══ */
+async function mapArtFlow(page, G) {
+  const out = []; let ok = true;
+  for (const m of ['adult', 'kid']) {
+    await setMode(page, m); await tabTo(page, 'home');
+    for (let d = 0; d < 4; d++) {
+      await page.tap(`#dates [data-id="${d}"]`); await sleep(250);
+      const r = await page.evaluate(async cover => {
+        const art = document.getElementById('rmArt'), map = document.getElementById('routeMap'); if (!art) return { none: true };
+        const lum = c => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+        const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        let minC = 99; for (const lab of map.querySelectorAll('.rm-label, .rm-chip')) { const bg = getComputedStyle(lab).backgroundColor; if (/rgba\(.*,\s*0\)$/.test(bg)) { minC = 0; continue; } for (const t of lab.querySelectorAll('time, b, small')) minC = Math.min(minC, ratio(getComputedStyle(t).color, bg)); }
+        const bands = [...art.querySelectorAll('.rm-band')], img = new Image(); img.src = bands[0].style.backgroundImage.slice(5, -2); await img.decode().catch(() => {});
+        const mid = bands[1].getBoundingClientRect(); window.scrollTo(0, window.scrollY + mid.top - 300); const m2 = bands[1].getBoundingClientRect(); const hit = document.elementFromPoint(180, Math.round(m2.top + m2.height / 2));
+        const firstBtn = map.querySelector('.rm-stop'); firstBtn.focus();
+        return { file: art.dataset.art, same: bands.every(b => b.style.backgroundImage === bands[0].style.backgroundImage) && bands[0].style.backgroundImage.includes(cover), loaded: img.naturalWidth, opacity: Number(getComputedStyle(art).opacity), hidden: art.getAttribute('aria-hidden'), pe: getComputedStyle(art).pointerEvents, bands: bands.length, minC: Math.round(minC * 10) / 10, hitArt: !!(hit && hit.closest('#rmArt')), focusOk: document.activeElement === firstBtn, ox: document.documentElement.scrollWidth - document.documentElement.clientWidth, out: [...map.querySelectorAll('[data-id]')].filter(b => { const r = b.getBoundingClientRect(), mm = map.getBoundingClientRect(); return r.left < mm.left - 1 || r.right > mm.right + 1; }).length, oldPath: map.innerHTML.includes('day1.webp') };
+      }, COVERS[d]);
+      const good = !r.none && r.file === COVERS[d] && r.same && r.loaded === 640 && r.opacity >= 0.4 && r.opacity <= 0.5 && r.hidden === 'true' && r.pe === 'none' && r.bands === 3 && r.minC >= 4.5 && !r.hitArt && r.focusOk && r.ox <= 0 && r.out === 0 && !r.oldPath;
+      out.push(`${m} ${d + 1}일차 ${r.file}/투명도 ${r.opacity}/대비 ${r.minC}:1${good ? '' : ' ✗ ' + JSON.stringify(r)}`); if (!good) ok = false;
+      if (d === 3) { await page.evaluate(() => { document.getElementById('routeMap').scrollIntoView(); }); await sleep(150); await shot(page, `C4-day4-map-top-${m}`); await page.evaluate(() => window.scrollBy(0, 330)); await sleep(150); await shot(page, `C4-day4-map-middle-${m}`); await page.evaluate(() => { const m2 = document.getElementById('routeMap').getBoundingClientRect(); window.scrollBy(0, m2.bottom - 600); }); await sleep(150); await shot(page, `C4-day4-map-end-${m}`); }
+      if (d === 1 && m === 'adult') { await page.evaluate(() => { document.getElementById('routeMap').scrollIntoView(); window.scrollBy(0, 500); }); await sleep(150); await shot(page, 'C2-day2-map-middle-adult'); }
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
+  }
+  rec(G, '4일 × 어른용·아이용 지도 배경', '날짜에 맞는 그림(' + COVERS.join(', ') + ')이 표지와 같은 한 파일로 세 구간에 깔리고, 가장자리 종이 장식 없이 그림만 농도 40~50%(가족 요청으로 지시서의 15~22%보다 진하게), 화면 낭독·터치·포커스에서 제외, 이름표 글자 대비 4.5:1 이상, 버튼이 지도 밖으로 나가지 않고 가로 넘침 없음, 옛 day1.webp 경로 없음', out.join(' | '), ok && out.length === 8);
+  await setMode(page, 'adult'); await tabTo(page, 'home'); await page.tap('#dates [data-id="3"]'); await sleep(200);
+  await page.locator('.rm-stop[data-id=airport]').scrollIntoViewIfNeeded(); const y0 = await page.evaluate(() => window.scrollY); await page.tap('.rm-stop[data-id=airport]'); await page.waitForSelector('#modal[open]'); await sleep(150); const h2 = await page.textContent('#body h2'); await closeSheet(page); await sleep(200);
+  const back = await page.evaluate(() => ({ day, y: window.scrollY, art: document.getElementById('rmArt').dataset.art }));
+  await page.tap('.cover-btn'); await page.waitForSelector('#artImage'); const full = await page.evaluate(async () => { const i = document.getElementById('artImage'); await i.decode(); return i.naturalWidth + ':' + getComputedStyle(i).opacity; }); await closeSheet(page);
+  rec(G, '넷째 날 지도에서 핀(푸동공항) 열고 돌아오기 · 그림 크게 보기', '핀은 그대로 눌려 상세가 열리고, 닫으면 4일차·같은 스크롤·같은 배경. ‘그림 크게 보기’는 원본 농도(불투명)로 열림', `${h2} → ${JSON.stringify(back)} (열 때 y ${y0}) · 크게 보기 ${full}`, /푸동공항/.test(h2) && back.day === 3 && Math.abs(back.y - y0) < 4 && back.art === COVERS[3] && full === '640:1');
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.tap('#dates [data-id="0"]'); await sleep(150);
+}
+
+/* ══ D. 호텔 상세의 개인 밀크티 버튼 ══ */
+async function hotelButtonFlow(page, G) {
+  await setMode(page, 'adult'); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150);
+  const read = () => page.evaluate(() => { const b = document.getElementById('body'); return { tea: [...b.querySelectorAll('button')].filter(x => /밀크티/.test(x.textContent)).length, voucher: b.querySelectorAll('[data-act=voucher][data-id=hotel]').length, delivery: b.querySelectorAll('[data-act=delivery4]').length, copy: [...b.querySelector('.place-copy').querySelectorAll('.copy-btn')].map(x => x.dataset.id).join(' / '), ride: b.querySelectorAll('[data-act=ride]').length }; });
+  const out = {};
+  await page.tap('header [data-act=hotel]'); await page.waitForSelector('#modal[open]'); await sleep(150); out.hotel = await read(); await shot(page, 'D1-hotel-detail'); await closeSheet(page);
+  for (const id of ['bag', 'home1']) { const sel = `.rm-stop[data-id=${id}]`; await page.locator(sel).scrollIntoViewIfNeeded(); await page.tap(sel); await page.waitForSelector('#modal[open]'); await sleep(150); out[id] = await read(); await closeSheet(page); }
+  await page.locator('.rm-stop[data-id=nanjing]').scrollIntoViewIfNeeded(); await page.tap('.rm-stop[data-id=nanjing]'); await page.waitForSelector('#modal[open]'); await sleep(150); const nj = await page.evaluate(() => [...document.querySelectorAll('#body button')].filter(x => /자스민 밀크티/.test(x.textContent)).length); await closeSheet(page);
+  await page.fill('#placeQuery', '자스민'); await sleep(200); const sr = await page.evaluate(() => [...document.querySelectorAll('#searchResults .search-hit')].map(h => h.dataset.key).join()); await page.tap('[data-act=searchClear]');
+  rec(G, '호텔 주소 상세 · 호텔에 짐 맡기기 · 첫날 체크인(호텔 복귀)', "세 화면 모두 밀크티 버튼 0개. 관련 바우처·호텔 배달 메뉴·호텔명과 주소 복사(锦江都城经典上海南京饭店 / 上海市黄浦区山西南路200号)는 그대로, 호텔 상세와 짐 맡기기에는 ‘공항 → 호텔 가는 길’. 난징동루 일정과 ‘자스민’ 검색에서는 차지를 계속 찾을 수 있음", `${JSON.stringify(out)} · 난징동루의 밀크티 버튼 ${nj} · 검색 ${sr}`, ['hotel', 'bag', 'home1'].every(k => out[k].tea === 0 && out[k].voucher >= 1 && out[k].delivery >= 1 && out[k].copy === '锦江都城经典上海南京饭店 / 上海市黄浦区山西南路200号') && out.hotel.ride === 1 && out.bag.ride === 1 && nj >= 1 && sr.split(',').includes('shop:chagee'));
+}
+
+/* ══ E. 일정 53개의 ‘내 메모’ ══ */
+async function notesFlow(page, G, offline) {
+  await setMode(page, 'adult'); await tabTo(page, 'home');
+  let answer = true; const onDialog = d => (answer ? d.accept() : d.dismiss()); page.on('dialog', onDialog);
+  await page.evaluate(() => localStorage.removeItem('shTripNotes'));
+  const personal = () => page.evaluate(async () => { await readFiles(); const hs = []; for (const f of files) hs.push(f.name + ':' + await sha256Hex(f.blob)); return JSON.stringify([hs.sort(), (localStorage.getItem('shTripTimes') || '{}'), Object.keys(localStorage).filter(k => k.startsWith('shMealDraft:')).sort().map(k => k + '=' + localStorage.getItem(k)), localStorage.getItem('shTripAte')]); });
+  const before = await personal();
+  const all53 = await page.evaluate(() => { const ids = days.flatMap(d => d.items.map(i => i.id)); let ok = 0; const bad = []; for (const id of ids) { showSheet('stop', id); const box = document.getElementById('myNotes'); if (box && box.dataset.stop === id && document.querySelector('#myNotes [data-act=noteAdd][data-id="' + id + '"]')) ok++; else bad.push(id); } closeModal(); return { n: ids.length, ok, bad: bad.join() }; });
+  rec(G, '일정 53개 전부의 상세(교통 안내·끼니 선택·선택 공연 포함)', '53개 모두 그 일정 ID의 ‘내 메모’와 ‘메모 추가’가 있음', JSON.stringify(all53), all53.n === 53 && all53.ok === 53);
+  const TEXT1 = '점심 먹고 시간이 남으면 같은 건물의 홀리랜드에서\n수건케이크 물어보기 🍰\n好利来 毛巾卷', TEXT2 = '<b>굵게</b> 칭즈 3층 L40 — 生日 디자인 보기';
+  const openLunch = async () => { await closeSheet(page); await tabTo(page, 'plan'); await page.locator('.stop[data-id=lunch1]').scrollIntoViewIfNeeded(); await page.tap('.stop[data-id=lunch1]'); await page.waitForSelector('#myNotes'); await sleep(150); };
+  const add = async (text, shop, addr) => { await page.locator('#myNotes [data-act=noteAdd]').scrollIntoViewIfNeeded(); await page.tap('#myNotes [data-act=noteAdd]'); await page.waitForSelector('#noteText'); await page.fill('#noteText', text); if (shop) await page.fill('#noteShop', shop); if (addr) await page.fill('#noteAddr', addr); await page.locator('#myNotes [data-act=noteSave]').scrollIntoViewIfNeeded(); await page.tap('#myNotes [data-act=noteSave]'); await page.waitForFunction(() => !document.getElementById('noteText')); await sleep(200); };
+  const list = () => page.evaluate(() => [...document.querySelectorAll('#myNotes .note-item')].map(n => ({ text: n.querySelector('.note-text').textContent, pre: getComputedStyle(n.querySelector('.note-text')).whiteSpace, extra: [...n.querySelectorAll('.note-extra span')].map(s => s.textContent).join(' | '), tag: !!n.querySelector('.note-text b') })));
+  await openLunch(); await add(TEXT1, '好利来(正大广场店)', '上海市浦东新区陆家嘴西路168号正大广场3F层3F41、3F42'); const toast = await page.textContent('#toast'); await add(TEXT2);
+  let l = await list(); await page.locator('#myNotes').scrollIntoViewIfNeeded(); await shot(page, offline ? 'E1-notes-saved-offline' : 'E1-notes-saved');
+  await page.locator('#myNotes .note-extra [data-act=copy]').nth(1).tap(); await sleep(200); const cp = await page.evaluate(() => navigator.clipboard.readText());
+  await closeSheet(page); const badge = await page.evaluate(() => (document.querySelector('.stop[data-id=lunch1] .memo-badge') || {}).textContent || '');
+  rec(G, "‘정대광장 점심’에 한글·한자 메모 두 개 저장", "저장 뒤 ‘메모를 저장했어요’, 줄바꿈·이모지·한자가 그대로(여러 줄 표시), 꺾쇠는 글자로만 보임, 상점 이름·한자 주소는 값이 있을 때만 복사 버튼, 시간표 행에 ‘메모 2개’", `${toast} · ${JSON.stringify(l)} · 주소 복사 ${cp} · ${badge}`, toast === '메모를 저장했어요' && l.length === 2 && l[0].text === TEXT1 && l[0].pre.startsWith('pre') && l[0].extra === '好利来(正大广场店) | 上海市浦东新区陆家嘴西路168号正大广场3F层3F41、3F42' && l[1].text === TEXT2 && !l[1].tag && l[1].extra === '' && cp === '上海市浦东新区陆家嘴西路168号正大广场3F层3F41、3F42' && badge === '메모 2개');
+  await openLunch(); await page.locator('#myNotes .note-item [data-act=noteEdit]').first().tap(); await page.waitForSelector('#noteText'); await page.fill('#noteText', TEXT1 + '\n(수정) 3층 41호'); await page.tap('#myNotes [data-act=noteSave]'); await page.waitForFunction(() => !document.getElementById('noteText')); await sleep(150);
+  await page.evaluate(() => { [...document.querySelectorAll('#body details.edit')].forEach(d => { if (d.querySelector('#edtime')) d.open = true; }); }); const tOrig = await page.inputValue('#edtime'); await page.fill('#edtime', '12:20'); await page.tap('[data-act=saveTime]'); await sleep(300); await closeSheet(page);
+  await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150); await page.locator('.rm-stop[data-id=lunch1]').scrollIntoViewIfNeeded(); await page.tap('.rm-stop[data-id=lunch1]'); await page.waitForSelector('#myNotes'); await sleep(150); const viaMap = await list();
+  await page.reload(); await page.waitForSelector('#myNotes'); await sleep(250); const afterReload = await list(); await shot(page, offline ? 'E2-notes-reopened-offline' : 'E2-notes-reopened');
+  answer = true; await page.locator('#myNotes .note-item [data-act=noteDel]').nth(1).scrollIntoViewIfNeeded(); await page.locator('#myNotes .note-item [data-act=noteDel]').nth(1).tap(); await sleep(300); const afterDel = await list();
+  await page.evaluate(() => { [...document.querySelectorAll('#body details.edit')].forEach(d => { if (d.querySelector('#edtime')) d.open = true; }); }); await page.tap('[data-act=resetTime]'); await sleep(250); await closeSheet(page);
+  await tabTo(page, 'plan'); const badge2 = await page.evaluate(() => (document.querySelector('.stop[data-id=lunch1] .memo-badge') || {}).textContent + '/' + document.querySelector('.stop[data-id=lunch1] time').textContent);
+  rec(G, `한 개 수정 → 시각 변경(${tOrig}→12:20) → 지도에서 다시 열기 → ${offline ? '비행기 모드 ' : ''}새로고침 → 한 개 삭제`, '수정한 내용이 지도 경유·새로고침 뒤에도 두 개 그대로(시각이 바뀌어도 같은 일정에 붙어 있음), 삭제는 고른 한 건만, 시간표에 ‘메모 1개’', `지도 ${viaMap.length}개 "${viaMap[0].text.slice(-12)}" · 새로고침 ${afterReload.length}개 · 삭제 뒤 ${afterDel.length}개 "${afterDel[0].text.slice(-12)}" · ${badge2}`, viaMap.length === 2 && viaMap[0].text.endsWith('(수정) 3층 41호') && afterReload.length === 2 && JSON.stringify(afterReload) === JSON.stringify(viaMap) && afterDel.length === 1 && afterDel[0].text.endsWith('(수정) 3층 41호') && badge2 === '메모 1개/' + tOrig);
+  /* bag과 home1은 같은 호텔 안내를 쓰지만 메모는 따로 */
+  const noteAt = async (d, id, text) => { await closeSheet(page); await tabTo(page, 'home'); await page.tap(`#dates [data-id="${d}"]`); await sleep(150); await page.locator(`.rm-stop[data-id=${id}]`).scrollIntoViewIfNeeded(); await page.tap(`.rm-stop[data-id=${id}]`); await page.waitForSelector('#myNotes'); await sleep(150); if (text) await add(text); const r = (await list()).map(x => x.text).join(' || '); await closeSheet(page); return r; };
+  await noteAt(0, 'bag', '짐표 2장 받기 行李寄存'); await noteAt(0, 'home1', '체크인 때 유아 침대 문의'); const nb = await noteAt(0, 'bag'), nh = await noteAt(0, 'home1');
+  rec(G, "‘호텔에 짐 맡기기’와 첫날 체크인(호텔 복귀)에 다른 메모", '각 일정에서 자기 메모만 읽힘', `bag: ${nb} / home1: ${nh}`, nb === '짐표 2장 받기 行李寄存' && nh === '체크인 때 유아 침대 문의');
+  /* 작성 중 닫기: 저장 / 저장하지 않기 */
+  await openLunch(); await page.tap('#myNotes [data-act=noteAdd]'); await page.fill('#noteText', '닫을 때 저장할 메모'); answer = true; await page.tap('#modal [data-act=close]'); await page.waitForFunction(() => !document.getElementById('modal').open); await sleep(250);
+  await openLunch(); const g1 = (await list()).map(x => x.text); await page.tap('#myNotes [data-act=noteAdd]'); await page.fill('#noteText', '버릴 메모'); answer = false; await page.tap('#modal [data-act=close]'); await page.waitForFunction(() => !document.getElementById('modal').open); await sleep(250);
+  await openLunch(); const g2 = (await list()).map(x => x.text);
+  /* 저장 실패 */
+  await page.tap('#myNotes [data-act=noteAdd]'); await page.fill('#noteText', '저장 공간이 없을 때'); await page.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'shTripNotes') throw new DOMException('quota', 'QuotaExceededError'); return window.__set.call(this, k, v); }; });
+  await page.tap('#myNotes [data-act=noteSave]'); await sleep(300); const fail = await page.evaluate(() => ({ err: document.getElementById('noteError').textContent, hidden: document.getElementById('noteError').hidden, kept: document.getElementById('noteText').value, toast: document.getElementById('toast').textContent, n: noteAll().length }));
+  await page.evaluate(() => { Storage.prototype.setItem = window.__set; }); await page.tap('#myNotes [data-act=noteSave]'); await page.waitForFunction(() => !document.getElementById('noteText')); await sleep(200); const g3 = (await list()).map(x => x.text); answer = true;
+  await page.locator('#myNotes .note-item [data-act=noteDel]').last().tap(); await sleep(250); await closeSheet(page);
+  rec(G, '작성 중 닫기(저장 / 저장하지 않기) · 저장 실패', "닫을 때 ‘저장’을 고르면 남고 ‘저장하지 않기’를 고르면 안 남음. 저장 공간 오류에서는 실패를 알리고 적던 글이 입력칸에 그대로, 다시 누르면 저장", `저장 선택 뒤 ${g1.length}개 · 버리기 뒤 ${g2.length}개 · 실패: "${fail.err.slice(0, 22)}…" 입력 유지 "${fail.kept}" 저장 수 ${fail.n} → 재시도 뒤 ${g3.length}개`, g1.length === 2 && g1.includes('닫을 때 저장할 메모') && g2.length === 2 && !g2.includes('버릴 메모') && !fail.hidden && fail.err.includes('저장하지 못했어요') && fail.kept === '저장 공간이 없을 때' && g3.length === 3);
+  /* 내보내기 → 빈 상태로 가져오기 → 다시 가져오기 → 양쪽 수정 → 잘못된 파일 */
+  await tabTo(page, 'settings'); await page.locator('#setNotes').scrollIntoViewIfNeeded(); const cnt = await page.textContent('#noteCount'); await shot(page, offline ? 'E3-settings-notes-offline' : 'E3-settings-notes');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.tap('#noteExportBtn')]); const file = path.join(TMP, 'notes-' + Date.now() + '.json'); await dl.saveAs(file); const raw = fs.readFileSync(file, 'utf8'), data = JSON.parse(raw);
+  const mine = await page.evaluate(() => JSON.stringify(noteAll().map(n => [n.id, n.stop, n.text, n.shop, n.addr])));
+  rec(G, '설정 → 메모 파일로 저장', "‘메모는 이 휴대폰에 저장돼요’ 안내, 파일은 kind schedule-notes · format 1, 메모 4개(일정 ID·본문·상점·주소), 이름·시각·주문·바우처 없음", `${cnt} · ${dl.suggestedFilename()} · kind ${data.kind} format ${data.format} · ${data.notes.length}개 · stops ${data.notes.map(n => n.stop).join()} · 금지어 ${/애순|이안|shTripTimes|quantities|voucher|blob|16:17|12:20/.test(raw)}`, cnt.includes('4개') && (await page.textContent('#setNotes')).includes('메모는 이 휴대폰에 저장돼요') && data.kind === 'schedule-notes' && data.format === 1 && data.notes.length === 4 && data.notes.map(n => n.stop).sort().join() === 'bag,home1,lunch1,lunch1' && JSON.stringify(data.notes.map(n => [n.id, n.stop, n.text, n.shop, n.addr])) === mine && !/애순|이안|shTripTimes|quantities|voucher|blob/.test(raw));
+  const imp = async (f, apply) => { await closeSheet(page); await tabTo(page, 'settings'); const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.tap('#setNotes [data-act=noteImport]')]); await fc.setFiles(f); await page.waitForFunction(() => sheet && sheet[0] === 'noteImport'); await sleep(200); const r = await page.evaluate(() => ({ sum: (document.getElementById('noteImportSum') || {}).textContent || '', err: (document.getElementById('noteImportError') || {}).textContent || '', conflicts: document.querySelectorAll('.note-conflict').length })); if (apply) { await apply(); } return r; };
+  const applyBtn = async () => { await page.tap('#body [data-act=noteImportApply]'); await page.waitForFunction(() => !document.getElementById('modal').open || (sheet && sheet[0] !== 'noteImport')); await sleep(250); };
+  await page.evaluate(() => localStorage.removeItem('shTripNotes')); const i1 = await imp(file, applyBtn); const got1 = await page.evaluate(() => JSON.stringify(noteAll().map(n => [n.id, n.stop, n.text, n.shop, n.addr])));
+  const i2 = await imp(file, applyBtn); const n2 = await page.evaluate(() => noteAll().length);
+  rec(G, '빈 기기 상태로 가져오기 → 같은 파일 다시 가져오기', '첫 번째: 새로 넣을 메모 4개, 내용·줄바꿈·한자가 내보낸 것과 같음. 두 번째: 이미 같은 메모 4개, 메모 수는 4개 그대로', `${i1.sum.replace(/\s+/g, ' ').slice(0, 60)} · 일치 ${got1 === mine} → ${i2.sum.replace(/\s+/g, ' ').slice(0, 60)} · ${n2}개`, /새로 넣을 메모 4개/.test(i1.sum) && got1 === mine && /새로 넣을 메모 0개/.test(i2.sum) && /이미 같은 메모 4개/.test(i2.sum) && n2 === 4);
+  const lid = data.notes.find(n => n.stop === 'bag').id; await page.evaluate(id => { const l = noteAll().map(n => n.id === id ? { ...n, text: '이 휴대폰에서 고친 내용', updated: '2026-12-27T00:00:00.000Z' } : n); noteWrite(l); }, lid);
+  const edited = path.join(TMP, 'notes-edited.json'); fs.writeFileSync(edited, JSON.stringify({ ...data, notes: [...data.notes.map(n => n.id === lid ? { ...n, text: '파일에서 고친 내용', updated: '2026-12-28T00:00:00.000Z' } : n), { id: 'zz-unknown', stop: 'no-such-stop', text: '없는 일정', shop: '', addr: '', updated: '' }] }));
+  const i3 = await imp(edited, async () => { await shot(page, offline ? 'E4-notes-conflict-offline' : 'E4-notes-conflict'); }); const pick0 = await page.evaluate(() => [...document.querySelectorAll('.note-conflict [aria-pressed=true]')].map(b => b.querySelector('b').textContent + ':' + b.querySelector('span').textContent).join()); await page.tap('.note-conflict [data-act=notePick][data-id$="|mine"]'); await sleep(200); await applyBtn(); const keepMine = await page.evaluate(id => noteAll().find(n => n.id === id).text, lid);
+  await imp(edited, async () => { await page.tap('.note-conflict [data-act=notePick][data-id$="|file"]'); await sleep(200); await applyBtn(); }); const takeFile = await page.evaluate(id => noteAll().find(n => n.id === id).text + '/' + noteAll().length, lid);
+  const badJson = path.join(TMP, 'bad.json'); fs.writeFileSync(badJson, '{not json'); const timesFile = path.join(TMP, 'times.json'); fs.writeFileSync(timesFile, JSON.stringify({ trip: 'shanghai-family-2026-12-26', format: 1, kind: 'schedule-time-changes', changes: [] })); const v9 = path.join(TMP, 'v9.json'); fs.writeFileSync(v9, JSON.stringify({ kind: 'schedule-notes', format: 9, notes: [] }));
+  const e1 = await imp(badJson), e2 = await imp(timesFile), e3 = await imp(v9); await closeSheet(page); const nEnd = await page.evaluate(() => noteAll().length);
+  rec(G, '양쪽에서 고친 메모 · 없는 일정 ID · 잘못된 파일', "충돌 1건을 두 내용과 함께 보여 주고(기본은 더 최근인 파일 쪽) 고른 쪽만 남김. 없는 일정의 메모 1개는 넣지 않는다고 미리 알림. JSON이 아닌 파일·‘바꾼 일정’ 파일·모르는 버전은 이유를 알리고 기존 메모 4개를 그대로 둠", `${i3.sum.replace(/\s+/g, ' ')} · 충돌 ${i3.conflicts} · 기본 선택 ${pick0} · 이 휴대폰 선택 → "${keepMine}" · 파일 선택 → "${takeFile}" · 오류 ①${e1.err.slice(0, 18)} ②${e2.err.slice(0, 18)} ③${e3.err.slice(0, 18)} · 끝 ${nEnd}개`, i3.conflicts === 1 && /양쪽에서 고친 메모 1개/.test(i3.sum) && /없는 일정의 메모 1개/.test(i3.sum) && pick0.startsWith('파일:파일에서 고친 내용') && keepMine === '이 휴대폰에서 고친 내용' && takeFile === '파일에서 고친 내용/4' && e1.err.includes('읽지 못했어요') && e2.err.includes('바꾼 일정') && e3.err.includes('버전') && nEnd === 4);
+  await setMode(page, 'kid'); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150); await page.locator('.rm-stop[data-id=lunch1]').scrollIntoViewIfNeeded(); await page.tap('.rm-stop[data-id=lunch1]'); await page.waitForSelector('#modal[open]'); await sleep(200); const kid = await page.evaluate(() => document.querySelectorAll('#myNotes, [data-act=noteAdd], [data-act=noteEdit]').length); await closeSheet(page); await setMode(page, 'adult');
+  const after = await personal();
+  rec(G, '아이용 화면 · 기존 저장 자료', '아이용 카드에는 메모 편집 버튼이 없음. 바우처 파일 해시·수정 시각·주문 수량·먹은 기록은 메모 시험 전후가 같음', `아이용 편집 요소 ${kid} · ${before === after ? '전후 동일' : '달라짐: ' + before.slice(0, 80) + ' → ' + after.slice(0, 80)}`, kid === 0 && before === after);
+  page.off('dialog', onDialog); await tabTo(page, 'home');
+}
+
+/* ══ P. 음식·교통 사진을 필요한 자리에서(기존 37장 재연결) ══ */
+async function photoLinkFlow(page, G) {
+  await setMode(page, 'adult'); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150);
+  await page.locator('.rm-chip[data-id=maglev]').scrollIntoViewIfNeeded(); await page.tap('.rm-chip[data-id=maglev]'); await page.waitForSelector('#body .ride-step'); await sleep(300);
+  const ride = await page.evaluate(async () => { const steps = [...document.querySelectorAll('#body .ride-step')]; const out = []; for (const [i, s] of steps.entries()) { const ph = s.querySelector('.ride-photo'); const img = ph && ph.querySelector('img'); if (img) await img.decode().catch(() => {}); out.push(i + ':' + (ph ? ph.dataset.ridePhoto + (img.naturalWidth > 0 ? '' : '(깨짐)') + '/' + (ph.querySelector('.ride-look').textContent.length > 20) : '-')); } return { out, titles: steps.map(s => s.querySelector('h3').textContent), look0: document.querySelector('.ride-photo .ride-look').textContent }; });
+  await page.locator('#body .ride-photo').first().scrollIntoViewIfNeeded(); await shot(page, 'P1-ride-step-photo');
+  await page.locator('#body .ride-photo[data-ride-photo=longyang-metro2] .photo-step').scrollIntoViewIfNeeded(); await page.tap('#body .ride-photo[data-ride-photo=longyang-metro2] .photo-step'); await sleep(400); const big = await page.evaluate(() => document.getElementById('sheetTitle').textContent + '/' + document.getElementById('body').textContent.includes('CC BY')); await page.tap('#modal [data-act=back]'); await sleep(200); await closeSheet(page);
+  rec(G, '자기부상열차 → 2호선 → 호텔: 단계별 사진', "여섯 단계 중 ‘매표소 찾기’=공항 표지(maglev-sign), ‘탑승’=승강장(maglev-pvg), ‘롱양루에서 지하철표’=대합실(longyang-hall), ‘2호선’=2호선 승강장(longyang-metro2). 발권(2번째)과 호텔 가는 길(6번째)에는 사진이 없고 빈 칸도 없음. 사진마다 ‘눈으로 찾을 것’ 한 줄(磁浮 · Maglev), 크게 보면 출처 표시", `${ride.out.join(' ')} · ${ride.look0.slice(0, 40)} · 크게 ${big}`, ride.out.join(' ') === '0:maglev-sign/true 1:- 2:maglev-pvg/true 3:longyang-hall/true 4:longyang-metro2/true 5:-' && ride.look0.includes('磁浮') && big === '사진 4장/true');
+  const menus = {};
+  for (const [id, want] of [['lamb', ['양꼬치:03-l46', '가게 입구:01-l39']], ['crab', ['게살국수 · 섞기 전:05-c9', '게살국수 · 비빈 뒤:06-c10', '가게 입구(59번지):04-c2']], ['ytGrand', ['훙사오러우:12-g51', '마파두부:13-g52', '가게 입구:11-g48']], ['firstTea', ['금목서 아이스티:10-t10', '차와 다과:09-t8', '찻집 입구 안내판:07-t3']]]) {
+    await openShop(page, id); const got = await page.evaluate(() => [...document.querySelectorAll('#body .menu-photo')].map(b => b.querySelector('span').firstChild.textContent + ':' + b.querySelector('img').getAttribute('src').split('/').pop().replace('.webp', '')));
+    const firstBtn = page.locator('#body .menu-photo').first(); await firstBtn.scrollIntoViewIfNeeded(); if (id === 'lamb') await shot(page, 'P2-lamb-menu-photos'); await firstBtn.tap(); await sleep(450);
+    const open = await page.evaluate(() => { const imgs = [...document.querySelectorAll('#body img')].filter(i => /media\/photos\//.test(i.getAttribute('src'))); const cur = document.querySelector('#photoCount, .photo-count'); return (cur ? cur.textContent : '') + '|' + document.getElementById('sheetTitle').textContent; });
+    if (id === 'lamb') await shot(page, 'P2-lamb-menu-photo-open'); await page.tap('#modal [data-act=back]'); await sleep(250); const backTo = await page.textContent('#body h2'); await closeSheet(page);
+    menus[id] = { ok: JSON.stringify(got) === JSON.stringify(want), got: got.join(', '), open, backTo };
+  }
+  const bank = await page.evaluate(() => Object.keys(photoBank).length + '/' + new Set(Object.values(photoBank).map(p => p.file)).size);
+  rec(G, '기존 식당 사진을 메뉴에서 열기(양꼬치·게살국수·라오라오·강남제일다루)', '대표 메뉴 옆 ‘음식 사진’과 ‘찾아가는 길’ 버튼이 지점 사진첩의 같은 파일을 열고, 뒤로 가면 그 지점 상세. 실사진 파일 수는 37장 그대로(새 파일 0)', Object.entries(menus).map(([k, v]) => `${k}: ${v.got} → ${v.open} → ${v.backTo.slice(0, 8)}`).join(' | ') + ' · 사진 ' + bank, Object.values(menus).every(v => v.ok && /사진 \d장/.test(v.open)) && bank === '37/37');
+  const none = {}; for (const id of ['dim', 'fei', 'hotpot']) { await openShop(page, id); none[id] = await page.evaluate(() => document.querySelectorAll('#body .menu-photo, #body .photo-strip, #body [data-act=photos]').length + '/' + document.querySelectorAll('#body img[src=""], #body .photo-empty').length); await closeSheet(page); }
+  rec(G, '사진을 확보하지 못한 지점(점도덕·페이다추·좌정우원)', '사진 버튼도 빈 사진 칸도 없음', JSON.stringify(none), Object.values(none).every(v => v === '0/0'));
+  await tabTo(page, 'home');
+}
+
+/* ══ M. 식당 일곱 그룹 · 스타벅스 정리 · 하이디라오와 예약 안내 · 체인 지점 · 쇼핑리스트 · 관람 동선 ══ */
+async function shopsFlow(page, G, offline) {
+  await setMode(page, 'adult'); await tabTo(page, 'guide'); if (await page.evaluate(() => scope) !== 'food') { await page.tap('.seg [data-id=food]'); await sleep(200); } await page.fill('#query', ''); await sleep(150);
+  const groups = await page.evaluate(() => [...document.querySelectorAll('.food-group')].map(h => { const ids = []; for (let e = h.nextElementSibling; e && e.classList.contains('shop-card'); e = e.nextElementSibling) ids.push(e.dataset.id); return [h.dataset.group, ids]; }));
+  const flat = groups.flatMap(g => g[1]); const dump = groups.find(g => g[0] === '만두·딤섬')[1];
+  await page.evaluate(() => window.scrollTo(0, 0)); await shot(page, 'M1-seven-groups-top'); await shot(page, 'M1-seven-groups-full', true);
+  rec(G, '장소식당 → 식당의 그룹', '만두·딤섬 / 훠궈 / 양꼬치 / 중국 가정식·요리 / 면·한 끼 식사 / 밀크티·차·카페 / 디저트·간식 일곱 제목만, 지점 중복 없음. 만두·딤섬에 점도덕 2곳·남상만두·HOPE KAWEH·양스덤플링·다후춘, 훠궈에 좌정우원·하이디라오 2곳. 스타벅스 3곳·주가각 간식 안내(snack)는 지점 목록에 없음', groups.map(g => g[0] + ' ' + g[1].length).join(' · ') + ' · 만두·딤섬 ' + dump.join(), groups.map(g => g[0]).join('/') === '만두·딤섬/훠궈/양꼬치/중국 가정식·요리/면·한 끼 식사/밀크티·차·카페/디저트·간식' && new Set(flat).size === flat.length && dump.slice().sort().join() === 'dim,dimXtd,hopeKaweh,nanxiang,yang,ytDumpling' && groups[1][1].slice().sort().join() === 'haidilaoBund,haidilaoPeople,hotpot' && !flat.some(i => ['railCoffee', 'xcoffee', 'coffee4', 'snack', 'souvenir'].includes(i)));
+  const q = {}; for (const w of ['성젠', '샤오룽바오', '샤오롱바오', '딤섬', '만두', '자스민', '훠궈', '하이디라오', '해저로', '海底捞']) { await page.fill('#query', w); await sleep(150); q[w] = await page.evaluate(() => [...document.querySelectorAll('#results .shop-card')].map(c => c.dataset.id).join()); }
+  await page.fill('#query', '');
+  rec(G, '식당 검색: 성젠·샤오룽바오·딤섬·만두·자스민·훠궈·하이디라오·해저로·海底捞', '성젠 → 양스덤플링·다후춘 포함, 샤오룽바오/샤오롱바오 → 남상만두·HOPE KAWEH 포함, 딤섬·만두 → 만두·딤섬 여섯 곳, 자스민 → 차지 지점들, 훠궈 → 세 곳, 하이디라오·해저로·海底捞 → 두 지점', JSON.stringify(q), ['yang', 'ytDumpling'].every(i => q['성젠'].split(',').includes(i)) && ['nanxiang', 'hopeKaweh'].every(i => q['샤오룽바오'].split(',').includes(i) && q['샤오롱바오'].split(',').includes(i)) && q['딤섬'].split(',').length >= 6 && q['만두'].split(',').length >= 6 && q['자스민'].split(',').includes('chagee') && q['훠궈'].split(',').sort().join() === 'haidilaoBund,haidilaoPeople,hotpot' && [q['하이디라오'], q['해저로'], q['海底捞']].every(v => v.split(',').sort().join() === 'haidilaoBund,haidilaoPeople'));
+  /* 스타벅스 */
+  const sb = {}; await tabTo(page, 'home');
+  for (const w of ['스타벅스', '星巴克', 'Starbucks']) { await page.fill('#placeQuery', w); await sleep(180); sb['홈 ' + w] = await page.locator('#searchResults .search-hit').count(); } await page.tap('[data-act=searchClear]');
+  await tabTo(page, 'guide'); for (const sc of ['food', 'places']) { await page.tap(`.seg [data-id=${sc}]`); await sleep(150); await page.fill('#query', '스타벅스'); await sleep(150); sb['목록 ' + sc] = await page.locator('#results .listing').count(); await page.fill('#query', ''); }
+  const texts = await page.evaluate(() => { const re = /스타벅스|星巴克|Starbucks/i; const hit = []; for (const id of ['maglev', 'xintiandi', 'tea', 'walk4', 'gov', 'shop']) { mode = 'adult'; showSheet('stop', id); document.querySelectorAll('#body details').forEach(d => { d.open = true; }); if (re.test(document.getElementById('body').textContent)) hit.push('어른 ' + id); mode = 'kid'; showSheet('kid', id); if (re.test(document.getElementById('body').textContent)) hit.push('아이 ' + id); } mode = 'adult'; showSheet('food', 'cafe'); if (re.test(document.getElementById('body').textContent)) hit.push('찻집'); closeModal(); render(); return hit; });
+  rec(G, '스타벅스 추천 정리', "홈·장소식당 검색에서 ‘스타벅스’·‘星巴克’·‘Starbucks’ 결과 0곳. 자기부상열차·신천지·주가각 찻집·마지막 날 산책·청사·기념품 일정의 어른용 상세와 아이용 카드에 관련 문장이 없음", JSON.stringify(sb) + ' · 남은 문장 ' + (texts.join(',') || '없음'), Object.values(sb).every(v => v === 0) && texts.length === 0);
+  /* 하이디라오와 예약 안내 네 가지 */
+  const book = async id => { await openShop(page, id); const r = await page.evaluate(() => { const b = document.getElementById('body'), k = b.querySelector('.booking'); const pos = s => { const e = b.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + document.getElementById('modal').scrollTop) : -1; }; return { h2: b.querySelector('h2').textContent, name: (b.querySelector('[data-act=copyName]') || { dataset: {} }).dataset.id, addr: (b.querySelector('[data-act=copyAddr]') || { dataset: {} }).dataset.id || '', icon: ((b.querySelector('img.shop-icon') || {}).src || '').split('/').pop(), mode: k ? k.dataset.book : '', label: k ? (k.querySelector('h3, summary') || {}).textContent : '', steps: k ? k.querySelectorAll('.book-steps li').length : 0, text: k ? k.textContent : '', offline: !!document.getElementById('bookOffline'), order: [pos('.place-copy'), pos('.booking'), pos('.dish, .menuItem, .review-box, #ateBox')], dishes: b.querySelectorAll('.dish').length }; }); return r; };
+  const hp = await book('haidilaoPeople'); await page.locator('#body .booking').scrollIntoViewIfNeeded(); await shot(page, offline ? 'M2-haidilao-booking-offline' : 'M2-haidilao-booking'); await page.tap('#body [data-act=copyName]'); await sleep(200); const c1 = await page.evaluate(() => navigator.clipboard.readText()); await page.tap('#body [data-act=copyAddr]'); await sleep(200); const c2 = await page.evaluate(() => navigator.clipboard.readText()); await closeSheet(page);
+  const hb = await book('haidilaoBund'); await closeSheet(page); const lb = await book('lamb'); await page.locator('#body .booking').scrollIntoViewIfNeeded(); await shot(page, offline ? 'M2-lamb-queue-offline' : 'M2-lamb-queue'); await closeSheet(page); const ht = await book('hotpot'); const htDraft = await page.evaluate(() => food.hotpot[3].length + '/' + document.querySelectorAll('#body .dish').length); await closeSheet(page); const cg = await book('chagee'); await closeSheet(page);
+  rec(G, '하이디라오 인민광장점 카드', "복사값 海底捞火锅(人民广场店) / 上海市黄浦区南京东路830号第一百货商业中心B馆五楼, 훠궈 그림, 순서는 주소 복사 → 예약·줄서기 → 후기·기록, 확인되지 않은 메뉴는 수량 주문에 넣지 않음(주문 행 0)", `${hp.h2} · ${c1} / ${c2} · ${hp.icon} · 위치 ${hp.order.join(' < ')} · 주문 행 ${hp.dishes}`, hp.h2 === '하이디라오 인민광장점' && c1 === '海底捞火锅(人民广场店)' && c2 === '上海市黄浦区南京东路830号第一百货商业中心B馆五楼' && hp.icon === 'food-hotpot.webp' && hp.order[0] >= 0 && hp.order[1] > hp.order[0] && hp.dishes === 0);
+  rec(G, `예약 안내 네 가지${offline ? '(비행기 모드)' : ''}`, `인민광장점 = ‘예약 시간 확인’(앱에서 찾는 순서 4단계·지점명 복사·전화, 7인·인증 미확인 안내), 헌지우이첸 = ‘당일 대기표 확인’(위챗에서 줄서기, 입장 시각을 약속하지 않음), 좌정우원·와이탄점 = ‘현장에서 문의’(앱 예약은 확인하지 못함), 차지(음료) = 안내 없음. ${offline ? '오프라인이라 ‘예약하려면 인터넷을 연결해 주세요’가 보이고 순서·전화·문장은 그대로' : '온라인에서는 오프라인 안내가 없음'}`, `인민광장 ${hp.mode}/${hp.label}/${hp.steps}단계/오프라인 안내 ${hp.offline} · 양꼬치 ${lb.mode}/${lb.label}/${lb.steps}단계/${lb.offline} · 좌정우원 ${ht.mode}/${ht.label} · 와이탄 ${hb.mode} · 차지 "${cg.mode}"`, hp.mode === 'reserve' && hp.label.includes('예약 시간 확인') && hp.steps === 4 && hp.text.includes('021-63617188') && hp.text.includes('확인하지 못했어요') && hp.text.includes('我们一共七位，包括小朋友。请问可以提前订位吗？') && lb.mode === 'queue' && lb.label.includes('당일 대기표 확인') && lb.text.includes('위챗에서 줄서기') && lb.text.includes('약속하는 것이 아니에요') && lb.text.includes('请问可以取号排队吗？') && ht.mode === 'ask' && ht.label.includes('현장에서 문의') && ht.text.includes('확인하지 못했어요') && hb.mode === 'ask' && cg.mode === '' && hp.offline === !!offline && lb.offline === !!offline);
+  rec(G, '좌정우원(3일차 확정 점심)', '기존 주문 메뉴와 수량 화면 그대로, 훠궈 그림', `${ht.h2} · 메뉴 ${htDraft} · ${ht.icon}`, ht.h2.startsWith('좌정우원') && htDraft.split('/')[0] === htDraft.split('/')[1] && Number(htDraft.split('/')[0]) >= 3 && ht.icon === 'food-hotpot.webp');
+  /* 체인 지점 */
+  const stopBrand = async (d, id) => { await closeSheet(page); await tabTo(page, 'home'); await page.tap(`#dates [data-id="${d}"]`); await sleep(150); const sel = `.rm-stop[data-id=${id}], .rm-chip[data-id=${id}]`; await page.locator(sel).first().scrollIntoViewIfNeeded(); await page.locator(sel).first().tap(); await page.waitForSelector('#modal[open]'); await sleep(200); const r = await page.evaluate(() => { const s = document.querySelector('#body .brand-here[data-brand-stop]'); if (!s) return { here: '', later: '' }; const d = s.querySelector('.brand-later'); if (d) d.open = true; return { here: [...s.querySelectorAll(':scope > .listing')].map(x => x.dataset.id).join(), later: d ? [...d.querySelectorAll('.listing')].map(x => x.dataset.id + '@' + x.querySelector('.muted').textContent.slice(0, 5)).join() : '' }; }); return r; };
+  const b1 = await stopBrand(0, 'lunch1'); await page.locator('#body .brand-here').scrollIntoViewIfNeeded(); await shot(page, offline ? 'M3-lunch1-brand-branches-offline' : 'M3-lunch1-brand-branches'); const b2 = await stopBrand(0, 'nanjing'), b3 = await stopBrand(1, 'yuyuan'), b4 = await stopBrand(2, 'tian'), b5 = await stopBrand(2, 'hotpot'), b6 = await stopBrand(3, 'walk4'); await closeSheet(page);
+  rec(G, '일정 상세의 ‘여기서 들를 수 있는 매장’과 ‘우리 일정의 다른 지점’', "정대광장: 칭즈·홀리랜드·차지(3층), 놓쳤다면 칭즈는 12.26 난징동루 → 12.27 예원 → 12.28 티엔즈팡 1·3·4호점, 홀리랜드는 12.28 일월광중심. 난징동루: 칭즈 난징동루점·차지 2곳·하이디라오 2곳. 예원: 칭즈 예원점·차지 예원점. 티엔즈팡: 칭즈 세 지점. 일월광중심: 홀리랜드 일월광점. 4일차 아침 산책에는 표시하지 않음", `정대광장 ${b1.here} → ${b1.later} · 난징동루 ${b2.here} · 예원 ${b3.here} · 티엔즈팡 ${b4.here} · 일월광 ${b5.here} · 4일차 "${b6.here}"`, b1.here === 'qzZhengda,holiZhengda,chageeZhengda' && b1.later.startsWith('qzNanjing@12.26,qzYuyuan@12.27,qzTian1@12.28,qzTian3@12.28,qzTian4@12.28,holiRiyue@12.28') && b2.here.split(',').sort().join() === 'chagee,chageeDept,haidilaoBund,haidilaoPeople,qzNanjing' && b3.here === 'qzYuyuan,chageeYuyuan' && b4.here === 'qzTian1,qzTian3,qzTian4' && b5.here === 'holiRiyue' && b6.here === '');
+  await tabTo(page, 'home'); const bs = {};
+  for (const w of ['칭즈', '칭츠', 'Qingzhi', '핸드크림', '护手霜', '홀리랜드', 'Holiland', '好利来', '수건케이크', '毛巾卷']) { await page.fill('#placeQuery', w); await sleep(180); bs[w] = await page.evaluate(() => [...document.querySelectorAll('#searchResults .search-hit')].map(h => h.dataset.key.replace('shop:', '')).filter(k => /^qz|^holi/.test(k)).sort().join()); }
+  const addrs = await page.evaluate(() => ['qzZhengda', 'qzNanjing', 'qzYuyuan', 'qzTian1', 'qzTian3', 'qzTian4', 'holiZhengda', 'holiRiyue'].map(id => { showSheet('near', id); const b = document.getElementById('body'); return b.querySelector('[data-act=copyName]').dataset.id + '|' + b.querySelector('[data-act=copyAddr]').dataset.id; })); await page.evaluate(() => closeModal());
+  await page.fill('#placeQuery', '수건케이크'); await sleep(200); await page.tap('.search-hit[data-key="shop:holiRiyue"]'); await page.waitForSelector('#modal[open]'); await sleep(200); const holi = await page.evaluate(() => { const b = document.getElementById('body'); return { phrase: (b.querySelector('.brand-here .phrase-cn') || {}).textContent, other: [...b.querySelectorAll('.brand-here .listing')].map(x => x.dataset.id).join(), when: b.querySelector('.brand-when').textContent, src: [...b.querySelectorAll('a')].filter(a => /mystory0288/.test(a.href)).length }; }); await closeSheet(page);
+  await page.fill('#placeQuery', '홀리랜드'); await sleep(200); await page.tap('.search-hit[data-key="shop:holiZhengda"]'); await page.waitForSelector('#modal[open]'); await sleep(200); const holiZ = await page.evaluate(() => [...document.querySelectorAll('#body a')].filter(a => /mystory0288/.test(a.href)).length + '/' + document.getElementById('body').textContent.includes('매장에 물어봐요')); await closeSheet(page); await page.tap('[data-act=searchClear]');
+  rec(G, '브랜드 검색과 지점 상세', '칭즈·칭츠·Qingzhi·핸드크림·护手霜 → 여섯 지점, 홀리랜드·Holiland·好利来·수건케이크·毛巾卷 → 두 지점. 여덟 지점의 장소명·주소 복사값이 서로 다름. 일월광점 상세에 请问今天有毛巾卷吗？와 다른 지점(정대광장점), 구매 후기 출처는 일월광점에만(정대광장점은 ‘매장에 물어봐요’)', `${JSON.stringify(bs)} · 서로 다른 복사값 ${new Set(addrs).size}/8 · ${JSON.stringify(holi)} · 정대광장점 후기 링크/문구 ${holiZ}`, ['칭즈', '칭츠', 'Qingzhi', '핸드크림', '护手霜'].every(w => bs[w] === 'qzNanjing,qzTian1,qzTian3,qzTian4,qzYuyuan,qzZhengda') && ['홀리랜드', 'Holiland', '好利来', '수건케이크', '毛巾卷'].every(w => bs[w] === 'holiRiyue,holiZhengda') && new Set(addrs).size === 8 && addrs[0] === '青稚护手霜(上海正大广场店)|上海市浦东新区陆家嘴西路168号1幢正大广场03F-L40号' && addrs[4] === '青稚护手霜(上海田子坊三店)|上海市黄浦区泰康路248号44号' && addrs[7] === '好利来(日月光店)|上海市黄浦区徐家汇路618号日月光中心商场1F-XJH05-06' && holi.phrase === '请问今天有毛巾卷吗？' && holi.other === 'holiZhengda' && holi.when.includes('12.28') && holi.src === 1 && holiZ === '0/true');
+  /* 따룬파와 쇼핑리스트 */
+  await page.evaluate(() => localStorage.removeItem('shTripBought')); const ls = {};
+  for (const w of ['따룬파', '다룬파', 'RT-Mart', '大润发', '다바이투', '大白兔', '왕왕', '旺旺', '삼지송서', '三只松鼠', '피스타치오', '开心果']) { await page.fill('#placeQuery', w); await sleep(180); ls[w] = await page.evaluate(() => [...document.querySelectorAll('#searchResults .search-hit')].map(h => h.dataset.key).filter(k => k === 'shop:rtmart' || k === 'list:shopping').sort().join()); }
+  await page.fill('#placeQuery', '다바이투'); await sleep(200); await page.tap('.search-hit[data-key="list:shopping"]'); await page.waitForSelector('#body .buy-item'); await sleep(200);
+  const items = await page.evaluate(() => [...document.querySelectorAll('#body .buy-item')].map(i => i.querySelector('.buy-rank').textContent + ':' + i.querySelector('.buy-name b').textContent + ':' + i.querySelector('.buy-name span').textContent));
+  await shot(page, offline ? 'M4-shopping-list-offline' : 'M4-shopping-list'); await page.tap('#body .buy-item[data-buy=wangwang] .buy-name'); await page.waitForSelector('#body .bigword'); await sleep(250); const bigw = await page.textContent('#body .bigword'); const clip = await page.evaluate(() => navigator.clipboard.readText()); await shot(page, offline ? 'M4-shopping-bigword-offline' : 'M4-shopping-bigword'); await page.tap('#modal [data-act=back]'); await page.waitForSelector('#body .buy-item'); await sleep(200);
+  await page.locator('#body .buy-item[data-buy=dabaitu] input[data-bought]').check(); await sleep(150); await page.locator('#body .buy-item[data-buy=squirrels] input[data-bought]').scrollIntoViewIfNeeded(); await page.locator('#body .buy-item[data-buy=squirrels] input[data-bought]').check(); await sleep(150); const phrase = await page.evaluate(() => [...document.querySelectorAll('#body .phrase-cn')].map(p => p.textContent).filter(t => /大白兔|独立小包装/.test(t)).join(' | '));
+  await page.reload(); await page.waitForSelector('#body .buy-item'); await sleep(250); const kept = await page.evaluate(() => [...document.querySelectorAll('#body input[data-bought]')].filter(i => i.checked).map(i => i.dataset.bought).join()); await closeSheet(page); await page.tap('[data-act=searchClear]').catch(() => {});
+  await tabTo(page, 'guide'); await page.tap('.seg [data-id=places]'); await sleep(200); await page.fill('#query', ''); await sleep(150); const extras = await page.evaluate(() => [...document.querySelectorAll('.place-extra')].map(h => { const ids = []; for (let e = h.nextElementSibling; e && e.classList.contains('listing') && !e.classList.contains('place-extra'); e = e.nextElementSibling) ids.push(e.dataset.act === 'shoplist' ? 'LIST' : e.dataset.id); return h.dataset.extra + '=' + ids.join(); }));
+  await page.locator('.place-extra').first().scrollIntoViewIfNeeded(); await page.evaluate(() => window.scrollBy(0, -70)); await shot(page, 'M5-places-shopping-section');
+  await page.locator('#results .listing[data-id=rtmart]').tap(); await page.waitForSelector('#modal[open]'); await sleep(200); const rt = await page.evaluate(() => { const b = document.getElementById('body'); return b.querySelector('[data-act=copyName]').dataset.id + '|' + b.querySelector('[data-act=copyAddr]').dataset.id + '|' + b.textContent.includes('따로 시간을 내서'); }); await page.locator('#body [data-act=shoplist]').tap(); await page.waitForSelector('#body .buy-item'); await sleep(200); const kept2 = await page.evaluate(() => [...document.querySelectorAll('#body input[data-bought]')].filter(i => i.checked).map(i => i.dataset.bought).join()); await closeSheet(page);
+  const others = await page.evaluate(() => localStorage.getItem('shTripAte') + '/' + Object.keys(localStorage).filter(k => k.startsWith('shMealDraft:')).length);
+  await page.evaluate(() => localStorage.removeItem('shTripBought'));
+  rec(G, `따룬파와 쇼핑리스트${offline ? '(비행기 모드)' : ''}`, "‘따룬파·다룬파·RT-Mart·大润发’ → 마트 지점과 쇼핑리스트, 상품명 검색 → 쇼핑리스트. 순서는 ① 다바이투 大白兔奶糖 ② 왕왕 설병 旺旺雪饼 ③ 삼지송서 三只松鼠, 자스민차는 ‘취향’. 이름을 누르면 큰 한자(旺旺雪饼)가 뜨고 바로 복사, ‘샀어요’ 2개가 새로고침과 마트 카드에서 연 목록에도 이어짐. 마트 복사값 大润发(平型关店) / 上海市静安区俞泾港路11号B1层, ‘따로 시간을 내서 갈 곳’. 장소 탭에 쇼핑·마트·기념품(목록·마트·칭즈 6곳)과 전시·미술관(푸둥미술관)", `${JSON.stringify(ls)} · ${items.join(' / ')} · 큰 글씨 ${bigw} 복사 ${clip} · 문장 ${phrase} · 새로고침 뒤 ${kept} · 마트에서 연 목록 ${kept2} · ${rt} · ${extras.join(' ; ')} · 먹은 기록/주문 ${others}`, ['따룬파', '다룬파', 'RT-Mart', '大润发'].every(w => ls[w] === 'list:shopping,shop:rtmart') && ['다바이투', '大白兔', '왕왕', '旺旺', '삼지송서', '三只松鼠', '피스타치오', '开心果'].every(w => ls[w].includes('list:shopping')) && items.join('/') === '1:다바이투 크리미 캔디:大白兔奶糖/2:왕왕 설병:旺旺雪饼/3:삼지송서 견과류:三只松鼠/취향:자스민차:茉莉花茶' && bigw === '旺旺雪饼' && clip === '旺旺雪饼' && phrase.includes('请问，大白兔奶糖在哪儿？') && phrase.includes('请问，有独立小包装的吗？') && kept === 'dabaitu,squirrels' && kept2 === kept && rt === '大润发(平型关店)|上海市静安区俞泾港路11号B1层|true' && extras[0] === '쇼핑·마트·기념품=LIST,rtmart,qzZhengda,qzNanjing,qzYuyuan,qzTian1,qzTian3,qzTian4' && extras[1].endsWith('=ytMuseum'));
+  /* 관람 동선: 동방명주 · 미술관 · 다음 일정 */
+  await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150); await page.locator('.rm-stop[data-id=pearl]').scrollIntoViewIfNeeded(); await page.tap('.rm-stop[data-id=pearl]'); await page.waitForSelector('#modal[open]'); await sleep(200);
+  const pearl = await page.evaluate(() => { const b = document.getElementById('body'); b.querySelectorAll('details').forEach(d => { d.open = true; }); const h = t => [...b.querySelectorAll('h3')].find(x => x.textContent === t); const after = t => { const o = []; for (let e = h(t) && h(t).nextElementSibling; e && e.tagName !== 'H3'; e = e.nextElementSibling) if (e.classList.contains('near-shop')) o.push(e.querySelector('strong').textContent); return o.join(); }; const see = h('여기서 볼 것'); return { first: see ? see.nextElementSibling.querySelector('li').textContent.slice(0, 40) : '', walk: after('걸어서 들를 곳'), later: after('따로 시간을 내서 갈 곳'), museum: /푸둥미술관|浦东美术馆/.test(b.textContent), next: (document.getElementById('nextStop') || {}).textContent, note: (b.querySelector('.walk-note') || {}).textContent }; });
+  await page.evaluate(() => { [...document.querySelectorAll('#body h3')].find(x => x.textContent === '여기서 볼 것').scrollIntoView(); }); await sleep(150); await shot(page, offline ? 'M6-pearl-see-walk-later-offline' : 'M6-pearl-see-walk-later'); await closeSheet(page);
+  await page.fill('#placeQuery', '푸둥미술관'); await sleep(200); await page.tap('.search-hit[data-key="shop:ytMuseum"]'); await page.waitForSelector('#modal[open]'); await sleep(200); const mus = await page.evaluate(() => { const b = document.getElementById('body'); b.querySelectorAll('details').forEach(d => { d.open = true; }); return b.querySelector('.copy-name').textContent + '|' + b.querySelector('.copy-addr').textContent + '|' + [...b.querySelectorAll('a')].filter(a => /youtu/.test(a.href)).length + '|' + b.querySelector('.kicker').textContent; }); await closeSheet(page); await page.tap('[data-act=searchClear]');
+  const nexts = await page.evaluate(() => ['bund', 'bridge', 'gov', 'zooland', 'walk4'].map(id => { showSheet('stop', id); const n = document.getElementById('nextStop'); return id + '→' + (n ? n.querySelector('b').textContent : '없음'); }).join(' | ')); await page.evaluate(() => closeModal());
+  await page.tap('#dates [data-id="2"]'); await sleep(150); await page.locator('.rm-stop[data-id=zooland]').scrollIntoViewIfNeeded(); await page.tap('.rm-stop[data-id=zooland]'); await page.waitForSelector('#modal[open]'); await sleep(200); await page.evaluate(() => { const h = [...document.querySelectorAll('#body h3')].find(x => /볼 것|포인트|탈 때/.test(x.textContent)); if (h) h.scrollIntoView(); }); await shot(page, 'M6-zootopia-detail'); await closeSheet(page); await page.tap('#dates [data-id="0"]');
+  rec(G, '동방명주 상세와 푸둥미술관', "‘여기서 볼 것’ 첫 줄이 탑 아래 도시역사발전진열관, 푸둥미술관은 이 화면 어디에도 없음, 디즈니 스토어는 ‘따로 시간을 내서 갈 곳’, 다음 일정은 52층 서점. 미술관은 검색으로 열면 한자·주소(浦东美术馆 / 上海市浦东新区滨江大道2777号)와 영상 출처, ‘따로 시간을 내서 갈 곳’ 표시", `${JSON.stringify(pearl)} · ${mus}`, pearl.first.includes('도시역사발전진열관') && !pearl.museum && pearl.later.includes('디즈니 스토어') && !pearl.walk.includes('디즈니 스토어') && /상하이타워/.test(pearl.next) && pearl.note.includes('확인하지 못했어요') && mus.startsWith('浦东美术馆|上海市浦东新区滨江大道2777号|') && Number(mus.split('|')[2]) >= 1 && mus.includes('따로 시간을 내서 갈 곳'));
+  rec(G, '관광지 상세의 ‘다음 일정’ 한 줄', '와이탄 → 와이탄 저녁 식사, 방생교 → 주가각 강변 점심, 임시정부 청사 → 신천지, 핫 퍼슈트 → 주토피아 거리, 4일차 산책 → 기념품', nexts, /bund→\S+ 와이탄 저녁 식사/.test(nexts) && /bridge→\S+ 주가각 강변 점심/.test(nexts) && /gov→\S+ 신천지/.test(nexts) && /zooland→\S+ 주토피아 거리/.test(nexts) && /walk4→\S+ 난징동루 · 기념품/.test(nexts));
+  await tabTo(page, 'home');
+}
+
 /* ── 공통: 오프라인에서 핵심 자료가 열리는지 ── */
 async function coreWorks(page) {
   const out = {};
@@ -1045,7 +1263,7 @@ async function coreWorks(page) {
   out.icons = [];
   for (let d = 0; d < 4; d++) { await page.tap(`#dates [data-id="${d}"]`); await sleep(200); out.icons.push(await page.evaluate(async () => { const a = [...document.querySelectorAll('#routeMap img.rm-custom, .cover-btn img')]; await Promise.all(a.map(i => i.decode().catch(() => {}))); return a.filter(i => i.naturalWidth > 0).length + '/' + a.length; })); }
   await page.tap('#dates [data-id="0"]'); await sleep(150);
-  out.assets = await page.evaluate(async () => { const list = [...Object.values(shopIconFiles), ...Object.values(artBank).map(a => a.file), 'media/art/route-paper.webp', 'media/icons/home-adult-notebook.webp', 'media/icons/home-kids-sketchbook.webp', ...Object.values(photoBank).map(p => p.file)]; const uniq = [...new Set(list)]; let ok = 0; for (const f of uniq) { try { const r = await fetch(f); if (r.ok) { await createImageBitmap(await r.blob()); ok++; } } catch {} } return ok + '/' + uniq.length; });
+  out.assets = await page.evaluate(async () => { const list = [...Object.values(shopIconFiles), ...Object.values(artBank).map(a => a.file), 'media/icons/home-adult-notebook.webp', 'media/icons/home-kids-sketchbook.webp', ...Object.values(photoBank).map(p => p.file)]; const uniq = [...new Set(list)]; let ok = 0; for (const f of uniq) { try { const r = await fetch(f); if (r.ok) { await createImageBitmap(await r.blob()); ok++; } } catch {} } return ok + '/' + uniq.length; });
   return out;
 }
 
@@ -1061,7 +1279,7 @@ async function scenarioA() {
   const seen = new Set();
   for (const t0 = Date.now(); Date.now() - t0 < 40000;) { seen.add((await pill(page)).replace(/\d+ \/ \d+/, 'n / N')); if (await state(page) === 'ready') break; await sleep(25); }
   /* 개발 중 일부 묶음만 빠르게 돌리기: SH_ONLY=L,S node tools/e2e-test.js (최종 결과에는 쓰지 않아요) */
-  if (ONLY) { const run = { T: () => tabsFlow(page, 'T', true), G: () => guideFlow(page, 'G'), I: () => artFlow(page, 'I'), K: () => kidFlow(page, 'K (온라인)'), V: () => videoFlow(page, 'V (온라인)'), R: () => reviewFlow(page, 'R (온라인)'), F: () => restoreFlow(page, 'F'), L: () => bigTextFlow(ctx, 'L'), S: () => speechFlow(ctx, 'S (온라인)') }; for (const k of ONLY) if (run[k]) await run[k](); await ctx.close(); await stopServer(); return; }
+  if (ONLY) { const run = { T: () => tabsFlow(page, 'T', true), G: () => guideFlow(page, 'G'), B: () => dedupeFlow(page, 'B (온라인)'), C: () => mapArtFlow(page, 'C'), D: () => hotelButtonFlow(page, 'D'), E: () => notesFlow(page, 'E'), P: () => photoLinkFlow(page, 'P'), M: () => shopsFlow(page, 'M'), X: () => exportFlow(page, 'X'), I: () => artFlow(page, 'I'), K: () => kidFlow(page, 'K (온라인)'), V: () => videoFlow(page, 'V (온라인)'), R: () => reviewFlow(page, 'R (온라인)'), F: () => restoreFlow(page, 'F'), L: () => bigTextFlow(ctx, 'L'), S: () => speechFlow(ctx, 'S (온라인)') }; for (const k of ONLY) if (run[k]) await run[k](); await ctx.close(); await stopServer(); return; }
   await tabsFlow(page, 'T. 하단 다섯 탭과 홈 (온라인)', true);
   let p = await panel(page);
   rec(G, '새 프로필로 처음 열기(온라인)', `진행 표시 후 '오프라인 준비 완료', ${N} / ${N}, 버전 ${PRE.version}, 하단 상태와 설정 패널이 같은 판정`, `${[...seen].join(' → ')} · ${p.count} · ${p.active} · 하단 ${await pill(page)}`, p.title === '오프라인 준비 완료' && p.count === `${N} / ${N}` && p.active === PRE.version && await pill(page) === p.title);
@@ -1071,10 +1289,16 @@ async function scenarioA() {
   await artFlow(page, 'I. 그림 배치 (온라인)');
   await kidFlow(page, 'K. 아이용 (온라인)');
   await hotelFlow(page, 'H. 호텔 바우처 두 객실 (온라인)', 'clean');
+  await dedupeFlow(page, 'B. 식당 후기·출처는 한 번만 (온라인)');
+  await mapArtFlow(page, 'C. 날짜별 그림 지도 배경 (온라인)');
+  await hotelButtonFlow(page, 'D. 호텔 상세의 밀크티 버튼 (온라인)');
+  await photoLinkFlow(page, 'P. 음식·교통 사진 연결 (온라인)');
+  await shopsFlow(page, 'M. 식당 그룹·예약·체인·쇼핑·관람 동선 (온라인)');
   await videoFlow(page, 'V. 영상 추천·양꼬치 (온라인, 새 화면 경로)');
   await reviewFlow(page, 'R. 한국어 후기 표시 (온라인, 새 화면 경로)');
   await restoreFlow(page, 'F. 일정·검색·사진·메모 회귀 (온라인, 새 화면 경로)');
   await exportFlow(page, 'X. 시각 수정과 내보내기 (온라인)');
+  await notesFlow(page, 'E. 일정별 내 메모 (온라인)');
   await orderFlow(page, 'O. 복사·주문·식사 기록 (온라인)');
   await nameFlow(ctx, 'N. 이름 인사와 첫 날짜 (온라인, 기기 시각 모의)');
   await bigTextFlow(ctx, 'L. 큰 글씨·좁은 화면·낮은 화면 (온라인, 에뮬레이션)');
@@ -1096,7 +1320,7 @@ async function scenarioA() {
   rec(G, '오프라인: 설정의 오프라인 저장', `'오프라인 준비 완료' ${N} / ${N} · ${PRE.version}`, `${p.title} · ${p.count} · ${p.active}`, p.title === '오프라인 준비 완료' && p.count === `${N} / ${N}` && p.active === PRE.version);
   const core = await coreWorks(page);
   rec(G, '오프라인: 계획표 지도·핀 그림·표지', 'map2.webp:946, map3.webp:1292 · 날짜별 그림 전부 로드', core.maps.join(', ') + ' · ' + core.icons.join(', '), core.maps.join() === 'map2.webp:946,map3.webp:1292' && core.icons.every(i => i.split('/')[0] === i.split('/')[1] && Number(i.split('/')[0]) >= 6));
-  rec(G, '오프라인: 음식 그림·삽화·종이·모드 그림·실사진 37장', '모든 파일이 이미지로 열림', core.assets, core.assets.split('/')[0] === core.assets.split('/')[1] && Number(core.assets.split('/')[1]) >= 57);
+  rec(G, '오프라인: 음식 그림·삽화·종이·모드 그림·실사진 37장', '모든 파일이 이미지로 열림', core.assets, core.assets.split('/')[0] === core.assets.split('/')[1] && Number(core.assets.split('/')[1]) >= 56);
   const hashOff = await hashesOf(page);
   rec(G, '오프라인: 저장한 호텔 PDF 4개', '온라인에서 저장한 해시와 동일, 시험 원본 4개의 SHA-256과 일치', hashOff.map(h => h.slice(0, 22)).join(', '), JSON.stringify(hashOff) === JSON.stringify(hashOnline) && HOTEL_FILES.every(f => hashOff.includes(f[0] + ':' + HOTEL_HASH[f[0]])) && hashOff.length === 4);
   { const pr = await ctx.newPage(); await pr.addInitScript(() => { navigator.serviceWorker.register = () => Promise.reject(new Error('등록 차단(시험)')); });
@@ -1109,6 +1333,12 @@ async function scenarioA() {
   await guideFlow(page, 'G. 장소식당 (오프라인)');
   await kidFlow(page, 'K. 아이용 (오프라인)');
   await orderFlow(page, 'O. 복사·주문·식사 기록 (오프라인)');
+  await dedupeFlow(page, 'B. 식당 후기·출처는 한 번만 (오프라인)');
+  await mapArtFlow(page, 'C. 날짜별 그림 지도 배경 (오프라인)');
+  await hotelButtonFlow(page, 'D. 호텔 상세의 밀크티 버튼 (오프라인)');
+  await photoLinkFlow(page, 'P. 음식·교통 사진 연결 (오프라인)');
+  await shopsFlow(page, 'M. 식당 그룹·예약·체인·쇼핑·관람 동선 (오프라인)', true);
+  await notesFlow(page, 'E. 일정별 내 메모 (오프라인)', true);
   await videoFlow(page, 'V. 영상 추천·양꼬치 (오프라인, 새 화면 경로)');
   await reviewFlow(page, 'R. 한국어 후기 표시 (오프라인, 새 화면 경로)');
   await restoreFlow(page, 'F. 일정·검색·사진·메모 회귀 (오프라인, 새 화면 경로)');
@@ -1145,6 +1375,9 @@ async function scenarioBC() {
   rec(G, "서버가 503인 동안 '자료 내려받기'", `${N - 1} / ${N}에서 재시도 가능한 실패`, `${p.title} · ${p.count} · ${p.error}`, p.title.includes('준비 필요') && p.count === `${N - 1} / ${N}` && p.error.includes('503'));
   faults = {}; await tapGet(page, 2); await waitState(page, ['ready']); p = await panel(page);
   rec(G, "서버 정상화 후 '자료 내려받기'", `오프라인 준비 완료 ${N} / ${N}`, `${p.title} · ${p.count}`, p.title === '오프라인 준비 완료' && p.count === `${N} / ${N}`);
+  /* 이 빌드에서 저장한 메모·쇼핑 체크가 다음 빌드로 올라간 뒤에도 남는지 보려고 미리 적어 둬요 */
+  await page.evaluate(() => { noteWrite([{ id: 'keep1', stop: 'lunch1', text: '업데이트 뒤에도 남을 메모\n第二行 好利来', shop: '好利来', addr: '', updated: '2026-12-01T00:00:00.000Z' }, { id: 'keep2', stop: 'home1', text: '체크인 메모', shop: '', addr: '', updated: '2026-12-01T00:00:00.000Z' }]); localStorage.setItem('shTripBought', JSON.stringify({ dabaitu: 1 })); });
+  const keptBefore = await page.evaluate(() => localStorage.getItem('shTripNotes') + '|' + localStorage.getItem('shTripBought'));
   await quit(ctx, page, profile); await stopServer();
 
   G = 'B. 업데이트에서 음성 파일 대신 오류 페이지';
@@ -1163,6 +1396,10 @@ async function scenarioBC() {
   faults = {}; await panel(page); await tapGet(page); await waitState(page, ['ready-reload', 'ready'], 40000);
   p = await panel(page);
   rec(G, "서버 정상화 후 '자료 내려받기'", `새 버전 ${PRE2.version} 검증 완료, 다시 열기 안내`, `${p.title} · 사용 중 ${p.active} · 다시 열기 버튼 ${await page.locator('#setOfflineBox [data-act=reload]').count()}`, p.active === PRE2.version && p.title.includes('준비 완료') && await page.locator('#setOfflineBox [data-act=reload]').count() === 1);
+  await page.reload(); await page.waitForSelector('#nav button'); await waitState(page, ['ready']).catch(() => {}); await sleep(400);
+  const keptAfter = await page.evaluate(() => ({ v: offline.active && offline.active.version, data: localStorage.getItem('shTripNotes') + '|' + localStorage.getItem('shTripBought') }));
+  await tabTo(page, 'plan'); const badge = await page.evaluate(() => (document.querySelector('.stop[data-id=lunch1] .memo-badge') || {}).textContent || '');
+  rec(G, '이 빌드에서 저장한 메모·쇼핑 체크 → 시험용 다음 빌드로 업데이트 후', `다음 빌드 ${PRE2.version}에서 메모 2개(줄바꿈·한자 포함)와 ‘샀어요’ 1개가 그대로, 시간표에 ‘메모 1개’`, `${keptAfter.v} · ${keptAfter.data === keptBefore ? '전후 동일' : '달라짐'} · ${badge}`, keptAfter.v === PRE2.version && keptAfter.data === keptBefore && badge === '메모 1개');
   await ctx.close(); await stopServer();
 }
 
@@ -1176,10 +1413,10 @@ async function scenarioUpgrade(fromDir, label, faultFile) {
   await page.goto(URL0); await waitState(page, ['ready']);
   /* 이전 버전의 기능으로 저장: 예시 바우처 2개, 호텔 칸에 PDF 1개(객실 정보 없음), 시각 수정, 주문 수량, 먹은 기록 */
   await page.evaluate(async () => { await addSampleVouchers(); const pdf = new Blob(['%PDF-1.4\n% hotel file saved by an older version (test)\n'], { type: 'application/pdf' }); await dbWrite(st => st.put({ id: 'old-hotel-file', slot: 'hotel', name: '이전 버전에서 넣은 호텔.pdf', type: 'application/pdf', blob: pdf })); timeEdits.pearl = '14:27'; localStorage.setItem('shTripTimes', JSON.stringify(timeEdits)); localStorage.setItem('shMealDraft:weishui', JSON.stringify({ quantities: { '油爆河虾': 2, '米饭': 1 }, requests: [] })); if (typeof ateSave === 'function') ateSave([{ day: 0, shop: 'ytDumpling', item: 'pork-shengjian' }]); localStorage.setItem('shTripMode', 'kid'); });
-  const snap = () => page.evaluate(async () => { await readFiles(); const out = []; for (const f of files) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await f.blob.arrayBuffer())); out.push(f.slot + ':' + f.type.split('/')[1] + ':' + f.blob.size + ':' + [...d].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('')); } return out.sort().join(',') + ' · ' + localStorage.getItem('shTripTimes') + ' · ' + localStorage.getItem('shMealDraft:weishui') + ' · ' + localStorage.getItem('shTripAte'); });
+  const snap = () => page.evaluate(async () => { await readFiles(); const out = []; for (const f of files) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await f.blob.arrayBuffer())); out.push(f.slot + ':' + f.type.split('/')[1] + ':' + f.blob.size + ':' + [...d].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('')); } return out.sort().join(',') + ' · ' + localStorage.getItem('shTripTimes') + ' · ' + localStorage.getItem('shMealDraft:weishui') + ' · ' + localStorage.getItem('shTripAte') + ' · ' + localStorage.getItem('shTripNames'); });
   const before = await snap();
   root = APP; faults = { [faultFile]: 'html200' }; await page.reload(); await sleep(2500);
-  const mid = await page.evaluate(() => ({ state: offlineState(), active: offline.active && offline.active.version, isNew: typeof kidShowPhoto === 'function' })); const midSnap = await snap();
+  const mid = await page.evaluate(() => ({ state: offlineState(), active: offline.active && offline.active.version, isNew: typeof noteAll === 'function' })); const midSnap = await snap();
   rec(G, `새 버전을 받는 중 ${faultFile} 대신 오류 페이지(HTTP 200 HTML)`, `기존 버전 ${OLD.version}이 계속 사용 가능, 저장 자료 그대로`, `${JSON.stringify(mid)} · ${midSnap === before ? '저장 자료 동일' : '저장 자료 다름'}`, mid.active === OLD.version && mid.state.startsWith('ready') && !mid.isNew && midSnap === before);
   faults = {}; await page.reload();
   for (const t0 = Date.now(); Date.now() - t0 < 40000;) { if (await page.evaluate(async ([v, o]) => { const r = await navigator.serviceWorker.getRegistration(), k = await caches.keys(); return k.includes('sh-trip-' + v) && !k.includes('sh-trip-' + o) && !!r.active && !r.installing && !r.waiting; }, [PRE.version, OLD.version]).catch(() => false)) break; await sleep(300); }
@@ -1262,6 +1499,7 @@ async function scenarioD() {
     await scenarioA();
     if (ONLY) return;
     await scenarioBC();
+    await scenarioUpgrade(V26, 'v2.6', 'js/v27.js');
     await scenarioUpgrade(V25, 'v2.5', 'js/kid.js');
     await scenarioUpgrade(V24, 'v2.4', 'js/shops.js');
     await scenarioUpgrade(V23, 'v2.3', 'media/icons/food-hotpot.webp');
@@ -1277,7 +1515,7 @@ async function scenarioD() {
       results.push({ env: '갤럭시 실기기(Android Chrome)', group: 'Z. 실기기', cond: item, expect: '-', observed: '기기와 HTTPS 배포 주소에서 실행하지 못함', status: '실기기 미확인' });
     const count = k => results.filter(r => r.status === k).length;
     const esc = s => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-    const md = ['# 테스트 실행 결과', '', `- 실행 시각: ${new Date().toISOString()}`, `- 자료 버전: ${precacheOf(APP).version} (필수 파일 ${precacheOf(APP).files.length}개)`, `- 브라우저 실행 환경: ${ENV}`, `- 업데이트 시험: v2.5 ${V25 ? '실행' : '미실행'} · v2.4 ${V24 ? '실행' : '미실행'} · v2.3 ${V23 ? '실행' : '미실행'} · v2.2 ${V22 ? '실행' : '미실행'} · v2.1 ${V21 ? '실행' : '미실행'} · 영상 추천본 ${VIDEO ? '실행' : '미실행'} · v1 ${V1 ? '실행' : '미실행'}`, `- 시험한 앱 폴더: ${APP}`, '- 호텔 바우처 시험 파일: 개인정보가 없는 대체 PDF 4개(1-1.pdf 2쪽 · 1-1CN.pdf 1쪽 · 1-2.pdf 2쪽 · 1-2CN.pdf 2쪽). 가족 원본은 시험·캡처에 쓰지 않았어요.', `- 결과: 통과 ${count('통과')} · 실패 ${count('실패')} · 미실행 ${count('미실행')} · 실기기 미확인 ${count('실기기 미확인')}`, '', '| 환경 | 묶음 | 조건 | 기대값 | 관찰값 | 결과 |', '| --- | --- | --- | --- | --- | --- |', ...results.map(r => `| ${esc(r.env)} | ${esc(r.group)} | ${esc(r.cond)} | ${esc(r.expect)} | ${esc(r.observed)} | ${r.status} |`), ''].join('\n');
+    const md = ['# 테스트 실행 결과', '', `- 실행 시각: ${new Date().toISOString()}`, `- 자료 버전: ${precacheOf(APP).version} (필수 파일 ${precacheOf(APP).files.length}개)`, `- 브라우저 실행 환경: ${ENV}`, `- 업데이트 시험: v2.6 ${V26 ? '실행' : '미실행'} · v2.5 ${V25 ? '실행' : '미실행'} · v2.4 ${V24 ? '실행' : '미실행'} · v2.3 ${V23 ? '실행' : '미실행'} · v2.2 ${V22 ? '실행' : '미실행'} · v2.1 ${V21 ? '실행' : '미실행'} · 영상 추천본 ${VIDEO ? '실행' : '미실행'} · v1 ${V1 ? '실행' : '미실행'}`, `- 시험한 앱 폴더: ${APP}`, '- 호텔 바우처 시험 파일: 개인정보가 없는 대체 PDF 4개(1-1.pdf 2쪽 · 1-1CN.pdf 1쪽 · 1-2.pdf 2쪽 · 1-2CN.pdf 2쪽). 가족 원본은 시험·캡처에 쓰지 않았어요.', `- 결과: 통과 ${count('통과')} · 실패 ${count('실패')} · 미실행 ${count('미실행')} · 실기기 미확인 ${count('실기기 미확인')}`, '', '| 환경 | 묶음 | 조건 | 기대값 | 관찰값 | 결과 |', '| --- | --- | --- | --- | --- | --- |', ...results.map(r => `| ${esc(r.env)} | ${esc(r.group)} | ${esc(r.cond)} | ${esc(r.expect)} | ${esc(r.observed)} | ${r.status} |`), ''].join('\n');
     fs.writeFileSync(path.join(OUT, 'RESULTS.md'), md);
     fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 1));
     fs.rmSync(TMP, { recursive: true, force: true });

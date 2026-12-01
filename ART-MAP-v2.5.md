@@ -21,7 +21,7 @@
 | 2일차 주가각 | `1oxx_VoysywE7KbNERAouFXIgsD5TLq6t` | `media/art/day-02-zhujiajiao.webp` | 2일차 | 홈 12.27 표지, 누르면 크게 | 홈 → 12.27 → 표지 | `I1-day2-cover-open` |
 | 3일차 그림 | `1CznOTC-46aHNqTBz_L-tdEXq5UJjxmWL` (`1z1GQzTM…6hdTiM`와 같은 파일) | `media/art/day-03-xintiandi.webp` | 3일차 | 홈 12.28 표지 | 홈 → 12.28 → 표지 | (자동 시험의 로드 확인) |
 | 4일차 그림 | `1eLEAbyL0SDkYoXayxJMJzgXjfLdh5pOS` | `media/art/day-04-nanjing.webp` | 4일차 | 홈 12.29 표지 | 홈 → 12.29 → 표지 | (자동 시험의 로드 확인) |
-| 여행 지도용 종이 | `1YpiZF1gjW8a9fEzz6VQPAH_TWT3dR9p0` | `media/art/route-paper.webp` | — | 홈 세로 지도의 바탕. 핀과 이름표는 기존 HTML 그대로 위에 있고 이름표 바탕은 불투명 | 홈 | `I0-home-adult-day1-full`, `I2-day3-hotpot-pin` |
+| 여행 지도용 종이(**v2.7에서 제외** — 가족 요청) | `1YpiZF1gjW8a9fEzz6VQPAH_TWT3dR9p0` | (삭제) `media/art/route-paper.webp` | — | 홈 세로 지도의 바탕. 핀과 이름표는 기존 HTML 그대로 위에 있고 이름표 바탕은 불투명 | 홈 | `I0-home-adult-day1-full`, `I2-day3-hotpot-pin` |
 | 발자국 | `1SOj2M07Vp-Fbl0gfaLEtEDN4TLAPWSa2` | `media/art/animal-tracks.webp` | `break3` | 아이용 주토피아 거리 카드, 실제 사진 4장 아래 ‘발자국 찾아보기’ | 아이용 → 홈 12.28 → 주토피아 거리 | `K3-kid-break3-card`, `K3-art-break3` |
 | 디즈니 성 선화 | `1wn-MOvdnNZJOpdvXs-y7hidJRE4V7mZh` | `media/coloring/disneyland-castle-coloring.png` | `disney` | 아이용 디즈니 정문 카드 → ‘성 그림 크게 보기’ | 아이용 → 홈 12.28 → 디즈니 정문 | `K3-kid-disney-card`, `K3-art-disney` |
 | 나룻배 선화 | `1PVSyh-YMVz8ExpKnDOO_zlDnqdZ3fVwS` | `media/coloring/water-town-boat-coloring.png` | `boat` | 아이용 나룻배 카드 → ‘배 그림 크게 보기’ | 아이용 → 홈 12.27 → 나룻배 | `K3-art-boat` |
@@ -30,6 +30,10 @@
 | 숙소 | `1O_gw6NLrR5y_7eh3HNZQvZez60O9zGvO` | `media/icons/hotel-icon.webp` (기존) | `bag`·`home1` 등 호텔 핀 | 호텔 핀과 **바우처 → 호텔의 객실 카드 2개**(새 사용처) | 바우처 → 호텔 바우처 | `H1-hotel-clean`, `H2-hotel-imported` |
 
 배·순찰차·비행기 선화는 v2.3 작업 때 같은 Drive 원본에서 받아 `tools/next-coloring/`에 보관하던 파일을 `media/coloring/`으로 옮겨 연결했어요(이번에 다시 내려받아 대조하지는 않았어요).
+
+### v2.7: 날짜 그림을 홈 지도의 바탕에도
+
+표지로 쓰던 네 장(`media/art/day-01-pudong.webp` ~ `day-04-nanjing.webp`)을 같은 파일 그대로 홈의 세로 지도 바탕에 42~45% 농도로 깔았어요. 처음에는 지시서의 시작값(15~22%)으로 넣었다가, 가족이 화면을 보고 ‘너무 옅다, 가장자리의 판다·구름 종이 장식은 빼고 그림만’이라고 해서 장식(`media/art/route-paper.webp`)을 앱에서 빼고 농도를 올렸어요. 위·가운데·아래 장면을 지도의 처음·중간·끝에 한 번씩 놓고, 핀·시각·이름표는 불투명한 크림색 바탕 위에 그대로 있어요. 표지를 누르면 원본 농도로 크게 보여요. 캡처: `C4-day4-map-top-adult`, `C4-day4-map-middle-adult`, `C4-day4-map-end-adult`, `C4-day4-map-top-kid`, `C2-day2-map-middle-adult`.
 
 ## 이미 들어 있어 그대로 쓴 그림
 

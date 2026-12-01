@@ -163,9 +163,11 @@ function reviewHTML(id) {
   const ids = [...new Set(r.items.flatMap(i => i[4] ? i[4].split(" ") : []).concat(r.srcs || []))];
   const allIds = ids.length ? ids : Object.keys(reviewSources).filter(k => (r.lead + (r.note || "")).includes(k));
   const others = (r.other || "").split(" ").filter(Boolean);
+  /* 옛 후기 메모에만 있던 출처는 여기 한 목록에 합쳐요(같은 글은 한 번만) */
+  const extraOld = typeof isOldReviewNote === "function" && isOldReviewNote(id) ? oldNoteExtraLinks(id).filter(l => safeUrl(l[1])) : [];
   return '<section class="review-box" data-review="' + H(id) + '"><h3>다녀온 사람들의 후기 <small>' + H(r.branch) + '</small></h3><p class="rv-lead">' + H(r.lead) + '</p>' + (top.length ? '<ul class="rv-list">' + top.map(item).join("") + '</ul>' : "") +
     '<details class="edit rv-more"><summary>다른 메뉴와 후기</summary>' + (rest.length ? '<ul class="rv-list">' + rest.map(item).join("") + '</ul>' : "") + (r.note ? '<p class="note">' + H(r.note) + '</p>' : "") +
-    (reviewSrcOf(id).length ? '<h4>후기 출처</h4><ul class="rv-src">' + reviewSourceList(reviewSrcOf(id)) + '</ul>' : "") + (others.length ? '<h4>다른 지점·지점을 알 수 없는 글(참고만)</h4><ul class="rv-src rv-other">' + reviewSourceList(others) + '</ul>' : "") + '</details></section>';
+    (reviewSrcOf(id).length || extraOld.length ? '<h4>후기와 메뉴 출처</h4><ul class="rv-src">' + reviewSourceList(reviewSrcOf(id)) + extraOld.map(([t, u]) => '<li class="rv-oldsrc"><a href="' + H(u) + '" target="_blank" rel="noopener">' + H(t) + '</a></li>').join("") + '</ul>' : "") + (others.length ? '<h4>다른 지점·지점을 알 수 없는 글(참고만)</h4><ul class="rv-src rv-other">' + reviewSourceList(others) + '</ul>' : "") + '</details></section>';
 }
 /* 카드에 연결된 후기 번호(중복 없이) */
 const reviewLeadSrc = { books: ["S03"], river: ["S11"], firstTea: ["S10"], chagee: ["S08"], shen: ["S09"], yang: ["S07"], lamb: ["S04", "S05", "R1"] };

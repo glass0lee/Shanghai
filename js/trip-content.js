@@ -725,7 +725,12 @@ function placeInfo(id){
  }).join('');
  const phrases=(guide.phrases||[]).map(([ko,cn])=>'<details class="phrase"><summary>'+H(ko)+'</summary><p lang="zh-CN" class="phrase-cn">'+H(cn)+'</p>'+speechControls(cn)+btn('copy',cn,'중국어 복사','lite')+'</details>').join('');
  const story=guide.history?'<h3>'+H(guide.historyTitle||(id==='dinner1'?'음식 이야기':'이곳의 이야기'))+'</h3><p>'+H(guide.history)+'</p>':'';
- return '<section class="place-story"><h3>'+H(guide.aboutTitle||'어떤 곳인가요?')+'</h3><p>'+H(guide.about)+'</p>'+story+(officialPlaces[id]?sourceLinks(guideSources(officialPlaces[id]),'장소 설명 · 공식 자료'):'')+visitorPanel(id)+'<h3>'+H(guide.pointsTitle||'꼭 볼 포인트')+'</h3><ul>'+guide.points.map(point=>'<li>'+H(point)+'</li>').join('')+'</ul>'+phrases+(options?'<h3>근처에서 들를 곳</h3>'+options:'')+(guide.sources?sourceLinks(guideSources(guide.sources)):'')+'</section>';
+ /* 여기서 볼 것 → 걸어서 들를 곳 → 따로 시간을 내서 갈 곳 → 다음 일정 */
+ const laterSet=new Set((typeof stopLater!=='undefined'&&stopLater[id])||[]);
+ const opt=key=>{const [name,where,cn,addr,why,refs,order]=nearbyPlaces[key];return '<details class="near-shop"><summary><span class="name"><strong>'+H(name)+'</strong><small>'+H(where)+'</small></span></summary><div class="near-info">'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(key)+(order?btn('food',order,'메뉴와 주문 열기'):'')+sourceLinks(guideSources(refs))+'</div></details>'};
+ const walk=(guide.places||[]).filter(k=>!laterSet.has(k)).map(opt).join(''),later=[...laterSet].filter(k=>nearbyPlaces[k]).map(opt).join('');
+ const next=typeof nextStopLine==='function'?nextStopLine(id):'';
+ return '<section class="place-story"><h3>'+H(guide.aboutTitle||'어떤 곳인가요?')+'</h3><p>'+H(guide.about)+'</p>'+story+(officialPlaces[id]?sourceLinks(guideSources(officialPlaces[id]),'장소 설명 · 공식 자료'):'')+visitorPanel(id)+'<h3>'+H(guide.pointsTitle||'여기서 볼 것')+'</h3><ul>'+guide.points.map(point=>'<li>'+H(point)+'</li>').join('')+'</ul>'+phrases+(walk?'<h3 class="plan-walk">걸어서 들를 곳</h3>'+(typeof walkNote==='function'?walkNote(id):'')+walk:'')+(later?'<h3 class="plan-later">따로 시간을 내서 갈 곳</h3>'+later:'')+next+(guide.sources?sourceLinks(guideSources(guide.sources)):'')+'</section>';
 }
 
 /* 중국어 듣기 — 기기에 저장된 중국어 음성으로만 읽어요.
@@ -868,7 +873,7 @@ function sourceLinks(links,label='출처 보기') {
 }
 function routeGuide(includeStopInfo=false) {
   const steps=rideSteps.map(([title,sign,description,chinese,korean],index)=>'<li class="ride-step"><h3>'+H(title)+'</h3><div class="ride-sign">'+H(sign)+'</div><p>'+H(description)+'</p>'+(chinese?'<details class="phrase"><summary>직원에게 물어보기</summary><div class="phrase-cn" lang="zh-CN">'+H(chinese)+'</div><p>'+H(korean)+'</p>'+speechControls(chinese)+btn('copy',chinese,'중국어 복사','lite')+'</details>':'')+'</li>').join('');
-  return '<p class="kicker">12월 26일 · 공항에서 숙소까지</p><h2>자기부상열차로 호텔 가기</h2><p class="route-lede">푸동 T1 → 롱양루 환승 → 난징동루 → 호텔</p>'+(includeStopInfo?'<details class="rail-visit"><summary>자기부상열차 이야기 · 관람 포인트 · 주변 카페</summary>'+placeInfo('maglev')+'</details>':'')+'<ol class="ride-list">'+steps+'</ol>'+address({cn:'上海南京路步行街锦江都城南京饭店',addr:hotel.addr})+sourceLinks(rideLinks,'교통 정보 출처');
+  return '<p class="kicker">12월 26일 · 공항에서 숙소까지</p><h2>자기부상열차로 호텔 가기</h2><p class="route-lede">푸동 T1 → 롱양루 환승 → 난징동루 → 호텔</p>'+(includeStopInfo?'<details class="rail-visit"><summary>자기부상열차 이야기 · 관람 포인트 · 롱양루 전시관</summary>'+placeInfo('maglev')+'</details>':'')+'<ol class="ride-list">'+steps+'</ol>'+address({cn:'上海南京路步行街锦江都城南京饭店',addr:hotel.addr})+sourceLinks(rideLinks,'교통 정보 출처');
 }
 const lunchShops={
   fei:{address:'上海市浦东新区陆家嘴西路168号正大广场6楼',links:[['고덕지도 · 페이다추 정대광장점','https://www.amap.com/place/B0JKLK451D'],['지점 메뉴 안내','https://you.ctrip.com/food/2/136412786.html']]},

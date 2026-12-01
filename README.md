@@ -1,4 +1,4 @@
-# 상하이 가족 여행수첩 · v2.6 (중국어 읽기 복구 · 아이용 카드 정리 · 이전 시험 복원)
+# 상하이 가족 여행수첩 · v2.7 (후기 한 번만 · 지도 배경 · 내 메모 · 체인 지점과 쇼핑리스트)
 
 안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 `test-results/run-<시각>/RESULTS.md`에 있어요.
 
@@ -36,6 +36,7 @@ v1을 이미 연 휴대폰은 같은 주소를 인터넷에 연결된 상태로 
 | `js/route-data.js` | 날짜별 지도의 방문 순서, 교통 아이콘, 지역 메뉴 가이드 구분(`foodGuides`) |
 | `js/place-media.js` | 지도 아이콘 그림(`iconFiles`), 장소별 사진·음성·색칠 도안·이름으로 고르는 색칠 영역·따라쓰기 단어 |
 | `js/shops.js` | v2.5 화면 자료: 식당 대표 음식 그룹·둘째 줄·지점 그림(`shopMeta`, `shopIconFiles`), 날짜 표지·아이용 그림(`artBank`, `kidArt`), 홈 인사, 호텔 객실과 파일 이름 연결(`hotelRooms`, `hotelFileMap`) |
+| `js/v27.js` | v2.7 자료와 기능: 후기·출처 합치기, 일정별 내 메모(`shTripNotes`), 체인 지점(`brands`), 예약·줄서기 안내(`shopBooking`), 쇼핑리스트(`shopList`, `shTripBought`), 메뉴·교통 단계 사진 연결(`menuPhotos`, `rideStepPhotos`), 화면에서 빼는 추천(`hiddenShops`) |
 | `js/search.js` | 홈 화면 장소 검색(초성·부분 일치·중국어) |
 | `js/photos.js` · `media/photos/` | 실제 사진 37장의 설명·촬영자·이용 조건과 장소 연결(`tools/build-photos.py`가 생성) |
 | `js/reviews.js` | 한국어 방문 후기(출처 28건, 카드별 추천·먹어본 메뉴·아쉬웠다는 평)와 새 선택 후보 5곳 |
@@ -75,10 +76,10 @@ Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면
 node tools/check-protected.js /path/to/v1/shanghai-trip/js/trip-content.js
 ```
 
-배포 묶음은 `shanghai-trip-v2.6.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
+배포 묶음은 `shanghai-trip-v2.7.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
 
 ```bash
-node tools/e2e-test.js /path/to/v1 /path/to/v2.2 /path/to/v2.3 /path/to/v2.4 /path/to/v2.5 /path/to/v2.1 /path/to/video-picks
+node tools/e2e-test.js /path/to/v1 /path/to/v2.2 /path/to/v2.3 /path/to/v2.4 /path/to/v2.5 /path/to/v2.1 /path/to/video-picks /path/to/v2.6
 ```
 
 v2.5에서 첫 화면과 탐색 경로가 바뀌어 이전 시험(v2.4의 `tools/e2e-offline-test.js`)은 새 기대값의 `tools/e2e-test.js`로 바꿨고, v2.6에서 이전 시험의 조건을 새 경로로 옮겼어요. 조건별 대응은 [TEST-MAP-v2.6.md](TEST-MAP-v2.6.md)에 있어요. 일부 묶음만 빠르게 볼 때는 `SH_ONLY=K,S node tools/e2e-test.js`처럼 실행해요(최종 결과에는 전체 실행을 써요). 호텔 바우처 시험은 이 스크립트가 만드는 개인정보 없는 대체 PDF 4개로 해요.
