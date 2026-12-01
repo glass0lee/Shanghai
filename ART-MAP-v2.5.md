@@ -33,7 +33,7 @@
 
 ### v2.7: 날짜 그림을 홈 지도의 바탕에도
 
-표지로 쓰던 네 장(`media/art/day-01-pudong.webp` ~ `day-04-nanjing.webp`)을 같은 파일 그대로 홈의 세로 지도 바탕에 42~45% 농도로 깔았어요. 처음에는 지시서의 시작값(15~22%)으로 넣었다가, 가족이 화면을 보고 ‘너무 옅다, 가장자리의 판다·구름 종이 장식은 빼고 그림만’이라고 해서 장식(`media/art/route-paper.webp`)을 앱에서 빼고 농도를 올렸어요. 위·가운데·아래 장면을 지도의 처음·중간·끝에 한 번씩 놓고, 핀·시각·이름표는 불투명한 크림색 바탕 위에 그대로 있어요. 표지를 누르면 원본 농도로 크게 보여요. 캡처: `C4-day4-map-top-adult`, `C4-day4-map-middle-adult`, `C4-day4-map-end-adult`, `C4-day4-map-top-kid`, `C2-day2-map-middle-adult`.
+표지로 쓰던 네 장(`media/art/day-01-pudong.webp` ~ `day-04-nanjing.webp`)을 같은 파일 그대로 홈의 세로 지도 바탕에 42~45% 농도로 깔았어요. 처음에는 지시서의 시작값(15~22%)으로 넣었다가, 가족이 화면을 보고 ‘너무 옅다, 가장자리의 판다·구름 종이 장식은 빼고 그림만’이라고 해서 장식(`media/art/route-paper.webp`)을 앱에서 빼고 농도를 올렸어요. 그림 한 장을 비율 그대로 지도 높이에 맞춰 끊김 없이 깔고(좌우만 잘라요) — 처음에 세 구간으로 나눠 놓았더니 사이에 흰 그라데이션 줄이 보인다는 가족 의견이 있어 바꿨어요 — 핀·시각·이름표는 불투명한 크림색 바탕 위에 그대로 있어요. 표지를 누르면 원본 농도로 크게 보여요. 캡처: `C4-day4-map-top-adult`, `C4-day4-map-middle-adult`, `C4-day4-map-end-adult`, `C4-day4-map-top-kid`, `C2-day2-map-middle-adult`.
 
 ## 이미 들어 있어 그대로 쓴 그림
 

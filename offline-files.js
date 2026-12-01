@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-a58d840f6c",
+ "version": "v2-30a1f2373f",
  "files": [
   {
    "path": "index.html",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 49961,
-   "sha256": "1acb14b346e4dd371dda7a1dd3ec98b2ab345b78cd16609208785b8d00c27d30"
+   "size": 49779,
+   "sha256": "67e392cde46bfac1de460adc372bf250ed0d6869265b3a45dc1ee49385317c41"
   },
   {
    "path": "icons/icon-192.png",
@@ -79,8 +79,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 7996,
-   "sha256": "52d3b91b6dba12ad5266c17373840c9edd5ba42616cd208e2ec48319ef75f734"
+   "size": 7917,
+   "sha256": "7c106cb7d7fbbe1fefccd4e3e06fc617b2717a96d40ebb300fdfc40f6be97b10"
   },
   {
    "path": "js/search.js",

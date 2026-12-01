@@ -401,7 +401,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 /* ── v2.7: 날짜 그림 배경 · 내 메모 · 체인 지점 · 쇼핑리스트 · 예약 안내 · 메뉴/교통 사진 ── */
 #noteFile{display:none}
 .rm-art{position:absolute;inset:0;pointer-events:none;z-index:0}
-.rm-band{position:absolute;left:0;right:0;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%)}
+.rm-band{position:absolute;left:0;right:0;background-repeat:no-repeat}
 .route-map .rm-lines,.route-map .rm-layer{position:relative;z-index:1}
 .route-map .rm-lines{position:absolute}
 .rm-label{background:#fffdf3;box-shadow:0 0 0 2px #fffdf3cc}
