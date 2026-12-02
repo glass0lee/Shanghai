@@ -35,3 +35,6 @@ js = ("/* tools/build-photos.py가 만든 파일이에요. 실제 사진 %d장�
       + "const characterPages = " + json.dumps(d1["characterPages"], ensure_ascii=False) + ";\n")
 open(os.path.join(root, "js", "photos.js"), "w", encoding="utf-8").write(js)
 print(len(bank), "photos", {k: len(v) for k, v in places.items()})
+
+import subprocess
+subprocess.check_call([sys.executable, os.path.join(root, "tools", "add-public-photos.py")])

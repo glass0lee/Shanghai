@@ -1,0 +1,541 @@
+{
+  "trip": "shanghai-family-2026-12-26",
+  "baseBuild": "v2-30a1f2373f",
+  "dinner": {
+    "date": "2026-12-26",
+    "stop": "dinner1",
+    "defaultTime": "19:00",
+    "name": "저녁 · 헌지우이첸 양꼬치",
+    "routeLabel": "양꼬치 저녁",
+    "routeNote": "난징동루 제일백화점 B관 6층",
+    "lede": "오늘 저녁은 양꼬치를 먼저 먹으러 가요. 대기가 길면 아래에서 다른 식당을 고를 수 있어요.",
+    "firstButton": "양꼬치 메뉴 보기",
+    "alternativesTitle": "다른 식당",
+    "ids": [
+      "lamb",
+      "yang",
+      "crab",
+      "dongbei",
+      "ytGrand"
+    ],
+    "aliases": [
+      "헌지우이첸",
+      "헌지우이치엔",
+      "양꼬치",
+      "很久以前羊肉串"
+    ],
+    "copyName": "很久以前羊肉串(南京路第一百货店)",
+    "copyAddress": "上海市黄浦区南京东路830号第一百货商业中心B馆6楼",
+    "menu": [
+      [
+        "呼伦贝尔羊肉串",
+        "후룬베이얼 양꼬치",
+        "세트"
+      ],
+      [
+        "烤玉米粒",
+        "옥수수알꼬치",
+        ""
+      ],
+      [
+        "蛋炒饭",
+        "달걀볶음밥",
+        ""
+      ],
+      [
+        "烤茄子",
+        "가지구이",
+        ""
+      ]
+    ],
+    "readOnly": [
+      [
+        "五花肉",
+        "삼겹살구이"
+      ],
+      [
+        "蒜香鸡翅",
+        "마늘 닭날개구이"
+      ]
+    ],
+    "wait": "위챗에서 지점을 고르고 현재 대기 순서를 확인하세요. 일곱 명이 함께 앉을 수 있는지는 직원에게 물어보세요.",
+    "family": "꼬치가 불판 위에서 천천히 돌아가요. 매운 양념은 따로 달라고 해 보세요.",
+    "sources": [
+      "https://www.longtimeago.cn/page/10956/",
+      "https://ditu.amap.com/place/B0FFLFPZV5"
+    ]
+  },
+  "stopCopy": [
+    {
+      "targets": [
+        "stop:maglev"
+      ],
+      "book": [
+        "B23",
+        "B24"
+      ],
+      "text": "짐을 찾고 나오면 ‘磁浮 · Maglev’ 표지를 따라가세요. 롱양루행 표를 사서 종점까지 간 뒤, 지하철 2호선 시내 방향으로 갈아타세요. 난징동루역에서 내려 호텔 한자 주소를 열어 보세요."
+    },
+    {
+      "targets": [
+        "stop:pearl"
+      ],
+      "book": [
+        "B29",
+        "B30"
+      ],
+      "text": "동방명주 아래 역사전시관에서 옛 상하이의 거리와 가게를 만나요. 강변에서는 탑을 올려다보며 기둥 사이에 둥근 공이 몇 개 보이는지 세어 보세요."
+    },
+    {
+      "targets": [
+        "stop:lunch1"
+      ],
+      "book": [
+        "B33"
+      ],
+      "text": "점심 뒤에는 같은 건물 3층 홀리랜드에 들를 수 있어요. 수건케이크나 반숙 치즈케이크가 있는지 진열대를 살펴보세요."
+    },
+    {
+      "targets": [
+        "near:holiZhengda"
+      ],
+      "book": [
+        "B33"
+      ],
+      "text": "둥근 입구에 ‘Holiland Travel’이라고 쓰여 있어요. 수건케이크(毛巾卷)와 반숙 치즈케이크(半熟芝士)는 오늘 어떤 맛이 있는지 물어보세요."
+    },
+    {
+      "targets": [
+        "stop:tower"
+      ],
+      "book": [
+        "B09",
+        "B31",
+        "B32"
+      ],
+      "text": "오늘 들를 곳은 상하이타워 52층 둬윈서점이에요. 창가에서 황푸강이 휘어지는 곳과 강 건너 와이탄 건물을 찾아보세요."
+    },
+    {
+      "targets": [
+        "near:disney"
+      ],
+      "book": [
+        "B34"
+      ],
+      "text": "루자주이 디즈니 스토어 앞마당에서 시계탑을 찾아보세요. 시내에 있는 디즈니 매장이에요."
+    },
+    {
+      "targets": [
+        "stop:bund"
+      ],
+      "book": [
+        "B06",
+        "B07",
+        "B38",
+        "B39",
+        "B40"
+      ],
+      "text": "강 건너에는 둥근 동방명주가 보여요. 이번에는 돌아서서 길 건너 건물도 보세요. 커다란 시계탑은 상하이세관, 초록색 뾰족지붕은 화평호텔이에요."
+    },
+    {
+      "targets": [
+        "stop:nanjing",
+        "stop:walk4"
+      ],
+      "book": [
+        "B21",
+        "B42",
+        "B49",
+        "B50",
+        "B51",
+        "B52"
+      ],
+      "text": "보행가에서 종소리가 들리면 작은 관광 전동차를 찾아보세요. 간식 선물을 고르려면 난징동루 720호 제일식품상점에 들러 보세요."
+    },
+    {
+      "targets": [
+        "stop:bridge"
+      ],
+      "book": [
+        "B66",
+        "B69"
+      ],
+      "text": "방생교는 다섯 개의 아치가 이어진 돌다리예요. 다리를 건너 강가로 내려가면 아치가 물에 비치는 모습을 볼 수 있어요."
+    },
+    {
+      "targets": [
+        "stop:tea",
+        "near:firstTea"
+      ],
+      "book": [
+        "B69"
+      ],
+      "text": "북대가에서 ‘江南第一茶楼’라고 쓰인 나무 현판을 찾아보세요. 우리 가족이 들를 찻집이에요."
+    },
+    {
+      "targets": [
+        "stop:boat"
+      ],
+      "book": [
+        "B67",
+        "B68"
+      ],
+      "text": "과식원 선착장에서 A코스 나룻배를 타고 북대가로 가요. 한 척에 최대 여섯 명이어서 우리 일곱 명은 두 척에 나눠 타요. 두 척이 함께 출발할 수 있는지 매표소에서 물어보세요."
+    },
+    {
+      "targets": [
+        "stop:gozhou"
+      ],
+      "book": [
+        "B67",
+        "B68"
+      ],
+      "text": "우리 가족은 차량으로 과식원에 가요. 주가각역에서 마을로 오는 배는 마을 안에서 탈 A코스 나룻배와 타는 곳이 달라요."
+    },
+    {
+      "targets": [
+        "stop:yuyuan"
+      ],
+      "book": [
+        "B53",
+        "B54",
+        "B55",
+        "B56",
+        "B57",
+        "B59"
+      ],
+      "text": "오늘은 예원 상가에서 연못을 굽이굽이 건너는 구곡교와 물 위의 호심정을 찾아봐요. 정원에도 들어간다면 돌산인 대가산과 담 위의 용 장식을 볼 수 있어요."
+    },
+    {
+      "targets": [
+        "near:nanxiang"
+      ],
+      "book": [
+        "B58"
+      ],
+      "text": "남상만두점에서는 찜통에 나오는 작은 샤오롱바오와 큼직한 탕바오를 볼 수 있어요."
+    },
+    {
+      "targets": [
+        "stop:gov"
+      ],
+      "book": [
+        "B08",
+        "B60"
+      ],
+      "text": "대한민국 임시정부가 1926년부터 1932년까지 사용한 청사예요. 마당루 골목의 붉은 벽돌집에서 독립운동가들이 일하고 회의를 열던 방을 볼 수 있어요."
+    },
+    {
+      "targets": [
+        "stop:xintiandi"
+      ],
+      "book": [
+        "B61"
+      ],
+      "text": "신천지 북리 골목에서 붉은 벽돌 벽과 돌로 테두리를 두른 문을 찾아보세요."
+    },
+    {
+      "targets": [
+        "stop:tian"
+      ],
+      "book": [
+        "B62",
+        "B63"
+      ],
+      "text": "좁은 골목마다 공방과 찻집이 있어요. 흩어지기 전에 1번 입구를 함께 확인해 두세요."
+    },
+    {
+      "targets": [
+        "stop:zooland"
+      ],
+      "book": [
+        "B35",
+        "B36",
+        "B37"
+      ],
+      "text": "주디와 닉이 사는 도시부터 만나러 가요. 거리의 동물 간판을 찾아보고 경찰서로 가볼까요?"
+    },
+    {
+      "targets": [
+        "stop:parade"
+      ],
+      "book": [
+        "B36",
+        "B37"
+      ],
+      "text": "책 사진 속 퍼레이드 차에는 주디와 닉이 타고 있어요. 오늘 누가 나오는지 길가에서 함께 찾아봐요."
+    },
+    {
+      "targets": [
+        "stop:walk4"
+      ],
+      "book": [
+        "B12",
+        "B13",
+        "B18",
+        "B19"
+      ],
+      "text": "마지막 날 아침엔 따뜻한 두유(豆浆)에 유탸오(油条)를 곁들여 보세요. 든든하게 먹고 싶다면 바닥을 바삭하게 구운 성젠(生煎)도 있어요."
+    },
+    {
+      "targets": [
+        "near:ahmaRaffles"
+      ],
+      "book": [
+        "B47"
+      ],
+      "text": "책에서 소개한 음료는 말차 자스민 밀크티예요. 오늘도 주문할 수 있는지 물어보세요."
+    },
+    {
+      "targets": [
+        "near:dahuchunSichuan"
+      ],
+      "book": [
+        "B44"
+      ],
+      "text": "책에 나온 곳은 쓰촨중루 136호 지점이에요. 성젠은 바닥을 노릇하게 구워 내는 만두예요."
+    },
+    {
+      "targets": [
+        "near:lillianPeople",
+        "near:lillianRiyue"
+      ],
+      "book": [
+        "B64"
+      ],
+      "text": "겹겹이 구운 파이지에 달걀 크림을 채운 에그타르트를 팔아요. 진열대에서 갓 나온 타르트를 찾아보세요."
+    },
+    {
+      "targets": [
+        "brand:chagee"
+      ],
+      "book": [
+        "B11"
+      ],
+      "text": "자스민 향을 좋아하면 백아절현(伯牙绝弦)을 찾아보세요. 주문할 때 얼음과 당도도 골라 보세요."
+    },
+    {
+      "targets": [
+        "brand:qingzhi"
+      ],
+      "book": [
+        "B20"
+      ],
+      "text": "생일 핸드크림(生日护手霜)은 뚜껑에 꽃과 날짜가 있어요. 찾는 날짜를 직원에게 보여 주세요."
+    },
+    {
+      "targets": [
+        "shop:dabaitu"
+      ],
+      "book": [
+        "B20",
+        "B50"
+      ],
+      "text": "흰 토끼와 ‘大白兔奶糖’ 글자가 있는 봉지를 찾아보세요. 한 봉지씩 나눠 줄 때는 포장 크기도 확인해 보세요."
+    },
+    {
+      "targets": [
+        "food:fei"
+      ],
+      "book": [
+        "B17"
+      ],
+      "text": "고추와 돼지고기를 센 불에 함께 볶는 요리예요. 매운맛이 걱정되면 주문하기 전에 직원에게 물어보세요."
+    },
+    {
+      "targets": [
+        "near:haidilaoPeople"
+      ],
+      "book": [
+        "B45"
+      ],
+      "text": "훠궈 냄비에 넣을 고기와 채소를 고를 수 있어요. 여러 명이 오면 맵지 않은 국물도 함께 주문하기 좋아요."
+    }
+  ],
+  "extraCopy": {
+    "kid": {
+      "stop:pearl": "동방명주에 달린 둥근 공을 아래부터 찾아볼까?",
+      "stop:gov": "이 벽돌집에서 김구 선생님과 독립운동가들이 만나 나라를 되찾을 방법을 의논했어요.",
+      "stop:zooland": "주디와 닉의 경찰서를 찾아볼까?"
+    },
+    "bindings": {
+      "hotPursuit": "핫 퍼슈트는 키 81cm부터 탈 수 있어요. 90cm와 110cm 모두 키 기준에 들어요. 어두운 장면과 짧은 낙하가 있어요. 입구에서 키와 당일 운영 안내를 확인하세요.",
+      "tianMeet": "11시 30분에 톈쯔팡 1번 입구에서 다시 만나요. 만날 곳이나 시각이 바뀌면 이 일정의 내 메모에 적어 두세요.",
+      "metroExit": "난징동루역 2번 출구를 거리에서 본 모습이에요. 유모차는 역 안의 无障碍电梯 표지를 따라가세요.",
+      "park": "미키·미니·도날드·구피는 기존 공연·인사 후보에서 찾아요. 당일 출연과 시각은 현장 안내를 확인하세요.",
+      "hotelSign": "산시난루 200호에서 南京饭店 간판을 찾으세요.",
+      "maglevFacts": "자기부상열차의 최고 속도는 시속 300km예요. 일반석 편도 기본 요금은 50위안이에요.",
+      "travelAlternatives": "주가각역에서 따로 이동할 때는 1510번 버스를 확인하세요.",
+      "otherNoodles": "예원에서 국수를 먹고 싶다면 책에 소개된 송학루면관 예원점도 있어요.",
+      "otherYang": "제일식품상점 안의 양스덤플링은 안내 자료마다 층수가 달라요. 720호 건물 안내판에서 小杨生煎을 찾아보세요."
+    },
+    "official": {
+      "maglevFacts": "https://www.shairport.com/ensh/cxf/index.html",
+      "boat": "https://www.zhujiajiao.com/cn/boad/",
+      "travelAlternatives": "https://zhujiajiao.com/cn/traffic/",
+      "hotPursuit": "https://www.shanghaidisneyresort.com/en/experience/attraction/zootopia-hot-pursuit",
+      "gov": "https://www.nmkpg.go.kr/webzine/story/cn.do?rid=277",
+      "otherYang": [
+        "https://www.amap.com/place/B00156D7O6",
+        "https://tabelog.com/china/A5102/A510205/51003626/dtlmap/",
+        "https://sh.city8.com/cater/8dacy479565tb89fd4"
+      ]
+    }
+  },
+  "phrases": [
+    {
+      "target": "ride:pvg-ticket",
+      "ko": "롱양루행 자기부상열차 표는 어디에서 사나요?",
+      "cn": "请问，去龙阳路的磁浮列车票在哪里买？"
+    },
+    {
+      "target": "stop:boat",
+      "ko": "일곱 명인데 배 두 척에 나눠 탈 수 있나요?",
+      "cn": "我们有七个人，可以分坐两条船吗？"
+    },
+    {
+      "target": "stop:boat",
+      "ko": "배 두 척이 함께 출발할 수 있나요?",
+      "cn": "请问，两条船可以一起出发吗？"
+    },
+    {
+      "target": "food:lamb",
+      "ko": "고춧가루는 따로 주세요. 아이들 것은 맵지 않게 해 주세요.",
+      "cn": "辣椒粉请另外放，孩子吃的不要辣。"
+    },
+    {
+      "target": "food:lamb",
+      "ko": "일곱 명이 같이 앉을 수 있나요?",
+      "cn": "我们一共七位，请问可以坐在一起吗？"
+    },
+    {
+      "target": "near:ahmaRaffles",
+      "ko": "오늘 말차 자스민 밀크티를 주문할 수 있나요?",
+      "cn": "请问，今天有抹茶茉莉奶茶吗？"
+    },
+    {
+      "target": "brand:chagee",
+      "ko": "얼음 빼 주세요",
+      "cn": "去冰"
+    },
+    {
+      "target": "brand:chagee",
+      "ko": "당도는 절반으로 해 주세요",
+      "cn": "半糖"
+    },
+    {
+      "target": "brand:chagee",
+      "ko": "조금만 달게 해 주세요",
+      "cn": "微糖"
+    },
+    {
+      "target": "all:order",
+      "ko": "종이 메뉴판이 있나요?",
+      "cn": "请问，有纸质菜单吗？"
+    },
+    {
+      "target": "all:order",
+      "ko": "싱겁게 해 주세요",
+      "cn": "请少放一点盐。"
+    }
+  ],
+  "newPlaces": {
+    "ahmaRaffles": {
+      "title": "아마수작 인민광장 래플스점",
+      "copyName": "阿嬷手作(人广来福士店)",
+      "copyAddress": "上海市黄浦区西藏中路268号来福士广场01层19B室",
+      "source": "https://www.amap.com/place/B0KRCU5JDQ",
+      "subtitle": "말차 자스민 밀크티",
+      "groupLabel": "밀크티·차·카페"
+    },
+    "dahuchunSichuan": {
+      "title": "다후춘 쓰촨중루점",
+      "copyName": "大壶春(四川中路店)",
+      "copyAddress": "上海市黄浦区四川中路136号",
+      "source": "https://www.amap.com/place/B0FFGJN697",
+      "subtitle": "성젠 · 바닥을 구운 만두",
+      "groupLabel": "만두·딤섬"
+    },
+    "lillianPeople": {
+      "title": "릴리안 인민광장역점",
+      "copyName": "莉莲蛋挞(人民广场站店)",
+      "copyAddress": "上海市黄浦区南京东路街道南京西路2-68号新世界城B1F-17室",
+      "source": "https://www.amap.com/place/B0FFF4WBBD",
+      "subtitle": "에그타르트",
+      "groupLabel": "디저트·간식"
+    },
+    "lillianRiyue": {
+      "title": "릴리안 일월광중심점",
+      "copyName": "莉莲蛋挞(日月光中心伯爵居店)",
+      "copyAddress": "上海市黄浦区徐家汇路618号日月光广场B2层",
+      "source": "https://www.amap.com/place/B00157H6G3",
+      "subtitle": "에그타르트",
+      "groupLabel": "디저트·간식"
+    }
+  },
+  "branchLinks": {
+    "ahmaRaffles": [
+      "nanjing",
+      "walk4"
+    ],
+    "dahuchunSichuan": [
+      "bund",
+      "walk4"
+    ],
+    "lillianPeople": [
+      "nanjing",
+      "walk4"
+    ],
+    "lillianRiyue": [
+      "hotpot"
+    ]
+  },
+  "correctExisting": {
+    "haidilaoBund": {
+      "copyName": "海底捞火锅(外滩店)",
+      "copyAddress": "上海市黄浦区南京东路123号中央商场5楼",
+      "source": "https://www.amap.com/place/B0FFKKRXAZ"
+    },
+    "chageeZhengda": {
+      "copyName": "CHAGEE霸王茶姬(上海正大广场店)",
+      "copyAddress": "上海市浦东新区陆家嘴西路168号正大广场3F-L49A",
+      "source": "https://www.amap.com/place/B0K6GP1XLZ"
+    },
+    "chageeDept": {
+      "copyName": "CHAGEE霸王茶姬(上海第一百货商业中心店)",
+      "copyAddress": "上海市黄浦区南京东路800号第一百货C馆1层G10-03F01-01-0006铺",
+      "source": "https://www.amap.com/place/B0KBBHJUH8"
+    },
+    "chageeYuyuan": {
+      "copyName": "CHAGEE霸王茶姬(上海豫园店)",
+      "copyAddress": "上海市黄浦区福佑路234号",
+      "source": "https://ditu.amap.com/place/B0J04S4AEA"
+    }
+  },
+  "stagePhotos": [
+    {
+      "id": "pvg-sign",
+      "photo": "maglev-sign"
+    },
+    {
+      "id": "pvg-ticket",
+      "photo": "maglev-ticket-machine"
+    },
+    {
+      "id": "maglev-board",
+      "photo": "maglev-pvg"
+    },
+    {
+      "id": "longyang-transfer",
+      "photo": "longyang-hall"
+    },
+    {
+      "id": "metro-city",
+      "photo": "longyang-metro2"
+    },
+    {
+      "id": "nanjing-exit",
+      "photo": "east-nanjing-exit2"
+    }
+  ]
+}

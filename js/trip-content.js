@@ -727,13 +727,10 @@ function placeInfo(id,stopId){
  const story=guide.history?'<h3>'+H(guide.historyTitle||(id==='dinner1'?'음식 이야기':'이곳의 이야기'))+'</h3><p>'+H(guide.history)+'</p>':'';
  /* 여기서 볼 것 → 같은 건물 안 → 걸어서 들를 곳(도보 확인) → 주변 후보(가는 길 확인 필요) → 따로 시간을 내서 갈 곳 → 다음 일정.
     분류는 ‘이 일정 → 후보’ 한 쌍마다 따로 해요(v27.js의 pairInfo). 근거가 없는 쌍은 ‘확인 필요’예요. */
- const pairOf=key=>typeof pairInfo==='function'?pairInfo(id,key):['check',''];
- const pairTag={same:'같은 건물',walk:'도보 확인',check:'가는 길 확인 필요',later:'따로 방문'};
- const opt=key=>{const [name,where,cn,addr,why,refs,order]=nearbyPlaces[key],[kind,proof]=pairOf(key);return '<details class="near-shop" data-pair="'+kind+'" data-key="'+key+'"><summary><span class="name"><strong>'+H(name)+'</strong><small>'+H(where)+'</small><span class="pair-tag pair-'+kind+'">'+pairTag[kind]+'</span></span></summary><div class="near-info">'+(proof?'<p class="pair-proof">'+H(proof)+'</p>':'')+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(key)+(order?btn('food',order,'메뉴와 주문 열기'):'')+sourceLinks(guideSources(refs))+'</div></details>'};
- const allKeys=[...new Set([...(guide.places||[]),...((typeof stopLater!=='undefined'&&stopLater[id])||[])])].filter(k=>nearbyPlaces[k]);
- const grp=kind=>allKeys.filter(k=>pairOf(k)[0]===kind).map(opt).join('');
- const same=grp('same'),walk=grp('walk'),check=grp('check'),later=grp('later');
- const nearHTML=(same?'<h3 class="plan-same">같은 건물 안</h3>'+same:'')+(walk?'<h3 class="plan-walk">걸어서 들를 곳 · 도보 확인</h3>'+walk:'')+(check?'<h3 class="plan-check">주변 후보 · 가는 길 확인 필요</h3><p class="muted walk-note">걷는 길과 걸리는 시간, 유모차로 가는 길은 확인한 자료가 없어요. 장소명을 복사해 지도 앱에서 길을 확인해 주세요.</p>'+check:'')+(later?'<h3 class="plan-later">따로 시간을 내서 갈 곳</h3>'+later:'');
+ const rows=typeof stopPairs==='function'?stopPairs(id):(guide.places||[]).filter(k=>nearbyPlaces[k]).map(k=>({destination:k,label:'주변 후보 · 가는 길 확인 필요',detail:''}));
+ const opt=r=>{const key=r.destination,[name,where,cn,addr,why,refs,order]=nearbyPlaces[key],kind=(typeof PAIR_KIND!=='undefined'&&PAIR_KIND[r.label])||'check';return '<details class="near-shop" data-pair="'+kind+'" data-key="'+key+'"><summary><span class="name"><strong>'+H(name)+'</strong><small>'+H(where)+'</small>'+(r.detail?'<span class="pair-tag pair-'+kind+'">'+H(r.detail)+'</span>':'')+'</span></summary><div class="near-info">'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(key)+btn(food[key]?'food':'near',order||key,food[key]||order?'메뉴와 주문 열기':'지점 상세 열기')+sourceLinks(guideSources(refs))+'</div></details>'};
+ const labels=[...new Set(rows.map(r=>r.label))].filter(l=>l!=='저녁 식당');
+ const nearHTML=labels.map(l=>'<h3 class="plan-group" data-group="'+((typeof PAIR_KIND!=='undefined'&&PAIR_KIND[l])||'check')+'">'+H(l==='같은 건물'?'같은 건물 안':l)+'</h3>'+(l.startsWith('주변 후보')?'<p class="muted walk-note">걷는 길과 걸리는 시간, 유모차로 가는 길은 확인한 자료가 없어요. 장소명을 복사해 지도 앱에서 길을 확인해 주세요.</p>':'')+rows.filter(r=>r.label===l).map(opt).join('')).join('');
  const next=stopId&&typeof nextStopLine==='function'?nextStopLine(stopId):'';
  return '<section class="place-story"><h3>'+H(guide.aboutTitle||'어떤 곳인가요?')+'</h3><p>'+H(guide.about)+'</p>'+story+(officialPlaces[id]?sourceLinks(guideSources(officialPlaces[id]),'장소 설명 · 공식 자료'):'')+visitorPanel(id)+'<h3>'+H(guide.pointsTitle||'여기서 볼 것')+'</h3><ul>'+guide.points.map(point=>'<li>'+H(point)+'</li>').join('')+'</ul>'+phrases+nearHTML+next+(guide.sources?sourceLinks(guideSources(guide.sources)):'')+'</section>';
 }
@@ -865,7 +862,7 @@ const rideSteps = [
   ['난징동루에서 호텔 입구까지', '南京东路站 → 山西南路200号', '유모차 두 대는 역 안의 无障碍电梯(엘리베이터) 표지를 따라 2번 출구 쪽 지상으로 올라가세요. 지상에서는 난징동루 보행가를 인민광장 방향으로 걸어 山西南路(산시난루)에서 200번지 南京饭店 간판을 찾아요. 계단을 이용할 일행은 호텔과 가까운 1번 출구에서 약 100m예요. 합류 장소는 호텔 로비예요.', '请问，去山西南路200号的南京饭店怎么走？我们推着婴儿车。', '유모차를 끌고 산시난루 200번지 난징호텔로 가려면 어떻게 가나요?']
 ];
 /* 단계의 뜻 이름(사진·안내를 순번이 아니라 이 이름으로 연결해요). rideSteps와 같은 순서로 한 줄씩 적어요. */
-const rideStepIds = ['findMaglev','buyMaglev','rideMaglev','buyMetro','rideLine2','exitToHotel'];
+const rideStepIds = ['pvg-sign','pvg-ticket','maglev-board','longyang-transfer','metro-city','nanjing-exit'];
 const rideLinks = [
  ['상하이공항 · 자기부상열차 요금', 'https://www.shanghaiairport.com/cxf/'],
  ['운영사 안내 인용 · 탑승권 할인과 어린이 기준', 'https://www.shjzzjf.net/lhbt/12114.html'],

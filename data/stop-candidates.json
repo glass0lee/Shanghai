@@ -1,0 +1,500 @@
+[
+  {
+    "stop": "airport",
+    "destination": "hopeKaweh",
+    "label": "푸동공항 T1 · 보안검색 후",
+    "detail": ""
+  },
+  {
+    "stop": "bag",
+    "destination": "chicken",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bag",
+    "destination": "yang",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bfc",
+    "destination": "laoji",
+    "label": "같은 건물",
+    "detail": "BFC몰 안"
+  },
+  {
+    "stop": "bfc",
+    "destination": "paris",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bfcview",
+    "destination": "artShop",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bfcview",
+    "destination": "paris",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "boat",
+    "destination": "firstTea",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "boat",
+    "destination": "weishui",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bridge",
+    "destination": "firstTea",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bridge",
+    "destination": "sauce",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bridge",
+    "destination": "weishui",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bund",
+    "destination": "crab",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bund",
+    "destination": "dahuchunSichuan",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bund",
+    "destination": "victor",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "bund",
+    "destination": "yang",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "caval",
+    "destination": "gifts3",
+    "label": "파크 안의 후보",
+    "detail": ""
+  },
+  {
+    "stop": "caval",
+    "destination": "sweets3",
+    "label": "파크 안의 후보",
+    "detail": ""
+  },
+  {
+    "stop": "dinner1",
+    "destination": "crab",
+    "label": "저녁 식당",
+    "detail": ""
+  },
+  {
+    "stop": "dinner1",
+    "destination": "dongbei",
+    "label": "저녁 식당",
+    "detail": ""
+  },
+  {
+    "stop": "dinner1",
+    "destination": "lamb",
+    "label": "저녁 식당",
+    "detail": ""
+  },
+  {
+    "stop": "dinner1",
+    "destination": "yang",
+    "label": "저녁 식당",
+    "detail": ""
+  },
+  {
+    "stop": "dinner1",
+    "destination": "ytGrand",
+    "label": "저녁 식당",
+    "detail": ""
+  },
+  {
+    "stop": "dinner3",
+    "destination": "bbq",
+    "label": "파크 안의 후보",
+    "detail": ""
+  },
+  {
+    "stop": "dinner3",
+    "destination": "pvk",
+    "label": "파크 안의 후보",
+    "detail": ""
+  },
+  {
+    "stop": "garden",
+    "destination": "apoTea",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "gov",
+    "destination": "dashidai",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "home2",
+    "destination": "shen",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "home2",
+    "destination": "yang",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "hotpot",
+    "destination": "holiRiyue",
+    "label": "같은 건물",
+    "detail": "일월광중심 1층"
+  },
+  {
+    "stop": "hotpot",
+    "destination": "hotpot",
+    "label": "이번 일정의 식당·찻집",
+    "detail": ""
+  },
+  {
+    "stop": "hotpot",
+    "destination": "lillianRiyue",
+    "label": "같은 건물",
+    "detail": "일월광중심 지하 2층"
+  },
+  {
+    "stop": "lunch1",
+    "destination": "chageeZhengda",
+    "label": "같은 건물",
+    "detail": "정대광장 3층"
+  },
+  {
+    "stop": "lunch1",
+    "destination": "dim",
+    "label": "같은 건물",
+    "detail": "정대광장 6층"
+  },
+  {
+    "stop": "lunch1",
+    "destination": "fei",
+    "label": "같은 건물",
+    "detail": "정대광장 6층"
+  },
+  {
+    "stop": "lunch1",
+    "destination": "holiZhengda",
+    "label": "같은 건물",
+    "detail": "정대광장 3층"
+  },
+  {
+    "stop": "lunch1",
+    "destination": "qzZhengda",
+    "label": "같은 건물",
+    "detail": "정대광장 3층"
+  },
+  {
+    "stop": "maglev",
+    "destination": "railMuseum",
+    "label": "같은 건물",
+    "detail": "롱양루 환승역에 도착한 뒤에 들를 수 있어요."
+  },
+  {
+    "stop": "nanjing",
+    "destination": "ahmaRaffles",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "candy",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "chagee",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "chageeDept",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "haidilaoBund",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "haidilaoPeople",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "lamb",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "lillianPeople",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "qzNanjing",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "shen",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "ytDumpling",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "ytFish",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "nanjing",
+    "destination": "ytMini",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "pack",
+    "destination": "chicken",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "parade",
+    "destination": "pvk",
+    "label": "파크 안의 후보",
+    "detail": ""
+  },
+  {
+    "stop": "pearl",
+    "destination": "dim",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "pearl",
+    "destination": "disney",
+    "label": "따로 시간을 내서 갈 곳",
+    "detail": ""
+  },
+  {
+    "stop": "pearl",
+    "destination": "ytMuseum",
+    "label": "따로 시간을 내서 갈 곳",
+    "detail": ""
+  },
+  {
+    "stop": "riverlunch",
+    "destination": "weishui",
+    "label": "이번 일정의 식당·찻집",
+    "detail": ""
+  },
+  {
+    "stop": "shop",
+    "destination": "candy",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "shop",
+    "destination": "chagee",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "shop",
+    "destination": "rtmart",
+    "label": "따로 시간을 내서 갈 곳",
+    "detail": ""
+  },
+  {
+    "stop": "tea",
+    "destination": "apoTea",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "tea",
+    "destination": "firstTea",
+    "label": "이번 일정의 식당·찻집",
+    "detail": ""
+  },
+  {
+    "stop": "tea",
+    "destination": "sauce",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "tian",
+    "destination": "hotpot",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "tian",
+    "destination": "qzTian1",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "tian",
+    "destination": "qzTian3",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "tian",
+    "destination": "qzTian4",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "tian",
+    "destination": "tgift",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "tower",
+    "destination": "books",
+    "label": "같은 건물",
+    "detail": "상하이타워 52층"
+  },
+  {
+    "stop": "tunnel",
+    "destination": "victor",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "walk4",
+    "destination": "ahmaRaffles",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "walk4",
+    "destination": "dahuchunSichuan",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "walk4",
+    "destination": "lillianPeople",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "walk4",
+    "destination": "ytDumpling",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "walk4",
+    "destination": "ytPancake",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "xintiandi",
+    "destination": "dimXtd",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "xintiandi",
+    "destination": "ytAhma",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "yuyuan",
+    "destination": "chageeYuyuan",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "yuyuan",
+    "destination": "huxin",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "yuyuan",
+    "destination": "nanxiang",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "yuyuan",
+    "destination": "paris",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "yuyuan",
+    "destination": "qzYuyuan",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  },
+  {
+    "stop": "yuyuan",
+    "destination": "yulan",
+    "label": "주변 후보 · 가는 길 확인 필요",
+    "detail": ""
+  }
+]

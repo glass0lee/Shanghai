@@ -4,9 +4,9 @@
 /* ── 사진 ── */
 const safeUrl = u => /^https:\/\//.test(String(u || "")) ? u : "";
 function photoCredit(p) {
-  const when = p.published ? "글 게시 " + p.published : p.taken ? "촬영 " + p.taken + "년" : "";
+  const when = p.published ? "글 게시 " + p.published : p.takenDate ? "촬영 " + p.takenDate : p.taken ? "촬영 " + p.taken + "년" : "";
   const src = safeUrl(p.source), lic = safeUrl(p.licenseUrl);
-  return '<p class="photo-credit">사진 ' + H(p.author) + (when ? ' · ' + H(when) : "") + ' · ' + (lic ? '<a href="' + H(lic) + '" target="_blank" rel="noopener">' + H(p.license) + '</a>' : H(p.license)) + (src ? ' · <a href="' + H(src) + '" target="_blank" rel="noopener">출처: ' + H(p.sourceTitle || "원문") + '</a>' : "") + '</p>';
+  return '<p class="photo-credit">사진 ' + H(p.author) + (when ? ' · ' + H(when) : "") + ' · ' + (lic ? '<a href="' + H(lic) + '" target="_blank" rel="noopener">' + H(p.license) + '</a>' : H(p.license)) + (src ? ' · <a href="' + H(src) + '" target="_blank" rel="noopener">출처: ' + H(p.sourceTitle || "원문") + '</a>' : "") + (p.changes ? ' · 바꾼 점: ' + H(p.changes) : "") + '</p>';
 }
 const photosOf = key => (typeof placePhotos !== "undefined" && placePhotos[key]) || [];
 /* 어른용 상세: 작은 대표 사진 + ‘사진 모두 보기’. 누르면 그 사진부터 크게 봐요. */
