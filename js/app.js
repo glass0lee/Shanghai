@@ -336,7 +336,7 @@ document.addEventListener("click",e=>{const trigger=e.target.closest("[data-act]
  else if(a==="kidColor")kidPickColor(id);else if(a==="kidLang")kidSetLang(id)
  else if(a==="photoGo")photoGo(Number(id));else if(a==="vanSave")vanSave(id)
  else if(a==="ateDay"){ateDay=Number(id);ateRefresh()}
- else if(a==="kidResetColoring"){kidFilled=null;drawColoring()}else if(a==="kidResetTrace")kidResetTrace()
+ else if(a==="kidResetColoring"){const c=el("kidColoring");if(c)delete kidFilledBy[c.dataset.board||""];drawColoring()}else if(a==="kidResetTrace")kidResetTrace()
  else if(a==="offlineGet")retryOffline();else if(a==="offlineCheck")verifyOffline().then(ok=>notify(ok?"오프라인 준비 완료를 확인했어요":"저장되지 않았거나 손상된 자료가 있어요"));else if(a==="reload")location.reload()
  else if(a==="sampleVoucher")addSampleVouchers()
  else if(a==="delfile"){if(confirm("이 기기에서 이 파일을 지울까요?"))dbWrite(st=>st.delete(id)).then(readFiles).then(()=>{hotelImport=null;render();sheetBack();notify("파일을 지웠어요")}).catch(()=>notify("지우지 못했어요"))}else if(a==="scope")setScope(id);else if(a==="close")dismiss();else if(a==="back")sheetBack();else if(a==="copy")copy(id);

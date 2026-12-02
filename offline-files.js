@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-9af9d0e6d1",
+ "version": "v2-1f03ceed3b",
  "files": [
   {
    "path": "index.html",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 52922,
-   "sha256": "5640de297fbffe8a22f76b7c8c659e04bba6dd89f27c7c21f7fe405af19aab0c"
+   "size": 53687,
+   "sha256": "a5e250bbc4b49b859d91807b1da811825fd789df3f0391347ebef6f99873fa28"
   },
   {
    "path": "data/family-photo-links.json",
@@ -54,8 +54,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 60593,
-   "sha256": "2503980b6e26dea0bef741edf9e041d27092534d7fee0b05a87f8fa0e86f0065"
+   "size": 60649,
+   "sha256": "303c1a9d24beaf0e0f01cdbbaf74b0d89495145e146c24f7cd3b19791cb5ddee"
   },
   {
    "path": "js/extras.js",
@@ -64,8 +64,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/kid.js",
-   "size": 20052,
-   "sha256": "df6633b47f98e15b9f7ab8a37600a2addf2607c5880cdb3c02bc6ed0e9b797fd"
+   "size": 21211,
+   "sha256": "f6c374b3cb785b74c08253bad8b8224366daf74a7f47dcdc0d46e1a8c2e44e78"
   },
   {
    "path": "js/local-picks.js",
@@ -84,8 +84,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/place-media.js",
-   "size": 3518,
-   "sha256": "818916893c7894fa71be66dd8f0e98acd479caee956b4135ed9e21c0a0b4f623"
+   "size": 5849,
+   "sha256": "a36503bac0fb7403dc92fda1be99bfa63aa36e59d4788d0d1d279dd2f6fccb82"
   },
   {
    "path": "js/reviews.js",
@@ -109,8 +109,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/shops.js",
-   "size": 14658,
-   "sha256": "0c86dafbe598bbc3899346680de7a8edac9b04ae75c9797bf99518a5b72d446d"
+   "size": 14388,
+   "sha256": "5c2659b8de1308e38e6a0beccda9ff153c063cf76d3f1f07ef1a71e57edf8334"
   },
   {
    "path": "js/trip-content.js",
@@ -129,8 +129,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v28.js",
-   "size": 22662,
-   "sha256": "563b11b6151c7f0fc63410e881ac1c5f8c6dd0c8bda03f00b481053b7d7caf7a"
+   "size": 27663,
+   "sha256": "5e32b14c88edf39fbab56f932f41469e7cb2818b030da2c0eb9f87c0db745608"
   },
   {
    "path": "js/video-picks.js",
@@ -254,8 +254,8 @@ self.PRECACHE = {
   },
   {
    "path": "media/icons/home-kids-sketchbook.webp",
-   "size": 6952,
-   "sha256": "886ea1cbb4f137f6e66364d6ad48e8f28e2b039d6940966f522707a1065cb51e"
+   "size": 4928,
+   "sha256": "2309611764bdcea22c1079115ee53632b1b9a17dd44e00251a0b5911892b2aac"
   },
   {
    "path": "media/icons/hotel-icon.webp",

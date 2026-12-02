@@ -469,3 +469,11 @@ details.booking>summary{font-weight:700}
 .fam-thumb img{display:block;width:100%;height:104px;object-fit:cover}.fam-thumb span{display:block;padding:6px 8px;font-size:13px;line-height:1.35}
 .fam-view figure img{max-width:100%;height:auto}
 #famFile{display:none}
+/* ── v2.9: 아이용 색칠 버튼 한 줄 · 조식 · 다음 장소 가는 법 ── */
+.kid-plays .kid-play:only-child{grid-column:1/-1}
+.breakfast h4,.go-card h4{margin:14px 0 6px;font-size:16px}
+.bf-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bf-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 10px;border:1px solid #cfc8b4;border-radius:12px;background:#fff;text-align:left;font:inherit;color:inherit}
+.bf-item b{font-size:22px}.bf-item span{font-size:13.5px;color:#4a4638}
+.bf-steps,.go-steps{padding-left:22px;margin:6px 0}.bf-steps li,.go-steps li{margin:4px 0}
+.go-card{margin:14px 0;padding:12px 14px;border:1.5px solid #5b7f95;border-radius:14px;background:#f3f8fa}

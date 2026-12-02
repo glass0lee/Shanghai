@@ -150,6 +150,8 @@ function v28Sheet(type, id, html) {
     if (html.includes('<section class="place-story">') && id !== "maglev") before('<section class="place-story">', add); else tail(add);
     void gid;
   }
+  if (type === "stop" && BREAKFAST_TITLE[id]) tail(breakfastHTML());
+  if (type === "stop" && (id === "bag" || id === "lunch1")) tail(toZhengdaHTML());
   if (type === "kid" && byId[id]) {   // 아이 문장이 정해진 세 곳은 기존 소개 한 줄을 그 문장으로 바꿔요
     const k = V28.copy.extraCopy.kid["stop:" + id], fam = famAlbumHTML(["stop:" + id]), lede = /<p class="kid-lede">[\s\S]*?<\/p>/;
     if (k) { const p = '<p class="kid-lede kid-book" id="kidBook">' + H(k) + '</p>'; if (lede.test(html)) html = html.replace(lede, () => p); else { const i = html.indexOf("</h2>"); html = html.slice(0, i + 5) + p + html.slice(i + 5); } }
@@ -171,4 +173,38 @@ function v28Sheet(type, id, html) {
   if (type === "friends3") html = bindHTML("park") + html;
   if (type === "shoplist") { const it = shopList.find(i => i.key === "dabaitu"), m = '<div class="buy-item" data-buy="dabaitu">'; if (it && it.book && html.includes(m)) { const j = html.indexOf("</p>", html.indexOf(m)); html = html.slice(0, j + 4) + '<aside class="book-copy"><b class="book-tag">한국어 여행책</b><p data-book="shop:dabaitu">' + H(it.book) + '</p></aside>' + famAlbumHTML(["shop:dabaitu"]) + html.slice(j + 4); } }
   return html;
+}
+
+/* ───────── 12월 3일 지시서: 2·3·4일차 첫 일정의 조식(새 일정 없이 제목·상세만) ─────────
+   일정 ID·시각·원래 할 일은 그대로 두고 제목 앞에 ‘조식’을 붙여요. 문구는 지시서 본문의 확정값이에요. */
+const BREAKFAST_TITLE = { breakfast2: "조식 · 호텔 로비 집합", prep3: "조식 · 실물 여권 7개 챙기기", pack: "조식 · 짐 정리" };
+for (const [id, name] of Object.entries(BREAKFAST_TITLE)) {
+  const it = days.flatMap(d => d.items).find(i => i.id === id); if (!it) continue;
+  it.planName = it.planName || it.name; it.name = name;
+  for (const m of routeMaps) for (const s of m.stops) if (s.id === id) s.label = name;
+}
+const BREAKFAST_MENU = [["热豆浆", "따뜻한 두유(또우장)"], ["油条", "유탸오 · 길게 튀긴 빵"], ["包子", "바오쯔 · 찐빵"], ["白粥", "흰죽"], ["鸡蛋", "달걀"], ["煎饼", "지엔빙 · 얇게 부친 전병"]];
+const BREAKFAST_ASK = [["아이 것을 따로 담아 주세요", "请把孩子吃的单独装一下。"], ["매운 소스는 빼 주세요", "不要放辣酱。"], ["설탕을 넣지 않은 따뜻한 두유가 있나요", "有不加糖的热豆浆吗？"]];
+function breakfastHTML() {
+  const menu = BREAKFAST_MENU.map(([cn, ko]) => '<button class="bf-item" data-act="bigCopy" data-id="' + H(cn) + '" aria-label="' + H(ko) + ' 한자 크게 보고 복사"><b lang="zh-CN">' + H(cn) + '</b><span>' + H(ko) + '</span></button>').join("");
+  const order = "您好，我们想要：" + BREAKFAST_MENU.map(m => m[0]).join("、") + "。";
+  return '<section class="breakfast" id="breakfastBox"><h3 class="section">아침 먹기</h3><p>따뜻한 두유(豆浆)에 유탸오(油条)를 곁들여요.</p>' +
+    '<h4>메뉴 이름 <small>누르면 크게 보고 복사</small></h4><div class="bf-menu">' + menu + '</div>' +
+    '<details class="phrase"><summary>메뉴 여섯 가지를 한 번에 보여 주기</summary><div class="phrase-cn" lang="zh-CN">' + H(order) + '</div>' + speechControls(order) + btn("copy", order, "중국어 복사", "lite") + '</details>' +
+    '<h4>가게에서 물어볼 말</h4>' + BREAKFAST_ASK.map(([ko, cn]) => '<details class="phrase"><summary>' + H(ko) + '</summary><div class="phrase-cn" lang="zh-CN">' + H(cn) + '</div>' + speechControls(cn) + btn("copy", cn, "중국어 복사", "lite") + '</details>').join("") +
+    '<h4>근처에서 먹기·포장</h4>' + ["ytPancake", "shen"].filter(k => nearbyPlaces[k]).map(k => row(pickAct(k), k, nearbyPlaces[k][0], nearbyPlaces[k][1])).join("") +
+    '<h4>객실로 배달시키기</h4><ol class="bf-steps"><li>호텔 주소를 복사해 배달 앱에 넣어요.</li><li>가게가 지금 영업 중인지, 예상 도착 시각을 확인해요.</li><li>프런트에서 받는지, 객실 앞까지 오는지 수령 장소를 확인해요.</li></ol>' +
+    '<div class="btns">' + btn("copy", hotel.addr, "호텔 주소 복사", "btn subbtn") + btn("delivery4", "", "호텔 배달 메뉴") + '</div>' +
+    '<p class="muted">특정 가게가 아침에 배달된다는 확인은 아직 없어요. 07시 식사에 늦게 여는 곳은 ‘늦은 아침’으로 생각해 주세요. 호텔 유료 조식은 별도 선택이에요.</p></section>';
+}
+
+/* ───────── 12월 3일 지시서: 첫날 호텔(짐 맡긴 뒤) → 정대광장 ───────── */
+const TO_ZHENGDA_ADDR = "上海市浦东新区陆家嘴西路168号正大广场";
+function toZhengdaHTML() {
+  const ask = "请问，无障碍电梯在哪里？";
+  return '<section class="go-card" id="toZhengda"><h3 class="section">다음 장소 가는 법 · 호텔 → 정대광장</h3><p class="muted">11:40 짐을 맡기고 12:00 루자주이로 이동, 13시 무렵 점심이에요.</p>' +
+    '<ol class="go-steps"><li>호텔(山西南路200号)에서 <b lang="zh-CN">南京东路站</b>으로 걸어가요.</li><li><b>2호선</b>을 타요. 다음 역이 <b lang="zh-CN">陆家嘴</b>, 한 정거장이에요.</li><li><b lang="zh-CN">陆家嘴站 2号口</b>로 나가요.</li><li><b lang="zh-CN">正大广场</b> 6층 식당가로 올라가요.</li></ol>' +
+    '<div class="btns">' + btn("copy", TO_ZHENGDA_ADDR, "택시 목적지 복사", "btn subbtn") + '</div>' +
+    '<details class="phrase"><summary>유모차용 엘리베이터는 어디예요?</summary><div class="phrase-cn" lang="zh-CN">' + H(ask) + '</div>' + speechControls(ask) + btn("copy", ask, "중국어 복사", "lite") + '</details>' +
+    '<p class="muted">정대광장 운영사가 2번 출구를 안내해요. 그 출구의 계단 없는 길과 호텔 앞 보행 경로는 현장에서 확인해요.</p>' + sourceLinks([["정대광장 교통 안내", "https://www.superbrandmall.com/en/contact-us"]], "출처") + '</section>';
 }

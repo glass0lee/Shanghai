@@ -96,11 +96,7 @@ const artBank = {
 };
 /* 아이용 장소 카드에 붙는 그림: [그림 ID, 버튼·제목, 종류(inline=카드에 바로 보임, open=눌러서 크게)] */
 const kidArt = {
-  flightout: [["airlinerLine", "비행기 그림 크게 보기", "open"]],
   pearl: [["towerSketch", "스케치북에 그린 동방명주", "inline"]],
-  boat: [["boatLine", "배 그림 크게 보기", "open"]],
-  disney: [["castleLine", "성 그림 크게 보기", "open"]],
-  zooland: [["patrolLine", "순찰차 그림 크게 보기", "open"]],
   break3: [["tracks", "발자국 찾아보기", "inline"]]
 };
 function artHTML(key) {

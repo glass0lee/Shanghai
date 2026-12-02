@@ -371,7 +371,7 @@ async function artFlow(page, G) {
   await tabTo(page, 'settings');
   const setArt = await page.evaluate(async () => { const a = [...document.querySelectorAll('.set-sec .home-card')]; await Promise.all(a.map(c => c.querySelector('img').decode())); return a.map(c => { const i = c.querySelector('img'), r = i.getBoundingClientRect(); return c.dataset.id + ':' + i.getAttribute('src').split('/').pop() + ':' + i.naturalWidth + ':' + Math.round(r.width) + '×' + Math.round(r.height) + ':' + c.querySelector('b').textContent + ':' + c.getAttribute('aria-pressed'); }); });
   await shot(page, 'I8-settings-mode-art');
-  rec(G, '설정의 모드 선택 그림', '어른용 = home-adult-notebook.webp, 아이용 = home-kids-sketchbook.webp(기차), 48~64px 정사각형, 글자 ‘어른용/아이용’, 선택 표시', setArt.join(' | '), setArt[0].startsWith('adult:home-adult-notebook.webp:192:64×64:어른용:true') && setArt[1].startsWith('kid:home-kids-sketchbook.webp:192:64×64:아이용:false'));
+  rec(G, '설정의 모드 선택 그림', '어른용 = home-adult-notebook.webp, 아이용 = home-kids-sketchbook.webp(v2.9: 동방명주 스케치북), 48~64px 정사각형, 글자 ‘어른용/아이용’, 선택 표시', setArt.join(' | '), setArt[0].startsWith('adult:home-adult-notebook.webp:192:64×64:어른용:true') && setArt[1].startsWith('kid:home-kids-sketchbook.webp:192:64×64:아이용:false'));
   const sums = ['media/icons/home-adult-notebook.webp', 'media/icons/home-kids-sketchbook.webp'].map(f => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 12));
   rec(G, '모드 그림이 새 판본인지(v2.4와 다른 파일)', V24 ? 'v2.4의 두 파일과 SHA-256이 다름' : 'v2.4 폴더 없이 실행', sums.join(', ') + (V24 ? ' vs ' + ['media/icons/home-adult-notebook.webp', 'media/icons/home-kids-sketchbook.webp'].map(f => crypto.createHash('sha256').update(fs.readFileSync(path.join(V24, f))).digest('hex').slice(0, 12)).join(', ') : ''), V24 ? ['media/icons/home-adult-notebook.webp', 'media/icons/home-kids-sketchbook.webp'].every(f => !fs.readFileSync(path.join(root, f)).equals(fs.readFileSync(path.join(V24, f)))) : null);
 }
@@ -1386,6 +1386,43 @@ async function fixFlow(page, G, offline) {
   page.off('dialog', onDialog); await tabTo(page, 'home');
 }
 
+/* v2.9: 아이용 나룻배·순찰차·성·비행기 색칠(지시서 ‘v2.8 후속 수정’ 3절 1~3) */
+async function colorFlow(page, G) {
+  await setMode(page, 'kid'); await tabTo(page, 'home');
+  const px = (x, y) => page.evaluate(([x, y]) => [...document.getElementById('kidColoring').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3).join(','), [x, y]);
+  const tapAt = async (x, y) => { await page.evaluate(([x, y]) => { const c = document.getElementById('kidColoring'), m = document.getElementById('modal'), r = c.getBoundingClientRect(); m.scrollTop += r.top + y * r.height / c.height - window.innerHeight / 2; }, [x, y]); await sleep(120); const hit = await page.evaluate(([x, y]) => { const c = document.getElementById('kidColoring'), r = c.getBoundingClientRect(); return document.elementFromPoint(r.left + x * r.width / c.width, r.top + y * r.height / c.height) === c; }, [x, y]); const b = await page.locator('#kidColoring').boundingBox(), cw = await page.evaluate(() => document.getElementById('kidColoring').width); await page.mouse.click(b.x + x * b.width / cw, b.y + y * b.height / cw); await sleep(150); return hit; };
+  const openStop = async (d, id) => { await closeSheet(page); await tabTo(page, 'home'); await page.tap(`#dates [data-id="${d}"]`); await sleep(150); const L = page.locator(`.rm-stop[data-id=${id}], .rm-chip[data-id=${id}]`).first(); if (await L.count()) { await L.scrollIntoViewIfNeeded(); await L.tap(); } else await page.evaluate(x => openSheet('kid', x), id); await page.waitForSelector('#modal[open]'); await sleep(250); };
+  const openColor = async () => { if (await page.evaluate(() => document.getElementById('kidPlayColor').hidden)) await page.tap('#body [data-act=kidPlayMode][data-id=color]'); await page.waitForFunction(() => document.getElementById('kidColoring').dataset.ready === '1'); };
+  const W = '255,255,255', BLUE = '61,126,166', GREEN = '79,157,105', RED = '228,87,46', PURPLE = '142,95,168';
+  /* 1. 나룻배 */
+  await openStop(1, 'boat'); const first = await page.evaluate(() => ({ btn: [...document.querySelectorAll('#body [data-act=kidPlayMode]')].map(b => b.textContent.trim()).join('/'), view: document.querySelectorAll('#body [data-act=art]').length, hidden: document.getElementById('kidPlayColor').hidden, photo: !!document.querySelector('#kidPhotos img'), adult: !!document.querySelector('#body [data-act=adult]') }));
+  await openColor(); const palette = await page.evaluate(() => document.querySelectorAll('#kidPlayColor .kid-palette button').length);
+  await page.tap('#body [data-act=kidColor][data-id="#3d7ea6"]'); const h1 = await tapAt(625, 375); const a = [await px(625, 375), await px(500, 625), await px(525, 475), await px(20, 20), await px(625, 338)]; await shot(page, 'Y1-boat-blue-roof');
+  await page.tap('#body [data-act=kidColor][data-id="#4f9d69"]'); await tapAt(625, 375); const g = await px(625, 375);
+  await page.tap('#body [data-act=kidColor][data-id=eraser]'); await tapAt(625, 375); const e = await px(625, 375);
+  await page.tap('#body [data-act=kidColor][data-id="#e4572e"]'); await page.locator('#body .kid-region', { hasText: '배 몸통' }).tap(); await sleep(150); const hull = await px(500, 625);
+  await page.tap('#body [data-act=kidResetColoring]'); await page.waitForFunction(() => document.getElementById('kidColoring').dataset.ready === '1'); const reset = await px(500, 625);
+  rec(G, '아이용 → 2일차 → 나룻배 → ‘나룻배 색칠하기’ 한 번', "그 자리에서 도안과 20색이 열림(그림 크게 보기 화면 없음, 사진·어른용 안내 그대로). 파랑으로 지붕을 누르면 지붕만 파랑이고 배 몸통·가운데 창·바깥·검은 선은 그대로. 초록으로 다시 칠하기, 지우개로 지붕만 흰색, ‘배 몸통’ 버튼으로 몸통 빨강, 처음부터 다시 칠하면 흰 선화", `${JSON.stringify(first)} · 20색 ${palette} · 화면 터치 ${h1} · 파랑 [${a.join(' | ')}] · 초록 ${g} · 지우개 ${e} · 몸통 버튼 ${hull} · 초기화 ${reset}`, first.btn === '🖍 나룻배 색칠하기' && first.view === 0 && first.hidden && first.photo && first.adult && palette === 20 && h1 && a[0] === BLUE && a[1] === W && a[2] === W && a[3] === W && a[4] === '0,0,0' && g === GREEN && e === W && hull === RED && reset === W);
+  /* 2. 네 도안 × 6곳: 이름 버튼으로 칠한 뒤 그 점의 색, 다른 부위는 흰색 */
+  const BOARDS = [[1, 'boat', 'boatLine'], [2, 'zooland', 'patrolLine'], [2, 'disney', 'castleLine'], [0, 'flightout', 'airlinerLine']]; const parts = {}; let ok24 = 0, touch = {};
+  for (const [d, id, key] of BOARDS) { await openStop(d, id); await openColor(); await page.tap('#body [data-act=kidResetColoring]'); await page.waitForFunction(() => document.getElementById('kidColoring').dataset.ready === '1');
+    const regs = await page.evaluate(k => colorBoards[k].regions, key); const got = [];
+    for (let i = 0; i < regs.length; i++) { await page.tap('#body [data-act=kidColor][data-id="#8e5fa8"]'); await page.locator('#body .kid-region').nth(i).tap(); await sleep(120); const on = await px(regs[i].x, regs[i].y); const others = []; for (let j = i + 1; j < regs.length; j++) others.push(await px(regs[j].x, regs[j].y)); got.push(regs[i].name + ':' + (on === PURPLE ? 'O' : on)); if (on === PURPLE && others.every(o => o === W)) ok24++; }
+    await page.tap('#body [data-act=kidResetColoring]'); await page.waitForFunction(() => document.getElementById('kidColoring').dataset.ready === '1'); await page.tap('#body [data-act=kidColor][data-id="#3d7ea6"]'); const hit = await tapAt(regs[0].x, regs[0].y); touch[key] = hit && (await px(regs[0].x, regs[0].y)) === BLUE;
+    await page.evaluate(() => { const c = document.getElementById('kidColoring'); c.scrollIntoView({ block: 'center' }); }); await shot(page, 'Y2-' + key + '-colored'); parts[key] = got.join(' ');
+  }
+  rec(G, '네 도안 × 여섯 곳 = 24곳, 도안마다 화면 터치 한 곳', "이름 버튼으로 칠하면 그 부위만 보라가 되고 아직 안 칠한 다른 부위는 흰색. 각 도안의 첫 부위는 360×740 화면에서 줄어든 실제 canvas 위치를 눌러서도 칠해짐", `${Object.entries(parts).map(([k, v]) => k + ' ' + v).join(' ‖ ')} · 통과 ${ok24}/24 · 화면 터치 ${JSON.stringify(touch)}`, ok24 === 24 && Object.values(touch).length === 4 && Object.values(touch).every(Boolean));
+  /* 3. 도안끼리 섞이지 않음 · 같은 도안을 쓰는 두 일정 · 어른 안내 다녀오기 */
+  await openStop(1, 'boat'); await openColor(); await page.tap('#body [data-act=kidColor][data-id="#3d7ea6"]'); await tapAt(625, 375);
+  await page.tap('#body [data-act=adult]'); await sleep(300); await page.tap('#modal [data-act=back]'); await sleep(400); await openColor(); const back = await px(625, 375);
+  await openStop(2, 'zooland'); await openColor(); const patrolRoof = await px(412, 512);
+  await openStop(2, 'disney'); await openColor(); await page.tap('#body [data-act=kidColor][data-id="#8e5fa8"]'); await tapAt(315, 405); await openStop(2, 'castle'); await openColor(); const castle2 = await px(315, 405);
+  await openStop(0, 'flightout'); await openColor(); await page.tap('#body [data-act=kidColor][data-id="#8e5fa8"]'); await tapAt(500, 475); await openStop(3, 'flyhome'); await openColor(); const fly2 = await px(500, 475);
+  await openStop(1, 'boat'); await openColor(); const boatAgain = await px(625, 375); await closeSheet(page);
+  rec(G, '나룻배를 칠하고 어른 안내 다녀오기 → 순찰차 → 성·비행기 두 일정', '돌아오면 나룻배 지붕 파랑 그대로, 순찰차에는 배 색이 옮겨 가지 않음, 성(disney·castle)과 비행기(flightout·flyhome)는 각각 같은 도안을 이어 칠함, 마지막에 나룻배를 다시 열어도 파랑', `어른 안내 뒤 ${back} · 순찰차 앞덮개 ${patrolRoof} · 성 일정 2 ${castle2} · 귀국편 ${fly2} · 나룻배 다시 ${boatAgain}`, back === BLUE && patrolRoof === W && castle2 === PURPLE && fly2 === PURPLE && boatAgain === BLUE);
+  await setMode(page, 'adult'); await tabTo(page, 'home');
+}
+
 async function photoLinkFlow(page, G) {
   await setMode(page, 'adult'); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150);
   await page.locator('.rm-chip[data-id=maglev]').scrollIntoViewIfNeeded(); await page.tap('.rm-chip[data-id=maglev]'); await page.waitForSelector('#body .ride-step'); await sleep(300);
@@ -1491,7 +1528,7 @@ async function scenarioA() {
   const seen = new Set();
   for (const t0 = Date.now(); Date.now() - t0 < 40000;) { seen.add((await pill(page)).replace(/\d+ \/ \d+/, 'n / N')); if (await state(page) === 'ready') break; await sleep(25); }
   /* 개발 중 일부 묶음만 빠르게 돌리기: SH_ONLY=L,S node tools/e2e-test.js (최종 결과에는 쓰지 않아요) */
-  if (ONLY) { const run = { T: () => tabsFlow(page, 'T', true), G: () => guideFlow(page, 'G'), B: () => dedupeFlow(page, 'B (온라인)'), C: () => mapArtFlow(page, 'C'), D: () => hotelButtonFlow(page, 'D'), E: () => notesFlow(page, 'E'), W: () => fixFlow(page, 'W'), N: () => implFlow(page, 'N'), P: () => photoLinkFlow(page, 'P'), M: () => shopsFlow(page, 'M'), X: () => exportFlow(page, 'X'), I: () => artFlow(page, 'I'), K: () => kidFlow(page, 'K (온라인)'), V: () => videoFlow(page, 'V (온라인)'), R: () => reviewFlow(page, 'R (온라인)'), F: () => restoreFlow(page, 'F'), L: () => bigTextFlow(ctx, 'L'), S: () => speechFlow(ctx, 'S (온라인)') }; for (const k of ONLY) if (run[k]) await run[k](); await ctx.close(); await stopServer(); return; }
+  if (ONLY) { const run = { T: () => tabsFlow(page, 'T', true), G: () => guideFlow(page, 'G'), B: () => dedupeFlow(page, 'B (온라인)'), C: () => mapArtFlow(page, 'C'), D: () => hotelButtonFlow(page, 'D'), E: () => notesFlow(page, 'E'), W: () => fixFlow(page, 'W'), N: () => implFlow(page, 'N'), Y: () => colorFlow(page, 'Y'), P: () => photoLinkFlow(page, 'P'), M: () => shopsFlow(page, 'M'), X: () => exportFlow(page, 'X'), I: () => artFlow(page, 'I'), K: () => kidFlow(page, 'K (온라인)'), V: () => videoFlow(page, 'V (온라인)'), R: () => reviewFlow(page, 'R (온라인)'), F: () => restoreFlow(page, 'F'), L: () => bigTextFlow(ctx, 'L'), S: () => speechFlow(ctx, 'S (온라인)') }; for (const k of ONLY) if (run[k]) await run[k](); await ctx.close(); await stopServer(); return; }
   await tabsFlow(page, 'T. 하단 다섯 탭과 홈 (온라인)', true);
   let p = await panel(page);
   rec(G, '새 프로필로 처음 열기(온라인)', `진행 표시 후 '오프라인 준비 완료', ${N} / ${N}, 버전 ${PRE.version}, 하단 상태와 설정 패널이 같은 판정`, `${[...seen].join(' → ')} · ${p.count} · ${p.active} · 하단 ${await pill(page)}`, p.title === '오프라인 준비 완료' && p.count === `${N} / ${N}` && p.active === PRE.version && await pill(page) === p.title);
@@ -1551,6 +1588,7 @@ async function scenarioA() {
   await mapArtFlow(page, 'C. 날짜별 그림 지도 배경 (오프라인)');
   await hotelButtonFlow(page, 'D. 호텔 상세의 밀크티 버튼 (오프라인)');
   await implFlow(page, 'N. 12월 2일 구현자료 1~3절 (오프라인)', true);
+  await colorFlow(page, 'Y. 아이용 나룻배·순찰차·성·비행기 색칠 (오프라인)');
   await fixFlow(page, 'W. 구현자료 4절: 메모·다음 일정·가져오기·지도 (오프라인)', true);
   await photoLinkFlow(page, 'P. 음식·교통 사진 연결 (오프라인)');
   await shopsFlow(page, 'M. 식당 그룹·예약·체인·쇼핑·관람 동선 (오프라인)', true);
