@@ -905,7 +905,7 @@ async function reviewFlow(page, G) {
   await page.evaluate(() => localStorage.setItem('shTripAte', JSON.stringify([{ day: 0, shop: 'dim', item: '金莎海虾红米肠' }]))); const x1 = (await stopPicks(page, 2, 'xintiandi')).more;
   await page.evaluate(() => localStorage.setItem('shTripAte', JSON.stringify([{ day: 0, shop: 'dim', item: '金莎海虾红米肠' }, { day: 1, shop: 'dimXtd', item: 'hagao' }]))); const x2 = (await stopPicks(page, 2, 'xintiandi')).more;
   await page.evaluate(() => localStorage.removeItem('shTripAte'));
-  rec(G, '두 번 반영 · 후기와 식사 기록의 분리', "두 번 등록해도 후보·출처·주문 행 수가 같고 일정은 12·13·21·7. 후기 카드 21곳을 열어 읽기만 한 뒤 식사 기록 없음. 1일차에 홍미창펀만 먹었으면 3일차 신천지 후보 순서 그대로, 하가우까지 먹은 기록이 있어야 점도덕 신천지점이 뒤로(표시 *)", `${idem.before} → ${idem.after} · ${idem.items} · 기록 ${idem.ate} · 신천지 ${x0} → 홍미창펀만 ${x1} → 하가우까지 ${x2}`, idem.before === idem.after && idem.items === '12·13·21·7' && idem.ate === null && x0 === 'ytAhma,dimXtd' && x1 === x0 && x2 === 'ytAhma,dimXtd*');
+  rec(G, '두 번 반영 · 후기와 식사 기록의 분리', "두 번 등록해도 후보·출처·주문 행 수가 같고 일정은 12·13·21·7. 후기 카드 21곳을 열어 읽기만 한 뒤 식사 기록 없음. 1일차에 홍미창펀만 먹었으면 3일차 신천지 후보 순서 그대로, 하가우까지 먹은 기록이 있어야 점도덕 신천지점이 뒤로(표시 *)", `${idem.before} → ${idem.after} · ${idem.items} · 기록 ${idem.ate} · 신천지 ${x0} → 홍미창펀만 ${x1} → 하가우까지 ${x2}`, idem.before === idem.after && idem.items === '12·13·21·7' && idem.ate === null && x0 === 'dimXtd,ytAhma' && x1 === x0 && x2 === 'ytAhma,dimXtd*');
   if (G.includes('온라인')) { await openShop(page, 'dim'); await page.locator('#body .review-box').scrollIntoViewIfNeeded(); await shot(page, 'R1-dim-reviews'); await closeSheet(page); }
   await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150);
 }
@@ -996,7 +996,7 @@ async function restoreFlow(page, G) {
   await openShop(page, 'ytDumpling'); await page.evaluate(() => { document.getElementById('ateBox').open = true; }); await page.locator('#ateBox [data-act=ateDay][data-id="0"]').scrollIntoViewIfNeeded(); await page.tap('#ateBox [data-act=ateDay][data-id="0"]'); await sleep(200);
   await page.evaluate(() => { document.getElementById('ateBox').open = true; }); const cb = page.locator('#ateBox input[data-ate="pork-shengjian"]'); const was = await cb.isChecked(); await cb.uncheck(); await sleep(200); await closeSheet(page);
   const left = await page.evaluate(() => localStorage.getItem('shTripAte')); await page.evaluate(() => localStorage.removeItem('shTripAte'));
-  rec(G, '먹었어요: 흰밥·같은 날 기록 / 1일차·3일차 기록 중 1일차만 해제', '주문 수량만 담은 것으로는 기록이 생기지 않고 순서도 그대로. 흰밥만 먹었거나 보는 날(4일차)과 같은 날의 기록은 4일차 후보 순서를 바꾸지 않음. 1일차 체크만 풀면 3일차 기록은 남음', `수량만 담음 ${nj0} · ${o0} → ${o1} · 해제 전 체크 ${was} · 남은 기록 ${left}`, nj0 === o0 + '|yulan,nanxiang|null' && o0 === o1 && was && left === JSON.stringify([{ day: 2, shop: 'ytDumpling', item: 'pork-shengjian' }]));
+  rec(G, '먹었어요: 흰밥·같은 날 기록 / 1일차·3일차 기록 중 1일차만 해제', '주문 수량만 담은 것으로는 기록이 생기지 않고 순서도 그대로. 흰밥만 먹었거나 보는 날(4일차)과 같은 날의 기록은 4일차 후보 순서를 바꾸지 않음. 1일차 체크만 풀면 3일차 기록은 남음', `수량만 담음 ${nj0} · ${o0} → ${o1} · 해제 전 체크 ${was} · 남은 기록 ${left}`, nj0 === o0 + '|chageeYuyuan,huxin,nanxiang,paris,qzYuyuan,yulan|null' && o0 === o1 && was && left === JSON.stringify([{ day: 2, shop: 'ytDumpling', item: 'pork-shengjian' }]));
   if (keptTimes) await page.evaluate(k => { localStorage.setItem('shTripTimes', k); Object.assign(timeEdits, JSON.parse(k)); render(); }, keptTimes);
   await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150);
 }
