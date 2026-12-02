@@ -193,7 +193,7 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
  }
  const guideId=(type==="hotel"||id==="home1")?'bag':id;
  if(placeGuides[guideId]){
-   if(id==="lunch1")html+=placeInfo(id);
+   if(id==="lunch1")html+=placeInfo(id,id);
    else{
      const prefix=type==='hotel'?'가족 숙소 · 난징동루':getTime(x)+' · '+(days.findIndex(d=>d.items.includes(x))+1)+'일 차';
      html='<span class="kicker">'+H(prefix)+'</span><h2>'+H(x.name)+'</h2>'+address(x);
@@ -207,7 +207,7 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
      if(guideId==='tower') html+='<p class="note">12월 19일 위챗 예약 확인 예정 · 가족 계획표 기준</p>';
      if(id==='home1'||type==='hotel')html+='<p class="note">'+H(hotel.note)+'</p>';
      if(id==='home1')html+='<p>아침에 맡긴 짐을 찾고 체크인해요.</p>';
-     html+= (id==='depart'||id==='flightout'?flightPanel():id==='airport'||id==='flyhome'?returnFlightPanel():'')+placeInfo(guideId);
+     html+= (id==='depart'||id==='flightout'?flightPanel():id==='airport'||id==='flyhome'?returnFlightPanel():'')+placeInfo(guideId,type==='hotel'?null:id);/* 설명은 숙소 공통(bag)을 쓰더라도 ‘다음 일정’은 실제로 연 일정 기준이에요. 공통 호텔 주소에는 표시하지 않아요 */
      if(['riverlunch','bfc','hotpot','dinner3'].includes(id))html+='<h3 class="section">메뉴와 수량</h3>'+mealBranches(x).filter(k=>lunchShops[k]).map(k=>row('food',k,food[k][0],food[k][2])).join('')+mealGuides(x).map(k=>row('food',k,foodGuides[k],food[k][2]+' · 지점 미정')).join('');
      if(id==='pearl') html+='<div class="btns">'+btn('copy','上海城市历史发展陈列馆','전시관 중국어명 복사','btn subbtn')+'</div>';
      if(id==='dinner1'||id==='bund')html+='<h3 class="section">가족 계획 · 저녁 후보의 메뉴</h3>'+ateOrder(['yang','crab','dongbei'],days.findIndex(d=>d.items.includes(x))).map(o=>row('food',o.id,food[o.id][0],food[o.id][2]+(o.why?' · '+o.why:''))).join('');
@@ -252,7 +252,7 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
  el("body").innerHTML=html;modal.classList.toggle("kidmode",type==="kid"||type==="kidinfo");if(!modal.open)modal.showModal();modal.scrollTop=0;
  if(type==="kid"||type==="kidinfo"){initKid(kidKey!==id);kidKey=id;const ph=el("kidPhotos");if(ph){if(kidPhoto>0)ph.scrollLeft=ph.clientWidth*kidPhoto;kidShowPhoto(kidPhoto)}}
  if(type==="photos")initPhotoViewer(Number(String(id).split(":")[1])||0);
- if((type==="ride"||type==="stop"&&id==="maglev")&&photosOf("maglev").length){const steps=el("body").querySelectorAll(".ride-step"),ids=photosOf("maglev");rideStepPhotos.forEach(r=>{const ph=ids.indexOf(r.photo);if(steps[r.step]&&ph>=0)steps[r.step].querySelector("p").insertAdjacentHTML("afterend",'<div class="ride-photo" data-ride-photo="'+r.photo+'">'+photoThumb("maglev",ph)+'<p class="ride-look"><b>눈으로 찾을 것</b> '+H(r.look)+'</p></div>')})}
+ if((type==="ride"||type==="stop"&&id==="maglev")&&photosOf("maglev").length){const steps=el("body").querySelectorAll(".ride-step"),ids=photosOf("maglev");rideStepPhotos.forEach(r=>{const ph=ids.indexOf(r.photo),li=el("body").querySelector('.ride-step[data-step="'+r.step+'"]');if(li&&ph>=0)li.querySelector("p").insertAdjacentHTML("afterend",'<div class="ride-photo" data-ride-photo="'+r.photo+'">'+photoThumb("maglev",ph)+'<p class="ride-look"><b>눈으로 찾을 것</b> '+H(r.look)+'</p></div>')})}
 }
 let fileUrl=null;
 function fileViewer(f){if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(f.blob);const pdf=f.type==="application/pdf";
@@ -287,10 +287,10 @@ async function importHotelFiles(list){const out=[];await readFiles();
  const ok=out.filter(o=>o[1]==="ok").length,bad=out.filter(o=>o[1]==="fail").length;notify(bad?"저장 "+ok+"개 · 실패 "+bad+"개. 아래 결과를 확인해 주세요":ok?"호텔 바우처 "+ok+"개를 이 휴대폰에 저장했어요":"새로 저장한 파일이 없어요")}
 function setFileMeta(key,val){const f=sheet&&sheet[0]==="viewfile"&&files.find(x=>x.id===sheet[1]);if(!f||f.slot!=="hotel")return;const next={...f,[key]:f[key]===val?"":val};dbWrite(st=>st.put(next)).then(readFiles).then(()=>{render();showSheet("viewfile",f.id);notify("객실·언어를 저장했어요")}).catch(()=>notify("저장하지 못했어요"))}
 let kidKey=null,ateKey=null;
-function closeModal(){noteEdit=null;stopReading();stopKidAudio();if(el("modal").open)el("modal").close();stack=[];sheet=null;kidKey=null;ateKey=null}
-function dismiss(){if(!noteGuard())return;const n=curState().sheets.length;if(n>0)history.go(-n);else closeModal()}
-function sheetBack(){if(!noteGuard())return;if(curState().sheets.length>0)history.back();else closeModal()}
-window.addEventListener("popstate",e=>{noteGuard();const st=e.state&&e.state.sh?e.state:{sh:1,idx:0,screen:"home",mode,day,tab:"route",sheets:[],y:0};applyState(st,true)});
+function closeModal(){stopReading();stopKidAudio();if(el("modal").open)el("modal").close();stack=[];sheet=null;kidKey=null;ateKey=null}
+function dismiss(){const n=curState().sheets.length;if(n>0)history.go(-n);else{noteGuard();closeModal()}}
+function sheetBack(){if(curState().sheets.length>0)history.back();else{noteGuard();closeModal()}}
+window.addEventListener("popstate",e=>{const st=e.state&&e.state.sh?e.state:{sh:1,idx:0,screen:"home",mode,day,tab:"route",sheets:[],y:0};/* 작성 중인 메모는 어떤 뒤로 가기에서도 지우지 않아요(초안으로 남겨요) */noteGuard(st);applyState(st,true)});
 let scrollTimer=0;window.addEventListener("scroll",()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveScroll,120)},{passive:true});
 window.addEventListener("pagehide",saveScroll);
 /* 가운데 집: 어느 탭에서든 한 번 누르면 보던 날짜의 지도로 돌아와요. 여러 번 눌러도 방문 기록이 쌓이지 않아요. */

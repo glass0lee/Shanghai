@@ -717,7 +717,7 @@ const placeGuides={
  nanjing:{about:'와이탄에서 호텔 쪽으로 들어오는 보행자 거리예요. 간판 불빛을 보며 걷다가 시간이 맞으면 꼬마 관광차에 타는 일정이에요.',history:'상하이가 무역항으로 커지면서 난징루에 큰 백화점과 식품점들이 자리 잡았어요. 지금도 융안백화점(永安百货) 같은 오랜 상호가 남아 있어요.',points:['꼬마 관광차를 발견하면 정류장의 운행 안내를 먼저 보세요. 엑셀의 20시는 우리 산책 시각이고, 12월 26일 막차 시각은 현장에서 확인해야 해요.','호텔을 지나 더 걸을 힘이 있다면 난징동루 636호에서 전통 떡을, 720호에서 먹거리 선물을 구경해요. 아이들이 졸리면 쇼핑은 마지막 날로 넘겨요.'],places:['shen','candy'],sources:'road walk shen'},
 };
 function guideSources(keys) {return keys.split(' ').map(key=>placeReferences[key]);}
-function placeInfo(id){
+function placeInfo(id,stopId){
  const guide=placeGuides[id];
  const options=(guide.places||[]).map(key=>{
   const [name,where,cn,addr,why,refs,order]=nearbyPlaces[key];
@@ -725,12 +725,17 @@ function placeInfo(id){
  }).join('');
  const phrases=(guide.phrases||[]).map(([ko,cn])=>'<details class="phrase"><summary>'+H(ko)+'</summary><p lang="zh-CN" class="phrase-cn">'+H(cn)+'</p>'+speechControls(cn)+btn('copy',cn,'중국어 복사','lite')+'</details>').join('');
  const story=guide.history?'<h3>'+H(guide.historyTitle||(id==='dinner1'?'음식 이야기':'이곳의 이야기'))+'</h3><p>'+H(guide.history)+'</p>':'';
- /* 여기서 볼 것 → 걸어서 들를 곳 → 따로 시간을 내서 갈 곳 → 다음 일정 */
- const laterSet=new Set((typeof stopLater!=='undefined'&&stopLater[id])||[]);
- const opt=key=>{const [name,where,cn,addr,why,refs,order]=nearbyPlaces[key];return '<details class="near-shop"><summary><span class="name"><strong>'+H(name)+'</strong><small>'+H(where)+'</small></span></summary><div class="near-info">'+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(key)+(order?btn('food',order,'메뉴와 주문 열기'):'')+sourceLinks(guideSources(refs))+'</div></details>'};
- const walk=(guide.places||[]).filter(k=>!laterSet.has(k)).map(opt).join(''),later=[...laterSet].filter(k=>nearbyPlaces[k]).map(opt).join('');
- const next=typeof nextStopLine==='function'?nextStopLine(id):'';
- return '<section class="place-story"><h3>'+H(guide.aboutTitle||'어떤 곳인가요?')+'</h3><p>'+H(guide.about)+'</p>'+story+(officialPlaces[id]?sourceLinks(guideSources(officialPlaces[id]),'장소 설명 · 공식 자료'):'')+visitorPanel(id)+'<h3>'+H(guide.pointsTitle||'여기서 볼 것')+'</h3><ul>'+guide.points.map(point=>'<li>'+H(point)+'</li>').join('')+'</ul>'+phrases+(walk?'<h3 class="plan-walk">걸어서 들를 곳</h3>'+(typeof walkNote==='function'?walkNote(id):'')+walk:'')+(later?'<h3 class="plan-later">따로 시간을 내서 갈 곳</h3>'+later:'')+next+(guide.sources?sourceLinks(guideSources(guide.sources)):'')+'</section>';
+ /* 여기서 볼 것 → 같은 건물 안 → 걸어서 들를 곳(도보 확인) → 주변 후보(가는 길 확인 필요) → 따로 시간을 내서 갈 곳 → 다음 일정.
+    분류는 ‘이 일정 → 후보’ 한 쌍마다 따로 해요(v27.js의 pairInfo). 근거가 없는 쌍은 ‘확인 필요’예요. */
+ const pairOf=key=>typeof pairInfo==='function'?pairInfo(id,key):['check',''];
+ const pairTag={same:'같은 건물',walk:'도보 확인',check:'가는 길 확인 필요',later:'따로 방문'};
+ const opt=key=>{const [name,where,cn,addr,why,refs,order]=nearbyPlaces[key],[kind,proof]=pairOf(key);return '<details class="near-shop" data-pair="'+kind+'" data-key="'+key+'"><summary><span class="name"><strong>'+H(name)+'</strong><small>'+H(where)+'</small><span class="pair-tag pair-'+kind+'">'+pairTag[kind]+'</span></span></summary><div class="near-info">'+(proof?'<p class="pair-proof">'+H(proof)+'</p>':'')+address({cn,addr})+'<p>'+H(why)+'</p>'+diningPanel(key)+(order?btn('food',order,'메뉴와 주문 열기'):'')+sourceLinks(guideSources(refs))+'</div></details>'};
+ const allKeys=[...new Set([...(guide.places||[]),...((typeof stopLater!=='undefined'&&stopLater[id])||[])])].filter(k=>nearbyPlaces[k]);
+ const grp=kind=>allKeys.filter(k=>pairOf(k)[0]===kind).map(opt).join('');
+ const same=grp('same'),walk=grp('walk'),check=grp('check'),later=grp('later');
+ const nearHTML=(same?'<h3 class="plan-same">같은 건물 안</h3>'+same:'')+(walk?'<h3 class="plan-walk">걸어서 들를 곳 · 도보 확인</h3>'+walk:'')+(check?'<h3 class="plan-check">주변 후보 · 가는 길 확인 필요</h3><p class="muted walk-note">걷는 길과 걸리는 시간, 유모차로 가는 길은 확인한 자료가 없어요. 장소명을 복사해 지도 앱에서 길을 확인해 주세요.</p>'+check:'')+(later?'<h3 class="plan-later">따로 시간을 내서 갈 곳</h3>'+later:'');
+ const next=stopId&&typeof nextStopLine==='function'?nextStopLine(stopId):'';
+ return '<section class="place-story"><h3>'+H(guide.aboutTitle||'어떤 곳인가요?')+'</h3><p>'+H(guide.about)+'</p>'+story+(officialPlaces[id]?sourceLinks(guideSources(officialPlaces[id]),'장소 설명 · 공식 자료'):'')+visitorPanel(id)+'<h3>'+H(guide.pointsTitle||'여기서 볼 것')+'</h3><ul>'+guide.points.map(point=>'<li>'+H(point)+'</li>').join('')+'</ul>'+phrases+nearHTML+next+(guide.sources?sourceLinks(guideSources(guide.sources)):'')+'</section>';
 }
 
 /* 중국어 듣기 — 기기에 저장된 중국어 음성으로만 읽어요.
@@ -859,6 +864,8 @@ const rideSteps = [
   ['2호선 시내 방향 · 여섯 번째 역', '世纪公园 → … → 陆家嘴 → 南京东路', '승강장에서 다음 역이 世纪公园(세기공원)인지 확인해요. 서쪽 종점 표기는 蟠祥路·国家会计学院이에요. 世纪公园 → 上海科技馆 → 世纪大道 → 浦东南路 → 陆家嘴 → 南京东路 순서예요. 루자주이를 지난 다음 역에서 내려요.', '请问，这是去南京东路方向的二号线吗？', '이쪽이 난징동루로 가는 2호선인가요?'],
   ['난징동루에서 호텔 입구까지', '南京东路站 → 山西南路200号', '유모차 두 대는 역 안의 无障碍电梯(엘리베이터) 표지를 따라 2번 출구 쪽 지상으로 올라가세요. 지상에서는 난징동루 보행가를 인민광장 방향으로 걸어 山西南路(산시난루)에서 200번지 南京饭店 간판을 찾아요. 계단을 이용할 일행은 호텔과 가까운 1번 출구에서 약 100m예요. 합류 장소는 호텔 로비예요.', '请问，去山西南路200号的南京饭店怎么走？我们推着婴儿车。', '유모차를 끌고 산시난루 200번지 난징호텔로 가려면 어떻게 가나요?']
 ];
+/* 단계의 뜻 이름(사진·안내를 순번이 아니라 이 이름으로 연결해요). rideSteps와 같은 순서로 한 줄씩 적어요. */
+const rideStepIds = ['findMaglev','buyMaglev','rideMaglev','buyMetro','rideLine2','exitToHotel'];
 const rideLinks = [
  ['상하이공항 · 자기부상열차 요금', 'https://www.shanghaiairport.com/cxf/'],
  ['운영사 안내 인용 · 탑승권 할인과 어린이 기준', 'https://www.shjzzjf.net/lhbt/12114.html'],
@@ -872,8 +879,8 @@ function sourceLinks(links,label='출처 보기') {
   return '<details class="field-sources"><summary>'+H(label)+'</summary>' + links.map(([title,url])=>'<p><a target="_blank" rel="noopener" href="'+H(url)+'">'+H(title)+'</a></p>').join('')+'</details>';
 }
 function routeGuide(includeStopInfo=false) {
-  const steps=rideSteps.map(([title,sign,description,chinese,korean],index)=>'<li class="ride-step"><h3>'+H(title)+'</h3><div class="ride-sign">'+H(sign)+'</div><p>'+H(description)+'</p>'+(chinese?'<details class="phrase"><summary>직원에게 물어보기</summary><div class="phrase-cn" lang="zh-CN">'+H(chinese)+'</div><p>'+H(korean)+'</p>'+speechControls(chinese)+btn('copy',chinese,'중국어 복사','lite')+'</details>':'')+'</li>').join('');
-  return '<p class="kicker">12월 26일 · 공항에서 숙소까지</p><h2>자기부상열차로 호텔 가기</h2><p class="route-lede">푸동 T1 → 롱양루 환승 → 난징동루 → 호텔</p>'+(includeStopInfo?'<details class="rail-visit"><summary>자기부상열차 이야기 · 관람 포인트 · 롱양루 전시관</summary>'+placeInfo('maglev')+'</details>':'')+'<ol class="ride-list">'+steps+'</ol>'+address({cn:'上海南京路步行街锦江都城南京饭店',addr:hotel.addr})+sourceLinks(rideLinks,'교통 정보 출처');
+  const steps=rideSteps.map(([title,sign,description,chinese,korean],index)=>'<li class="ride-step" data-step="'+rideStepIds[index]+'"><h3>'+H(title)+'</h3><div class="ride-sign">'+H(sign)+'</div><p>'+H(description)+'</p>'+(chinese?'<details class="phrase"><summary>직원에게 물어보기</summary><div class="phrase-cn" lang="zh-CN">'+H(chinese)+'</div><p>'+H(korean)+'</p>'+speechControls(chinese)+btn('copy',chinese,'중국어 복사','lite')+'</details>':'')+'</li>').join('');
+  return '<p class="kicker">12월 26일 · 공항에서 숙소까지</p><h2>자기부상열차로 호텔 가기</h2><p class="route-lede">푸동 T1 → 롱양루 환승 → 난징동루 → 호텔</p>'+(includeStopInfo?'<details class="rail-visit"><summary>자기부상열차 이야기 · 관람 포인트 · 롱양루 전시관</summary>'+placeInfo('maglev','maglev')+'</details>':'')+'<ol class="ride-list">'+steps+'</ol>'+address({cn:'上海南京路步行街锦江都城南京饭店',addr:hotel.addr})+sourceLinks(rideLinks,'교통 정보 출처');
 }
 const lunchShops={
   fei:{address:'上海市浦东新区陆家嘴西路168号正大广场6楼',links:[['고덕지도 · 페이다추 정대광장점','https://www.amap.com/place/B0JKLK451D'],['지점 메뉴 안내','https://you.ctrip.com/food/2/136412786.html']]},

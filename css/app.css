@@ -437,3 +437,22 @@ details.booking>summary{font-weight:700}
 .kid [data-act=adult]::before,.kid .btns [data-act=food]::before,.kid .btns [data-act=near]::before,.kid .btns [data-act=hotel]::before{content:"🧑 "}
 .kid-eraser::before{content:"🧽 "}.kid [data-act=kidResetColoring]::before,.kid [data-act=kidResetTrace]::before{content:"↺ "}.kid-again::before{content:"↺ "}
 .kid-region::before{content:"🖌 "}
+
+/* ── v2.8: 작성 중 메모 유지 · 가져오기 비교 · 후보별 보행 근거 · 지도 화살표 ── */
+.memo-draft{background:#ffe1d6;border-color:#c96a4b;color:#7a2f1b}
+.note-draft-hint{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#ffe9c9;color:#5c3b00;font-size:14px;font-weight:700}
+.pair-tag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #b9b3a3;background:#f4f1e6;color:#4a4638;width:fit-content}
+.pair-tag.pair-same{background:#e2f1df;border-color:#6e9c66;color:#23511d}
+.pair-tag.pair-walk{background:#dfeaf7;border-color:#6a8fbd;color:#1c426f}
+.pair-tag.pair-later{background:#f3e3f1;border-color:#a877a2;color:#5a2a55}
+.pair-proof{margin:0 0 8px;padding:8px 10px;border-left:4px solid #b9b3a3;background:#f8f6ee;font-size:14px}
+.near-shop[data-pair="same"] .pair-proof{border-left-color:#6e9c66}
+.next-stop.day-end b{font-weight:700}
+.conflict-seg{display:grid;gap:8px;margin:8px 0}
+.conflict-seg button{display:block;width:100%;text-align:left;padding:10px 12px;border:2px solid #cfc8b4;border-radius:12px;background:#fff;font:inherit;color:inherit;min-height:48px}
+.conflict-seg button[aria-pressed="true"]{border-color:#98452d;background:#fff3e6;box-shadow:inset 0 0 0 1px #98452d}
+.conflict-seg button b{display:block;margin-bottom:4px}.conflict-seg button b small{font-weight:400;color:#6b6555}
+.cf-line{display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.cf-line i{font-style:normal;color:#6b6555;margin-right:4px}
+.cf-line.cf-diff>span{background:#fff0a8;padding:0 3px;border-radius:4px;font-weight:700}
+.cf-what{margin:2px 0}.cf-result,.import-preview{margin:8px 0;padding:8px 10px;border-radius:10px;background:#f4f1e6;font-size:14px;overflow-wrap:anywhere}
+#noteImportGo[disabled]{opacity:.5}
