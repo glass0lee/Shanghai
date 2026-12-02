@@ -1,0 +1,40 @@
+[
+  {
+    "file": "media/photos/maglev-ticket-machine.webp",
+    "title": "Ticket machine of Pudong International Airport Station (Shanghai Maglev Train) at night.JPG",
+    "creator": "そらみみ (Soramimi)",
+    "date": "2015-08-21",
+    "caption": "푸동공항역 자기부상열차 발매기 · 2015년 촬영",
+    "step": "maglev · 승차권 구매",
+    "source": "https://commons.wikimedia.org/wiki/File:Ticket_machine_of_Pudong_International_Airport_Station_%28Shanghai_Maglev_Train%29_at_night.JPG",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "전체 프레임 크기 축소 및 WebP 변환",
+    "original_size": [
+      3264,
+      2448
+    ],
+    "source_sha256": "652ea09256c1b64c2245c373aa3f0aef5e248caabe356e3994c32dd8525e8401",
+    "webp_sha256": "f38588e152d7003bc644c9eca46a4264e96f0efa474805b96812bdf9db1d1da1",
+    "id": "maglev-ticket-machine"
+  },
+  {
+    "file": "media/photos/east-nanjing-exit2.webp",
+    "title": "Exit 2 of East Nanjing Road Station in Shanghai 2026.jpg",
+    "creator": "Kmchang28",
+    "date": "2026-03-12",
+    "caption": "난징동루역 2번 출구의 거리 쪽 입구 · 2026년 3월 촬영",
+    "step": "maglev · 난징동루 하차",
+    "source": "https://commons.wikimedia.org/wiki/File:Exit_2_of_East_Nanjing_Road_Station_in_Shanghai_2026.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "전체 프레임 크기 축소 및 WebP 변환",
+    "original_size": [
+      5712,
+      4284
+    ],
+    "source_sha256": "03146ee62d3cfe53e0f65359ecc1ae0d3a589915298c2eb18e10f79d01caa74e",
+    "webp_sha256": "be3771dc200272104aa53fc63fc86b34b8f464d3fdd1ba8850297b57a3c74167",
+    "id": "east-nanjing-exit2"
+  }
+]

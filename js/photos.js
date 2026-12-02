@@ -1,4 +1,4 @@
-/* tools/build-photos.py가 만든 파일이에요. 실제 사진 37장의 설명·촬영자·이용 조건과 장소 연결. */
+/* tools/build-photos.py가 만든 파일이에요. 실제 사진 39장의 설명·촬영자·이용 조건과 장소 연결. */
 const photoBank = {
  "nick-judy": {
   "file": "media/photos/nick-judy.webp",
@@ -571,10 +571,44 @@ const photoBank = {
   "kind": "판매 안내 전시",
   "w": 1280,
   "h": 1280
+ },
+ "maglev-ticket-machine": {
+  "file": "media/photos/maglev-ticket-machine.webp",
+  "label": "자기부상열차 발매기",
+  "adult": "2015년에 찍은 푸동공항역 발매기예요. 지금의 화면·요금·결제 방법은 현장에서 확인하세요.",
+  "child": "표를 사는 기계를 찾아봐!",
+  "alt": "푸동공항역 자기부상열차 발매기 · 2015년 촬영",
+  "author": "そらみみ (Soramimi)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Ticket_machine_of_Pudong_International_Airport_Station_%28Shanghai_Maglev_Train%29_at_night.JPG",
+  "sourceTitle": "Ticket machine of Pudong International Airport Station (Shanghai Maglev Train) at night.JPG",
+  "taken": "2015",
+  "takenDate": "2015-08-21",
+  "changes": "전체 프레임 크기 축소 및 WebP 변환",
+  "w": 1200,
+  "h": 900
+ },
+ "east-nanjing-exit2": {
+  "file": "media/photos/east-nanjing-exit2.webp",
+  "label": "난징동루역 2번 출구",
+  "adult": "2026년 3월에 찍은 2번 출구의 거리 쪽 입구예요. 호텔 간판은 이 사진에 없어요.",
+  "child": "지하철역 이름표를 찾아봐!",
+  "alt": "난징동루역 2번 출구의 거리 쪽 입구 · 2026년 3월 촬영",
+  "author": "Kmchang28",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Exit_2_of_East_Nanjing_Road_Station_in_Shanghai_2026.jpg",
+  "sourceTitle": "Exit 2 of East Nanjing Road Station in Shanghai 2026.jpg",
+  "taken": "2026",
+  "takenDate": "2026-03-12",
+  "changes": "전체 프레임 크기 축소 및 WebP 변환",
+  "w": 1200,
+  "h": 900
  }
 };
 /* 장소(일정 ID 또는 지점 ID)별 사진 순서. 같은 원본을 여러 카드가 함께 써요. */
-const placePhotos = {"break3": ["nick-judy", "14-z9", "15-signal", "17-paw"], "zooland": ["hot-pursuit", "16-officer"], "disney": ["mickey-fountain"], "familyrides": ["mickey-fountain", "donald"], "maglev": ["maglev-sign", "maglev-pvg", "longyang-hall", "longyang-metro2"], "pearl": ["oriental-pearl"], "bund": ["bund"], "nanjing": ["nanjing-east"], "walk4": ["nanjing-east"], "garden": ["kezhi-garden"], "boat": ["zhujiajiao-boats"], "bridge": ["fangsheng-bridge"], "yuyuan": ["jiuqu-bridge"], "gov": ["provisional-sign", "provisional-entry", "kim-gu"], "xintiandi": ["xintiandi"], "tian": ["tianzifang"], "lamb": ["01-l39", "02-l40", "03-l46"], "crab": ["04-c2", "05-c9", "06-c10"], "firstTea": ["07-t3", "08-t11", "09-t8", "10-t10"], "ytGrand": ["11-g48", "12-g51", "13-g52"]};
+const placePhotos = {"break3": ["nick-judy", "14-z9", "15-signal", "17-paw"], "zooland": ["hot-pursuit", "16-officer"], "disney": ["mickey-fountain"], "familyrides": ["mickey-fountain", "donald"], "maglev": ["maglev-sign", "maglev-pvg", "longyang-hall", "longyang-metro2", "maglev-ticket-machine", "east-nanjing-exit2"], "pearl": ["oriental-pearl"], "bund": ["bund"], "nanjing": ["nanjing-east"], "walk4": ["nanjing-east"], "garden": ["kezhi-garden"], "boat": ["zhujiajiao-boats"], "bridge": ["fangsheng-bridge"], "yuyuan": ["jiuqu-bridge"], "gov": ["provisional-sign", "provisional-entry", "kim-gu"], "xintiandi": ["xintiandi"], "tian": ["tianzifang"], "lamb": ["01-l39", "02-l40", "03-l46"], "crab": ["04-c2", "05-c9", "06-c10"], "firstTea": ["07-t3", "08-t11", "09-t8", "10-t10"], "ytGrand": ["11-g48", "12-g51", "13-g52"]};
 const photoRightsNote = "사진은 원래 비율로 줄이고 WebP로 변환했어요. 각 사진에는 원본에 표시된 이용 조건이 그대로 적용돼요. 사진 촬영자의 이용 허락과 디즈니 캐릭터·상표에 관한 권리는 별개예요.";
 /* 유모차 메모(공항·롱양루, 주가각 나룻배, 디즈니) */
 const strollerNotes = [

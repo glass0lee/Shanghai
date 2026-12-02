@@ -75,7 +75,7 @@ function buildSearchIndex() {
     entries.push({
       key: "stop:" + x.id, type: "stop", act: "stop", id: x.id, kidId: x.id,
       title: x.name, date: d.date, sub: "", cn: x.cn, addr: x.addr || "",
-      days: [di], aliases: aliasesOf(x.name, x.cn !== hotel.cn ? x.cn : "", shortName[x.id], placeMedia[x.id] && placeMedia[x.id].title)
+      days: [di], aliases: aliasesOf(x.name, x.cn !== hotel.cn ? x.cn : "", shortName[x.id], placeMedia[x.id] && placeMedia[x.id].title, ...(x.id === "dinner1" && typeof DIN !== "undefined" ? DIN.aliases : []))
     });
   }));
   for (const e of listSearchEntries()) { e.aliases = aliasesOf(...e.aliasesRaw); entries.push(e); }

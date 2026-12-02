@@ -58,7 +58,7 @@ function renderPlan(){
   return '<section class="plan-day" id="plan'+i+'" tabindex="-1" aria-labelledby="planH'+i+'"><h2 class="plan-h" id="planH'+i+'"><span>'+(i+1)+'일 차</span>12월 '+(26+i)+'일 '+d.dow+'요일</h2><p class="muted plan-sub">'+H(d.title)+'</p>'+sorted.filter(x=>!x.optional).map(timeRow).join("")+(optional.length?'<details class="edit optional-shows"><summary>시간이 남으면 볼 공연 '+optional.length+'개</summary>'+optional.map(timeRow).join("")+'</details>':"")+'</section>'}).join("")+
  '<div class="btns">'+btn("precheck","","출발 전 확인할 것","btn subbtn")+'</div>';
 }
-const shortName={pearl:"동방명주",tower:"52층 서점",bund:"와이탄",garden:"과식원",boat:"나룻배",bridge:"방생교",gov:"임시정부 청사",zooland:"주토피아",shop:"난징동루",out:"호텔",flyhome:"푸동공항"};
+const shortName={dinner1:"양꼬치 저녁",pearl:"동방명주",tower:"52층 서점",bund:"와이탄",garden:"과식원",boat:"나룻배",bridge:"방생교",gov:"임시정부 청사",zooland:"주토피아",shop:"난징동루",out:"호텔",flyhome:"푸동공항"};
 /* 장소식당: 위쪽 ‘장소 / 식당’ 두 버튼. 두 목록의 검색어와 스크롤은 따로 기억해요. */
 function renderGuideTab(){
  el("content").innerHTML='<h1 class="headline">장소식당</h1><div class="seg" role="group" aria-label="목록 고르기"><button data-act="scope" data-id="places" aria-pressed="'+(scope==="places")+'">장소</button><button data-act="scope" data-id="food" aria-pressed="'+(scope==="food")+'">식당</button></div><input id="query" class="search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(scope==="food"?"식당·메뉴 이름 (예: 양꼬치, ㅍㅇㄷㅊ)":"장소 이름 (예: 방생, ㅂㅅㄱ, 豫园)")+'" aria-label="'+(scope==="food"?"여행 전체 식당 검색":"여행 전체 장소 검색")+'" value="'+H(guideQ[scope])+'"><div id="results"></div>';
@@ -102,7 +102,7 @@ function renderSettings(){
  el("content").innerHTML='<h1 class="headline">설정</h1>'+
  '<section class="set-sec" id="setMode" tabindex="-1" aria-labelledby="setModeH"><h2 id="setModeH">이름과 사용 모드</h2><div class="home-cards" role="group" aria-label="사용 모드">'+card("adult","어른용","길 찾기 · 주문")+card("kid","아이용","사진 · 색칠")+'</div>'+nameRow("adult","어른용에서 부를 이름")+nameRow("kid","아이용에서 부를 이름")+'<p class="greet-preview" id="greetPreview">'+H(greetPreview())+'</p><p class="muted">이름은 이 휴대폰에만 저장해요. 적지 않아도 바로 쓸 수 있어요.</p></section>'+
  '<section class="set-sec" id="setExport" tabindex="-1" aria-labelledby="setExportH"><h2 id="setExportH">일정 변경 내보내기</h2><p id="exportCount"><b>'+(ch.length?"이 휴대폰에서 시각을 바꾼 일정 "+ch.length+"개":"아직 바꾼 일정이 없어요")+'</b></p>'+(ch.length?'<ul class="export-list">'+ch.map(c=>'<li>'+H(c.date.slice(5).replace("-","."))+' '+H(c.title)+' <span>'+H(c.original)+' → '+H(c.edited)+'</span></li>').join("")+'</ul>':"")+'<div class="btns"><button class="btn" id="exportBtn" data-act="exportTimes" data-id=""'+(ch.length?"":" disabled")+'>바꾼 일정 파일로 저장</button></div><p class="muted">일정 ID·날짜·제목·원래 시각·바꾼 시각만 담아요. 이름·주문·바우처는 넣지 않아요. 내보낸 뒤에도 바꾼 시각은 이 휴대폰에 남아요.</p></section>'+
- notesSettingsHTML()+
+ notesSettingsHTML()+famSettingsHTML()+
  '<section class="set-sec" id="setOffline" tabindex="-1" aria-labelledby="setOfflineH"><h2 id="setOfflineH">오프라인 저장</h2><div id="setOfflineBox">'+offlinePanel()+'</div></section>'+
  '<div class="btns">'+btn("precheck","","출발 전 확인할 것","btn subbtn")+'</div>';
 }
@@ -145,11 +145,12 @@ function openSheet(type,id,push=true,trigger){const st=curState(),open=st.sheets
   if(!open){try{history.replaceState({...st,y:window.scrollY,focus:f,q:homeQuery,scope,gq:{...guideQ}},"")}catch{}}else{try{history.replaceState({...st,focus:f},"")}catch{}}
   const base=curState();pushNav({sheets:[...base.sheets,[type,id]],y:open?base.y:window.scrollY,focus:null})}
  stack=curState().sheets.slice(0,-1);showSheet(type,id)}
-function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal");sheet=[type,id];let title="",html="";
+function showSheet(type,id){famRelease();stopReading();stopKidAudio();const modal=el("modal");sheet=[type,id];let title="",html="";
  if(type==="kid"){
  title="아이용 · "+(placeMedia[id]?.title||byId[id].name);html=kidSheet(id);
  }else if(type==="offline"){
  title="오프라인 준비";html=offlinePanel();
+ }else if(type==="famPhotos"){title="가족 책 사진";html=famViewer(id);
  }else if(type==="photos"){
  const [key,idx]=String(id).split(":");title="사진 "+photosOf(key).length+"장";html=photoViewer(key,Number(idx)||0);
  }else if(type==="wallet"){
@@ -192,8 +193,9 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
  html='<span class="kicker">루자주이 · 13시 점심 계획</span><h2>정대광장 점심</h2><p>식당을 고르고 메뉴별 수량을 담아 주세요.</p>'+x.foods.map(k=>row("food",k,food[k][0],food[k][2])).join("");html=html.replace('</h2>','</h2>'+address(x));
  }
  const guideId=(type==="hotel"||id==="home1")?'bag':id;
- if(placeGuides[guideId]){
-   if(id==="lunch1")html+=placeInfo(id);
+ if(id==="dinner1"&&type==="stop")html=dinnerSheetHTML(x);
+ else if(placeGuides[guideId]){
+   if(id==="lunch1")html+=placeInfo(id,id);
    else{
      const prefix=type==='hotel'?'가족 숙소 · 난징동루':getTime(x)+' · '+(days.findIndex(d=>d.items.includes(x))+1)+'일 차';
      html='<span class="kicker">'+H(prefix)+'</span><h2>'+H(x.name)+'</h2>'+address(x);
@@ -207,10 +209,10 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
      if(guideId==='tower') html+='<p class="note">12월 19일 위챗 예약 확인 예정 · 가족 계획표 기준</p>';
      if(id==='home1'||type==='hotel')html+='<p class="note">'+H(hotel.note)+'</p>';
      if(id==='home1')html+='<p>아침에 맡긴 짐을 찾고 체크인해요.</p>';
-     html+= (id==='depart'||id==='flightout'?flightPanel():id==='airport'||id==='flyhome'?returnFlightPanel():'')+placeInfo(guideId);
+     html+= (id==='depart'||id==='flightout'?flightPanel():id==='airport'||id==='flyhome'?returnFlightPanel():'')+placeInfo(guideId,type==='hotel'?null:id);/* 설명은 숙소 공통(bag)을 쓰더라도 ‘다음 일정’은 실제로 연 일정 기준이에요. 공통 호텔 주소에는 표시하지 않아요 */
      if(['riverlunch','bfc','hotpot','dinner3'].includes(id))html+='<h3 class="section">메뉴와 수량</h3>'+mealBranches(x).filter(k=>lunchShops[k]).map(k=>row('food',k,food[k][0],food[k][2])).join('')+mealGuides(x).map(k=>row('food',k,foodGuides[k],food[k][2]+' · 지점 미정')).join('');
      if(id==='pearl') html+='<div class="btns">'+btn('copy','上海城市历史发展陈列馆','전시관 중국어명 복사','btn subbtn')+'</div>';
-     if(id==='dinner1'||id==='bund')html+='<h3 class="section">가족 계획 · 저녁 후보의 메뉴</h3>'+ateOrder(['yang','crab','dongbei'],days.findIndex(d=>d.items.includes(x))).map(o=>row('food',o.id,food[o.id][0],food[o.id][2]+(o.why?' · '+o.why:''))).join('');
+     if(id==='bund')html+='<div class="btns" id="toDinner">'+btn('stop','dinner1','오늘 저녁 식당 보기')+'</div>';
    }
  }
  if(type==="hotel"||id==="bag"||id==="flightout")html+='<div class="btns">'+btn('ride','','공항 → 호텔 가는 길')+'</div>';
@@ -243,16 +245,18 @@ function showSheet(type,id){stopReading();stopKidAudio();const modal=el("modal")
  /* 대표 음식 그림: 목록·검색·상세가 같은 지점이면 같은 그림을 써요 */
  if((type==="food"||type==="near")&&shopIconFiles[id]&&!html.includes('class="shop-icon'))html=shopIconHTML(id,"shop-icon shop-float")+html;
  /* 일정 상세: 이 일정에 연결된 추천을 '주변에서 더 고르기'로 열어요(시간 수정 칸 위). */
- if(type==="stop"&&picksForStop(id).length){const ps=picksForStop(id),vd=days.findIndex(d=>d.items.some(i=>i.id===id)),fo=ateOrder(ps.filter(p=>p.scope==="food").map(p=>p.id),vd);let fi=0;
+ if(type==="stop"&&picksForStop(id).length&&!stopCovered(id)){const ps=picksForStop(id),vd=days.findIndex(d=>d.items.some(i=>i.id===id)),fo=ateOrder(ps.filter(p=>p.scope==="food").map(p=>p.id),vd);let fi=0;
  const sec='<h3 class="section picks-head">주변에서 더 고르기</h3>'+ps.map(p=>{const o=p.scope==="food"?fo[fi++]:{id:p.id,why:""};return row(pickAct(o.id),o.id,nearbyPlaces[o.id][0],nearbyPlaces[o.id][1]+(o.why?" · "+o.why:""))}).join('');const k=html.lastIndexOf('<details class="edit"><summary>일정 시간 수정');html=k>=0?html.slice(0,k)+sec+html.slice(k):html+sec}
  /* 기존 장소 카드의 영상 메모와 재생 시각 링크 */
  if(["food","near","stop"].includes(type)&&Object.prototype.hasOwnProperty.call(videoNotes,id)){const [note,refs]=videoNotes[id];const sec='<section class="video-note"><h3>영상에서 보기</h3><p>'+H(note)+'</p>'+sourceLinks(guideSources(refs),'영상과 장소 정보')+'</section>';const k=html.lastIndexOf('<details class="edit"><summary>일정 시간 수정');html=k>=0?html.slice(0,k)+sec+html.slice(k):html+sec}
- html=v27Sheet(type,id,html);
+ html=v27Sheet(type,id,html);html=v28Sheet(type,id,html);
  document.querySelector("#modal .sheethead").innerHTML=(stack.length?btn("back","","‹ 뒤로","sheet-back"):btn("close","","‹ "+backLabel(),"sheet-back"))+'<b id="sheetLabel"><span id="sheetTitle">'+H(title)+'</span></b>'+(stack.length?'<button class="sheet-x" data-act="close" aria-label="모두 닫기">닫기</button>':"");
  el("body").innerHTML=html;modal.classList.toggle("kidmode",type==="kid"||type==="kidinfo");if(!modal.open)modal.showModal();modal.scrollTop=0;
  if(type==="kid"||type==="kidinfo"){initKid(kidKey!==id);kidKey=id;const ph=el("kidPhotos");if(ph){if(kidPhoto>0)ph.scrollLeft=ph.clientWidth*kidPhoto;kidShowPhoto(kidPhoto)}}
+ if(type==="famPhotos")initPhotoViewer(Number(String(id).split("#")[1])||0);
  if(type==="photos")initPhotoViewer(Number(String(id).split(":")[1])||0);
- if((type==="ride"||type==="stop"&&id==="maglev")&&photosOf("maglev").length){const steps=el("body").querySelectorAll(".ride-step"),ids=photosOf("maglev");rideStepPhotos.forEach(r=>{const ph=ids.indexOf(r.photo);if(steps[r.step]&&ph>=0)steps[r.step].querySelector("p").insertAdjacentHTML("afterend",'<div class="ride-photo" data-ride-photo="'+r.photo+'">'+photoThumb("maglev",ph)+'<p class="ride-look"><b>눈으로 찾을 것</b> '+H(r.look)+'</p></div>')})}
+ if((type==="ride"||type==="stop"&&id==="maglev")&&photosOf("maglev").length){const steps=el("body").querySelectorAll(".ride-step"),ids=photosOf("maglev");rideStepPhotos.forEach(r=>{const ph=ids.indexOf(r.photo),li=el("body").querySelector('.ride-step[data-step="'+r.step+'"]');if(li&&ph>=0)li.querySelector("p").insertAdjacentHTML("afterend",'<div class="ride-photo" data-ride-photo="'+r.photo+'">'+photoThumb("maglev",ph)+'<p class="ride-look"><b>눈으로 찾을 것</b> '+H(r.look)+'</p></div>')})}
+ if(type==="ride"||type==="stop"&&id==="maglev")rideExtras();
 }
 let fileUrl=null;
 function fileViewer(f){if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(f.blob);const pdf=f.type==="application/pdf";
@@ -287,10 +291,10 @@ async function importHotelFiles(list){const out=[];await readFiles();
  const ok=out.filter(o=>o[1]==="ok").length,bad=out.filter(o=>o[1]==="fail").length;notify(bad?"저장 "+ok+"개 · 실패 "+bad+"개. 아래 결과를 확인해 주세요":ok?"호텔 바우처 "+ok+"개를 이 휴대폰에 저장했어요":"새로 저장한 파일이 없어요")}
 function setFileMeta(key,val){const f=sheet&&sheet[0]==="viewfile"&&files.find(x=>x.id===sheet[1]);if(!f||f.slot!=="hotel")return;const next={...f,[key]:f[key]===val?"":val};dbWrite(st=>st.put(next)).then(readFiles).then(()=>{render();showSheet("viewfile",f.id);notify("객실·언어를 저장했어요")}).catch(()=>notify("저장하지 못했어요"))}
 let kidKey=null,ateKey=null;
-function closeModal(){noteEdit=null;stopReading();stopKidAudio();if(el("modal").open)el("modal").close();stack=[];sheet=null;kidKey=null;ateKey=null}
-function dismiss(){if(!noteGuard())return;const n=curState().sheets.length;if(n>0)history.go(-n);else closeModal()}
-function sheetBack(){if(!noteGuard())return;if(curState().sheets.length>0)history.back();else closeModal()}
-window.addEventListener("popstate",e=>{noteGuard();const st=e.state&&e.state.sh?e.state:{sh:1,idx:0,screen:"home",mode,day,tab:"route",sheets:[],y:0};applyState(st,true)});
+function closeModal(){famRelease();stopReading();stopKidAudio();if(el("modal").open)el("modal").close();stack=[];sheet=null;kidKey=null;ateKey=null}
+function dismiss(){const n=curState().sheets.length;if(n>0)history.go(-n);else{noteGuard();closeModal()}}
+function sheetBack(){if(curState().sheets.length>0)history.back();else{noteGuard();closeModal()}}
+window.addEventListener("popstate",e=>{const st=e.state&&e.state.sh?e.state:{sh:1,idx:0,screen:"home",mode,day,tab:"route",sheets:[],y:0};/* 작성 중인 메모는 어떤 뒤로 가기에서도 지우지 않아요(초안으로 남겨요) */noteGuard(st);applyState(st,true)});
 let scrollTimer=0;window.addEventListener("scroll",()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveScroll,120)},{passive:true});
 window.addEventListener("pagehide",saveScroll);
 /* 가운데 집: 어느 탭에서든 한 번 누르면 보던 날짜의 지도로 돌아와요. 여러 번 눌러도 방문 기록이 쌓이지 않아요. */
@@ -316,6 +320,7 @@ document.addEventListener("input",e=>{if(e.target.id==="query"){guideQ[scope]=e.
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-act]");if(!trigger)return;const a=trigger.dataset.act,id=trigger.dataset.id;
  if(trigger.disabled)return;
  if(noteAct(a,id))return;
+ if(v28Act(a,id,trigger))return;
  if(a==="bigCopy"){copy(id,"한자를");openSheet("bigword",id,true,trigger);return}
  if(a==="planDay"){const s=el("plan"+id);if(s){s.scrollIntoView({block:"start"});s.focus({preventScroll:true})}}else if(a==="tab")goTab(id);else if(a==="day"){day=Number(id);try{localStorage.setItem("shTripDay",String(day))}catch{}const y=window.scrollY;pushNav({day,focus:null},true);render();window.scrollTo(0,y);const b=document.querySelector('#dates [data-id="'+day+'"]');if(b)b.focus({preventScroll:true})}
  else if(a==="pick")pickMode(id);else if(a==="setMode")goTab("settings","setMode");else if(a==="setOffline")goTab("settings","setOffline")

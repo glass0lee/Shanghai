@@ -39,7 +39,7 @@ Object.assign(placeReferences, {
 const QZ_WHY = "생일이나 좋아하는 무늬를 골라 선물할 핸드크림을 찾아봐요. 날짜별 디자인·향·각인은 지점마다 달라서 현장에서 확인해요.";
 Object.assign(nearbyPlaces, {
   haidilaoPeople: ["하이디라오 인민광장점", "훠궈 · 난징동루 제일백화점 B관 5층", "海底捞火锅(人民广场店)", "上海市黄浦区南京东路830号第一百货商业中心B馆五楼", "1일차 난징동루에서 저녁 대안을 찾을 때의 훠궈 후보예요. 난징동루 지점을 다녀온 한국어 방문기에는 맑은 탕과 마라탕을 반씩 고르고 소고기와 새우완자를 먹었다는 이야기가 있어요. 지점 전화 021-63617188.", "ref_hdl_people ref_hdl_triple ref_hdl_blog"],
-  haidilaoBund: ["하이디라오 와이탄점", "훠궈 · 난징동루 123호 중앙상장 5층", "海底捞火锅", "上海市黄浦区南京东路123号", "와이탄에서 난징동루로 들어오는 쪽에 있는 다른 지점이에요. 고덕지도에서는 ‘海底捞火锅’를 찾은 뒤 난징동루 123호(外滩) 지점인지 주소로 확인해 주세요. 인민광장점의 예약 안내를 이 지점에 그대로 쓰지 않아요.", "ref_hdl_bund"],
+  haidilaoBund: ["하이디라오 와이탄점", "훠궈 · 난징동루 123호 중앙상장 5층", "海底捞火锅(外滩店)", "上海市黄浦区南京东路123号中央商场5楼", "와이탄에서 난징동루로 들어오는 쪽에 있는 다른 지점이에요. 지점명과 주소는 12월 2일 고덕지도 지점 페이지에서 확인한 값이에요. 그날 영업과 7명 자리는 따로 확인해요. 인민광장점의 예약 안내를 이 지점에 그대로 쓰지 않아요.", "ref_hdl_bund"],
   qzZhengda: ["칭즈 핸드크림 정대광장점", "핸드크림 · 정대광장 3층 L40", "青稚护手霜(上海正大广场店)", "上海市浦东新区陆家嘴西路168号1幢正大广场03F-L40号", QZ_WHY + " 점심 먹는 건물 3층이에요.", "ref_qz_zhengda ref_qz_guide"],
   qzNanjing: ["칭즈 핸드크림 난징동루점", "핸드크림 · 난징동루 66호(보행가 강변 쪽)", "青稚护手霜(上海南京东路店)", "上海市黄浦区南京东路66号", QZ_WHY + " 와이탄에서 보행가로 들어오는 쪽이에요. 호텔 앞 한 블록 산책과는 다른 구간이에요.", "ref_qz_nanjing ref_qz_guide"],
   qzYuyuan: ["칭즈 핸드크림 예원점", "핸드크림 · 예원 옛거리 43호", "青稚护手霜(上海豫园店)", "上海市黄浦区豫园老街43号", QZ_WHY + " 예원 옛거리의 가게예요(표를 사서 들어가는 정원 안이 아니에요).", "ref_qz_yuyuan ref_qz_guide"],
@@ -48,9 +48,9 @@ Object.assign(nearbyPlaces, {
   qzTian4: ["칭즈 핸드크림 티엔즈팡 4호점", "핸드크림 · 타이캉루 210농 2-5호", "青稚护手霜(上海田子坊四店)", "上海市黄浦区打浦桥街道泰康路210弄2-5号", QZ_WHY, "ref_qz_t4 ref_qz_guide"],
   holiZhengda: ["홀리랜드 정대광장점", "디저트 · 정대광장 3층 41·42호", "好利来(正大广场店)", "上海市浦东新区陆家嘴西路168号正大广场3F层3F41、3F42", "수건케이크(毛巾卷)로 알려진 베이커리예요. 칭즈와 같은 3층이에요. 이날 수건케이크가 있는지는 매장에 물어봐요.", "ref_holi_zhengda"],
   holiRiyue: ["홀리랜드 일월광점", "디저트 · 일월광중심 1층 XJH05-06", "好利来(日月光店)", "上海市黄浦区徐家汇路618号日月光中心商场1F-XJH05-06", "좌정우원 점심이 있는 몰 1층이에요. 한국인 방문자가 이 지점에서 수건케이크(毛巾卷)를 샀다는 기록이 있어요. 오늘 있는지는 매장에 물어봐요.", "ref_holi_riyue ref_holi_blog"],
-  chageeZhengda: ["차지 정대광장점", "밀크티 · 정대광장 3층 L49A", "CHAGEE霸王茶姬", "", "점심 먹는 건물 3층의 차지예요. 고덕지도에서 ‘霸王茶姬’를 찾은 뒤 정대광장(正大广场) 지점인지 확인해 주세요. 메뉴는 난징동루 차지 카드의 백아절현(伯牙绝弦)과 같아요.", "ref_cg_zhengda"],
-  chageeDept: ["차지 제일백화점점", "밀크티 · 난징동루 제일백화점 C관 1층", "CHAGEE霸王茶姬", "", "난징동루 보행가의 제일백화점 C관 1층이에요. 양꼬치집·하이디라오가 있는 B관과 같은 백화점이에요.", "ref_cg_dept"],
-  chageeYuyuan: ["차지 예원점", "밀크티 · 예원 푸유루", "CHAGEE霸王茶姬", "", "예원 상가 북쪽 푸유루 쪽 지점이에요. 걷는 길은 현장 지도에서 확인해 주세요.", "ref_cg_yuyuan"],
+  chageeZhengda: ["차지 정대광장점", "밀크티 · 정대광장 3층 L49A", "CHAGEE霸王茶姬(上海正大广场店)", "上海市浦东新区陆家嘴西路168号正大广场3F-L49A", "점심 먹는 건물 3층의 차지예요. 지점명과 주소는 12월 2일 고덕지도 지점 페이지에서 확인한 값이에요. 메뉴는 난징동루 차지 카드의 백아절현(伯牙绝弦)과 같아요.", "ref_cg_zhengda"],
+  chageeDept: ["차지 제일백화점점", "밀크티 · 난징동루 제일백화점 C관 1층", "CHAGEE霸王茶姬(上海第一百货商业中心店)", "上海市黄浦区南京东路800号第一百货C馆1层G10-03F01-01-0006铺", "난징동루 보행가의 제일백화점 C관 1층이에요. 지점명과 주소는 12월 2일 고덕지도 지점 페이지에서 확인한 값이에요. 양꼬치집·하이디라오가 있는 B관과 같은 백화점이에요.", "ref_cg_dept"],
+  chageeYuyuan: ["차지 예원점", "밀크티 · 예원 푸유루 234호", "CHAGEE霸王茶姬(上海豫园店)", "上海市黄浦区福佑路234号", "예원 상가 북쪽 푸유루 쪽 지점이에요. 지점명과 번지는 12월 2일 고덕지도 지점 페이지에서 확인했어요. 호실은 자료마다 달라서(105 / 203) 번지까지만 적었어요. 걷는 길은 현장 지도에서 확인해 주세요.", "ref_cg_yuyuan"],
   rtmart: ["따룬파 핑싱관점", "마트 · 따로 시간을 내서 갈 곳", "大润发(平型关店)", "上海市静安区俞泾港路11号B1层", "선물용 간식을 한 번에 사기 좋은 대형 마트예요. 우리 산책 구간에서 걸어서 들를 수 있는 지점은 확인하지 못해서 ‘따로 시간을 내서 갈 곳’이에요. 상하이시 한국어 안내에 한국 여행객이 이 매장에서 삼지송서 마카다미아를 샀다는 사례가 있어요.", "ref_rt_official ref_rt_amap ref_rt_gov"]
 });
 nearbyPlaces.ytMuseum[1] = "전시·미술관 · 따로 시간을 내서 갈 곳";
@@ -172,14 +172,7 @@ function menuPhotosHTML(id) {
   const foodBtns = b("음식 사진"), wayBtns = b("찾아가는 길");
   return '<section class="menu-photos" data-menu-photos="' + H(id) + '">' + (foodBtns ? '<h3 class="section">음식 사진</h3><div class="mp-row">' + foodBtns + '</div>' : "") + (wayBtns ? '<h3 class="section">찾아가는 길</h3><div class="mp-row">' + wayBtns + '</div>' : "") + '</section>';
 }
-/* 자기부상열차 → 2호선 → 호텔: 단계 번호가 아니라 뜻으로 사진을 연결해요. look = 사진에서 눈으로 찾을 것 */
-const rideStepPhotos = [
-  { step: 0, photo: "maglev-sign", look: "파란 표지에서 磁浮 · Maglev 글자와 기차 그림을 찾아요. 화살표 방향은 그날 표지를 따라가요." },
-  { step: 2, photo: "maglev-pvg", look: "승강장의 유리 난간과 흰 열차 옆모습이에요. 종점 롱양루(龙阳路)에서 내려요." },
-  { step: 3, photo: "longyang-hall", look: "내려서 지나는 롱양루역 대합실이에요. 바닥의 화살표와 개찰구를 지나 지하철 표지(地铁)를 따라가요." },
-  { step: 4, photo: "longyang-metro2", look: "초록색 띠와 역 이름 龙阳路가 보이면 2호선 승강장이에요. 노선도에서 南京东路가 있는 쪽 열차를 타요." }
-];
-const rideStepsMissing = [[1, "발권: 매표소·발매기 사진"], [5, "난징동루역 출구와 호텔 간판 사진"]];
+const rideStepsMissing = [["nanjing-exit", "호텔(南京饭店) 간판 사진"]];
 
 /* ───────── 일정별 ‘내 메모’ ─────────
    저장: localStorage shTripNotes = {format:1, notes:[{id, stop, text, shop, addr, updated}]}. 일정 키는 days[].items[].id예요. */
@@ -187,42 +180,55 @@ const NOTE_KEY = "shTripNotes";
 function noteAll() { try { const d = JSON.parse(localStorage.getItem(NOTE_KEY) || "{}"); return Array.isArray(d.notes) ? d.notes.filter(n => n && typeof n.id === "string" && typeof n.stop === "string" && typeof n.text === "string") : []; } catch { return []; } }
 function noteWrite(list) { try { localStorage.setItem(NOTE_KEY, JSON.stringify({ format: 1, notes: list })); return true; } catch { return false; } }
 const notesOf = stop => noteAll().filter(n => n.stop === stop);
-const noteBadge = stop => { const n = notesOf(stop).length; return n ? '<span class="memo-badge">메모 ' + n + '개</span>' : ""; };
-let noteEdit = null;   // {stop, id|null, orig:{text,shop,addr}}
-const noteForm = () => { const t = el("noteText"); return t ? { text: t.value, shop: el("noteShop").value, addr: el("noteAddr").value } : null; };
-const noteDirty = () => { const f = noteForm(); return !!(noteEdit && f && (f.text !== noteEdit.orig.text || f.shop !== noteEdit.orig.shop || f.addr !== noteEdit.orig.addr)); };
+/* 작성 중인 메모(초안): 일정마다 하나씩 기억해요. {id|null, text, shop, addr, orig:{text,shop,addr}}
+   글자를 칠 때마다 메모리와 localStorage(shTripNoteDraft)에 옮겨 적어서, 매장 상세·사진을 다녀오거나
+   뒤로·닫기·새로고침을 해도 그대로 남아요. ‘저장’이나 ‘변경 취소’를 눌러야만 없어져요. */
+const NOTE_DRAFT_KEY = "shTripNoteDraft:shanghai-family-2026-12-26:";   // + 일정 ID + ":" + 메모 ID(새 메모는 new). 탭마다 따로인 sessionStorage에 둬요
+let noteDrafts = (() => { const out = {}; try { for (let i = 0; i < sessionStorage.length; i++) { const key = sessionStorage.key(i); if (!key.startsWith(NOTE_DRAFT_KEY)) continue; const [stop, nid] = key.slice(NOTE_DRAFT_KEY.length).split(":"), v = JSON.parse(sessionStorage.getItem(key)); if (stop && v && typeof v.text === "string" && v.orig && typeof v.orig.text === "string") out[stop] = { id: nid && nid !== "new" ? nid : null, text: v.text, shop: String(v.shop || ""), addr: String(v.addr || ""), orig: { text: v.orig.text, shop: String(v.orig.shop || ""), addr: String(v.orig.addr || "") } }; } } catch { /* 저장소를 못 쓰면 메모리로만 */ } return out; })();
+function noteDraftKeep() { try { const live = new Set(); for (const [stop, d] of Object.entries(noteDrafts)) { const key = NOTE_DRAFT_KEY + stop + ":" + (d.id || "new"); live.add(key); sessionStorage.setItem(key, JSON.stringify({ text: d.text, shop: d.shop, addr: d.addr, orig: d.orig })); } for (let i = sessionStorage.length - 1; i >= 0; i--) { const key = sessionStorage.key(i); if (key.startsWith(NOTE_DRAFT_KEY) && !live.has(key)) sessionStorage.removeItem(key); } } catch { /* 초안 저장이 안 돼도 이 탭이 열려 있는 동안은 메모리에 남아요 */ } }
+const noteDraftDirty = d => !!d && (d.text !== d.orig.text || d.shop !== d.orig.shop || d.addr !== d.orig.addr);
+function noteCapture() { const box = el("myNotes"), t = el("noteText"); if (!box || !t) return; const d = noteDrafts[box.dataset.stop]; if (!d) return; d.text = t.value; d.shop = el("noteShop").value; d.addr = el("noteAddr").value; noteDraftKeep(); }
+for (const ev of ["input", "compositionupdate", "compositionend", "change"]) document.addEventListener(ev, e => { if (e.target && (e.target.id === "noteText" || e.target.id === "noteShop" || e.target.id === "noteAddr")) noteCapture(); });   // 한글 조합 중에도 옮겨 적어요
+const noteBadge = stop => { const n = notesOf(stop).length; return n ? '<span class="memo-badge">메모 ' + n + '개</span>' : ""; };   // 저장한 메모만 세요(작성 중인 초안은 배지에 넣지 않아요)
 function notesHTML(stop) {
-  const list = notesOf(stop), ed = noteEdit && noteEdit.stop === stop ? noteEdit : null;
-  const form = () => '<div class="note-form" id="noteForm"><label for="noteText">메모</label><textarea id="noteText" class="search" rows="4" maxlength="2000" placeholder="예: 점심 먹고 시간이 남으면 같은 건물의 홀리랜드에서 수건케이크 물어보기">' + H(ed.orig.text) + '</textarea><label for="noteShop">상점 이름 <small>선택</small></label><input id="noteShop" class="search" type="text" maxlength="80" autocomplete="off" value="' + H(ed.orig.shop) + '"><label for="noteAddr">한자 주소 <small>선택</small></label><input id="noteAddr" class="search" type="text" maxlength="160" autocomplete="off" lang="zh-CN" value="' + H(ed.orig.addr) + '"><div class="btns">' + btn("noteSave", stop, "저장") + btn("noteCancel", stop, "변경 취소", "btn subbtn") + '</div><p class="note" id="noteError" hidden></p></div>';
-  const one = n => ed && ed.id === n.id ? form() : '<article class="note-item" data-note="' + H(n.id) + '"><p class="note-text">' + H(n.text) + '</p>' + (n.shop ? '<p class="note-extra"><span>' + H(n.shop) + '</span>' + btn("copy", n.shop, "상점 이름 복사", "lite") + '</p>' : "") + (n.addr ? '<p class="note-extra"><span lang="zh-CN">' + H(n.addr) + '</span>' + btn("copy", n.addr, "주소 복사", "lite") + '</p>' : "") + '<div class="note-acts"><button class="lite" data-act="noteEdit" data-id="' + H(n.id) + '">수정</button><button class="lite" data-act="noteDel" data-id="' + H(n.id) + '">삭제</button></div></article>';
-  return '<section class="my-notes" id="myNotes" data-stop="' + H(stop) + '"><h3 class="section">내 메모 <small>' + (list.length ? list.length + "개" : "직접 적는 메모") + '</small></h3>' + list.map(one).join("") + (ed && ed.id === null ? form() : "") + (ed ? "" : '<div class="btns">' + btn("noteAdd", stop, "메모 추가", "btn subbtn") + '</div>') + '<p class="muted">메모는 이 휴대폰에 저장돼요. 여행수첩의 안내·추천과는 따로예요.</p></section>';
+  const list = notesOf(stop), ed = noteDrafts[stop] || null;
+  const form = () => '<div class="note-form" id="noteForm">' + (noteDraftDirty(ed) ? '<p class="note-draft-hint" id="noteDraftHint">작성 중이던 내용이에요. 저장하거나 ‘작성 취소’를 누를 때까지 그대로 있어요.</p>' : "") + '<label for="noteText">메모</label><textarea id="noteText" class="search" rows="4" maxlength="2000" placeholder="예: 점심 먹고 시간이 남으면 같은 건물의 홀리랜드에서 수건케이크 물어보기">' + H(ed.text) + '</textarea><label for="noteShop">상점 이름 <small>선택</small></label><input id="noteShop" class="search" type="text" maxlength="80" autocomplete="off" value="' + H(ed.shop) + '"><label for="noteAddr">한자 주소 <small>선택</small></label><input id="noteAddr" class="search" type="text" maxlength="160" autocomplete="off" lang="zh-CN" value="' + H(ed.addr) + '"><div class="btns">' + btn("noteSave", stop, "저장") + btn("noteCancel", stop, "작성 취소", "btn subbtn") + '</div><p class="note" id="noteError" hidden></p></div>';
+  const one = n => ed && ed.id === n.id ? form() : '<article class="note-item" data-note="' + H(n.id) + '"><p class="note-text">' + H(n.text) + '</p>' + (n.shop ? '<p class="note-extra"><span>' + H(n.shop) + '</span>' + btn("copy", n.shop, "상점 이름 복사", "lite") + '</p>' : "") + (n.addr ? '<p class="note-extra"><span lang="zh-CN">' + H(n.addr) + '</span>' + btn("copy", n.addr, "주소 복사", "lite") + '</p>' : "") + (ed ? "" : '<div class="note-acts"><button class="lite" data-act="noteEdit" data-id="' + H(n.id) + '">수정</button><button class="lite" data-act="noteDel" data-id="' + H(n.id) + '">삭제</button></div>') + '</article>';
+  const loose = ed && !(ed.id && list.some(n => n.id === ed.id));   // 새 메모이거나, 고치던 메모가 그 사이 지워진 경우
+  return '<section class="my-notes" id="myNotes" data-stop="' + H(stop) + '"><h3 class="section">내 메모 <small>' + (list.length ? list.length + "개" : "직접 적는 메모") + '</small></h3>' + list.map(one).join("") + (loose ? form() : "") + (ed ? "" : '<div class="btns">' + btn("noteAdd", stop, "메모 추가", "btn subbtn") + '</div>') + '<p class="muted">메모는 이 휴대폰에 저장돼요. 여행수첩의 안내·추천과는 따로예요.</p></section>';
 }
 function noteRerender(focusId) { if (!sheet) return; const y = el("modal").scrollTop; showSheet(sheet[0], sheet[1]); el("modal").scrollTop = y; const f = focusId && el(focusId); if (f) f.focus({ preventScroll: true }); const box = el("myNotes"); if (box && focusId === "noteText") box.scrollIntoView({ block: "nearest" }); }
-function noteSaveNow() {
-  const f = noteForm(); if (!noteEdit || !f) return true;
-  if (!f.text.trim()) { const e = el("noteError"); if (e) { e.hidden = false; e.textContent = "메모 내용을 적어 주세요."; } return false; }
+function noteSaveNow(stop) {
+  noteCapture(); const d = noteDrafts[stop]; if (!d) return true;
+  const fail = msg => { const e = el("noteError"); if (e) { e.hidden = false; e.textContent = msg; } return false; };
+  if (!d.text.trim()) return fail("메모 내용을 적어 주세요. 상점 이름과 주소는 그대로 있어요.");
   const list = noteAll(), now = new Date().toISOString();
-  const rec = { id: noteEdit.id || "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), stop: noteEdit.stop, text: f.text.replace(/\r\n/g, "\n").slice(0, 2000), shop: f.shop.trim().slice(0, 80), addr: f.addr.trim().slice(0, 160), updated: now };
-  const next = noteEdit.id ? list.map(n => n.id === rec.id ? rec : n) : [...list, rec];
-  if (!noteWrite(next)) { const e = el("noteError"); if (e) { e.hidden = false; e.textContent = "저장하지 못했어요. 휴대폰 저장 공간을 확인한 뒤 다시 눌러 주세요. 적은 내용은 그대로 있어요."; } notify("메모를 저장하지 못했어요"); return false; }
-  noteEdit = null; return true;
+  const rec = { id: d.id || "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), stop, text: d.text.replace(/\r\n/g, "\n").slice(0, 2000), shop: d.shop.trim().slice(0, 80), addr: d.addr.trim().slice(0, 160), updated: now };
+  const next = list.some(n => n.id === rec.id) ? list.map(n => n.id === rec.id ? rec : n) : [...list, rec];
+  if (!noteWrite(next)) { notify("메모를 저장하지 못했어요"); return fail("저장하지 못했어요. 휴대폰 저장 공간을 확인한 뒤 다시 눌러 주세요. 적은 내용은 그대로 있어요."); }
+  delete noteDrafts[stop]; noteDraftKeep(); return true;
 }
-/* 작성 중에 뒤로·닫기를 누르면 저장할지 물어봐요. true면 그대로 진행해도 돼요. */
-function noteGuard() {
-  if (!noteDirty()) { noteEdit = null; return true; }
-  if (confirm("작성 중인 메모가 있어요.\n확인: 저장하고 닫기 · 취소: 저장하지 않고 닫기")) { if (!noteSaveNow()) return false; render(); notify("메모를 저장했어요"); } else noteEdit = null;
+/* 상세 화면을 떠날 때(앱 뒤로·브라우저 뒤로·닫기 모두 같은 규칙): 작성 중인 내용은 묻지 않고 그대로 둬요.
+   target = 옮겨 갈 화면의 기록. 그 일정 상세가 아직 아래에 깔려 있으면(매장·사진으로 들어가는 경우) 안내도 하지 않아요. */
+function noteGuard(target) {
+  noteCapture();
+  const stop = sheet && sheet[0] === "stop" ? sheet[1] : null, d = stop && noteDrafts[stop]; if (!d) return true;
+  if (target && (target.sheets || []).some(s => s[0] === "stop" && s[1] === stop)) return true;
+  if (noteDraftDirty(d)) notify("작성 중인 메모는 그대로 뒀어요. 이 일정을 다시 열면 이어서 쓸 수 있어요");
+  else { delete noteDrafts[stop]; noteDraftKeep(); }
   return true;
 }
 function noteAct(a, id) {
-  if (a === "noteAdd") { noteEdit = { stop: id, id: null, orig: { text: "", shop: "", addr: "" } }; noteRerender("noteText"); return true; }
-  if (a === "noteEdit") { const n = noteAll().find(x => x.id === id); if (n) { noteEdit = { stop: n.stop, id: n.id, orig: { text: n.text, shop: n.shop || "", addr: n.addr || "" } }; noteRerender("noteText"); } return true; }
-  if (a === "noteCancel") { noteEdit = null; noteRerender(); return true; }
-  if (a === "noteSave") { if (noteSaveNow()) { render(); noteRerender(); notify("메모를 저장했어요"); } return true; }
+  const blank = { text: "", shop: "", addr: "" };
+  if (a === "noteAdd") { noteDrafts[id] = { id: null, ...blank, orig: { ...blank } }; noteDraftKeep(); noteRerender("noteText"); return true; }
+  if (a === "noteEdit") { const n = noteAll().find(x => x.id === id); if (n) { const o = { text: n.text, shop: n.shop || "", addr: n.addr || "" }; noteDrafts[n.stop] = { id: n.id, ...o, orig: { ...o } }; noteDraftKeep(); noteRerender("noteText"); } return true; }
+  if (a === "noteCancel") { noteCapture(); if (noteDraftDirty(noteDrafts[id]) && !confirm("적던 내용을 버릴까요?\n확인: 버리기 · 취소: 계속 작성")) return true; delete noteDrafts[id]; noteDraftKeep(); render(); noteRerender(); return true; }
+  if (a === "noteSave") { if (noteSaveNow(id)) { render(); noteRerender(); notify("메모를 저장했어요"); } return true; }
   if (a === "noteDel") { const n = noteAll().find(x => x.id === id); if (n && confirm("이 메모 한 건을 지울까요?\n" + n.text.slice(0, 40))) { if (noteWrite(noteAll().filter(x => x.id !== id))) { render(); noteRerender(); notify("메모를 지웠어요"); } else notify("지우지 못했어요"); } return true; }
   if (a === "noteExport") { noteExport(); return true; }
   if (a === "noteImport") { el("noteFile").click(); return true; }
   if (a === "noteImportApply") { noteImportApply(); return true; }
-  if (a === "notePick") { const [nid, side] = id.split("|"); if (noteImportState) { noteImportState.pick[nid] = side; showSheet("noteImport", ""); } return true; }
+  if (a === "notePick") { const [nid, side] = id.split("|"); if (noteImportState && noteImportState.pick) { noteImportState.pick[nid] = side; const y = el("modal").scrollTop; showSheet("noteImport", ""); el("modal").scrollTop = y; } return true; }
   return false;
 }
 function notesSettingsHTML() {
@@ -234,35 +240,65 @@ function noteExport() {
   const text = JSON.stringify({ trip: "shanghai-family-2026-12-26", format: 1, kind: "schedule-notes", notes: notes.map(n => ({ id: n.id, stop: n.stop, text: n.text, shop: n.shop || "", addr: n.addr || "", updated: n.updated || "" })) }, null, 2);
   const a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.href = url; a.download = "shanghai-trip-notes.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); notify("메모 " + notes.length + "개를 파일로 저장했어요");
 }
+/* 가져오기: 여행·형식을 먼저 확인하고, 메모 ID마다 한 건만 남겨요.
+   같은 ID에 내용(본문·상점·주소·일정)이 다른 것이 파일 안이나 이 휴대폰에 있으면 순서대로 덮지 않고 고르게 해요. */
+const NOTE_TRIP = "shanghai-family-2026-12-26";
+const noteSame = (a, b) => a.stop === b.stop && a.text === b.text && (a.shop || "") === (b.shop || "") && (a.addr || "") === (b.addr || "");
 let noteImportState = null;
-function noteImportRead(text) {
+function noteImportRead(text, prev) {
   let d; try { d = JSON.parse(text); } catch { return { error: "메모 파일을 읽지 못했어요(JSON 형식이 아니에요). 기존 메모는 그대로예요." }; }
   if (!d || d.kind !== "schedule-notes" || !Array.isArray(d.notes)) return { error: d && d.kind === "schedule-time-changes" ? "이 파일은 ‘바꾼 일정’ 파일이에요. 메모 파일을 골라 주세요. 기존 메모는 그대로예요." : "메모 파일 형식이 아니에요. 기존 메모는 그대로예요." };
   if (d.format !== 1) return { error: "이 앱이 모르는 메모 파일 버전(" + String(d.format) + ")이에요. 기존 메모는 그대로예요." };
-  const mine = noteAll(), st = { add: [], same: 0, conflict: [], unknown: 0, bad: 0, pick: {} };
+  if (d.trip !== NOTE_TRIP) return { error: (d.trip ? "다른 여행(" + String(d.trip).slice(0, 40) + ")의 메모 파일이에요." : "어느 여행의 메모인지 적혀 있지 않은 파일이에요.") + " 일정 이름이 같아도 넣지 않아요. 기존 메모는 그대로예요." };
+  const mine = noteAll(), st = { raw: text, add: [], same: 0, repeat: 0, clash: [], conflict: [], unknown: 0, bad: 0, pick: {}, base: {}, total: mine.length }, groups = new Map();
   for (const n of d.notes) {
-    if (!n || typeof n.id !== "string" || typeof n.text !== "string" || !n.text.trim()) { st.bad++; continue; }
+    if (!n || typeof n.id !== "string" || !n.id || n.id.length > 40 || typeof n.stop !== "string" || typeof n.text !== "string" || !n.text.trim() || n.text.length > 2000 || String(n.shop || "").length > 80 || String(n.addr || "").length > 160) { st.bad++; continue; }   // 긴 ID·긴 글은 잘라서 다른 메모와 합치지 않고 통째로 빼요
     if (!byId[n.stop]) { st.unknown++; continue; }
     const rec = { id: n.id.slice(0, 40), stop: n.stop, text: n.text.slice(0, 2000), shop: String(n.shop || "").slice(0, 80), addr: String(n.addr || "").slice(0, 160), updated: String(n.updated || "") };
-    const cur = mine.find(m => m.id === rec.id);
-    if (!cur) st.add.push(rec); else if (cur.stop === rec.stop && cur.text === rec.text && (cur.shop || "") === rec.shop && (cur.addr || "") === rec.addr) st.same++; else { st.conflict.push([cur, rec]); st.pick[rec.id] = (rec.updated || "") > (cur.updated || "") ? "file" : "mine"; }
+    const g = groups.get(rec.id) || []; if (g.some(x => noteSame(x, rec))) st.repeat++; else g.push(rec); groups.set(rec.id, g);
+  }
+  for (const [id, vars] of groups) {
+    const cur = mine.find(m => m.id === id) || null; st.base[id] = cur ? JSON.stringify(cur) : "";
+    const fresh = cur ? vars.filter(v => !noteSame(v, cur)) : vars;
+    if (fresh.length < vars.length) st.same++;
+    if (!fresh.length) continue;
+    if (vars.length > 1) { st.clash.push(id); continue; }   // 한 파일 안에서 같은 ID의 내용이 엇갈리면 그 ID만 넣지 않아요(순서로 덮지 않아요)
+    if (!cur) { st.add.push(fresh[0]); continue; }
+    st.conflict.push({ id, options: [["mine", cur], ["file", fresh[0]]] });
+    st.pick[id] = (prev && prev.pick[id] && prev.base[id] === st.base[id]) ? prev.pick[id] : "mine";   // 처음에는 ‘이 휴대폰’. 다시 비교할 때 바뀌지 않은 행의 선택은 이어 가요
   }
   return st;
 }
+const noteImportChosen = (s, c) => { const o = c.options.find(o => o[0] === s.pick[c.id]); return o ? o[1] : null; };
 function noteImportHTML() {
   const s = noteImportState; if (!s) return '<p class="empty">가져올 파일을 다시 골라 주세요.</p>';
   if (s.error) return '<h2>메모 가져오기</h2><p class="note" id="noteImportError">' + H(s.error) + '</p>';
-  const pickBtn = (id, side, label, n) => '<button data-act="notePick" data-id="' + H(id + "|" + side) + '" aria-pressed="' + (s.pick[id] === side) + '"><b>' + label + '</b><span>' + H(n.text.slice(0, 80)) + '</span></button>';
-  return '<h2>메모 가져오기</h2><ul class="import-sum" id="noteImportSum"><li>새로 넣을 메모 <b>' + s.add.length + '개</b></li><li>이미 같은 메모 <b>' + s.same + '개</b> (다시 넣지 않아요)</li><li>양쪽에서 고친 메모 <b>' + s.conflict.length + '개</b></li><li>이 앱에 없는 일정의 메모 <b>' + s.unknown + '개</b> (넣지 않아요)</li>' + (s.bad ? '<li>읽을 수 없는 항목 <b>' + s.bad + '개</b></li>' : "") + '</ul>' +
-    (s.conflict.length ? '<h3 class="section">어느 내용을 남길까요?</h3>' + s.conflict.map(([cur, rec]) => '<div class="note-conflict" data-conflict="' + H(rec.id) + '"><p class="muted">' + H(byId[rec.stop].name) + '</p><div class="seg conflict-seg" role="group">' + pickBtn(rec.id, "mine", "이 휴대폰", cur) + pickBtn(rec.id, "file", "파일", rec) + '</div></div>').join("") : "") +
-    '<div class="btns">' + btn("noteImportApply", "", s.add.length || s.conflict.length ? "가져오기" : "닫기") + '</div><p class="muted">지금 있는 메모는 지워지지 않아요.</p>';
+  const label = k => k === "mine" ? "이 휴대폰" : k === "file" ? "파일" : "파일의 " + k.slice(4) + "번째 내용";
+  const field = (name, val, diff, zh) => '<span class="cf-line' + (diff ? " cf-diff" : "") + '"><i>' + name + '</i> <span' + (zh ? ' lang="zh-CN"' : "") + '>' + (val ? H(val) : "(없음)") + '</span></span>';
+  const block = c => {
+    const vals = k => new Set(c.options.map(o => k === "stop" ? o[1].stop : o[1][k] || "")), diff = { stop: vals("stop").size > 1, text: vals("text").size > 1, shop: vals("shop").size > 1, addr: vals("addr").size > 1 };
+    const names = [diff.text && "메모 내용", diff.shop && "상점 이름", diff.addr && "한자 주소", diff.stop && "일정"].filter(Boolean).join(" · ");
+    const chosen = noteImportChosen(s, c);
+    return '<div class="note-conflict" data-conflict="' + H(c.id) + '"><p class="muted">' + H(byId[c.options[0][1].stop].name) + '</p><p class="cf-what" data-diff="' + H(Object.keys(diff).filter(k => diff[k]).join(" ")) + '">달라진 곳: <b>' + H(names) + '</b></p><div class="conflict-seg" role="group" aria-label="남길 내용 고르기">' +
+      c.options.map(([k, n]) => '<button data-act="notePick" data-id="' + H(c.id + "|" + k) + '" data-side="' + k + '" aria-pressed="' + (s.pick[c.id] === k) + '"><b>' + label(k) + (n.updated ? ' <small>' + H(n.updated.slice(0, 16).replace("T", " ")) + ' 고침</small>' : "") + '</b>' + (diff.stop ? field("일정", byId[n.stop].name, true) : "") + field("메모", n.text.slice(0, 80) + (n.text.length > 80 ? "…" : ""), diff.text) + field("상점", n.shop, diff.shop) + field("주소", n.addr, diff.addr, true) + '</button>').join("") +
+      '</div><p class="cf-result" data-result="' + H(s.pick[c.id] || "") + '">' + (chosen ? '가져온 뒤 남는 내용(' + label(s.pick[c.id]) + '): <b>' + H(chosen.text.slice(0, 40)) + '</b> · 상점 ' + (chosen.shop ? H(chosen.shop) : "(없음)") + ' · 주소 <span lang="zh-CN">' + (chosen.addr ? H(chosen.addr) : "(없음)") + '</span>' : "아직 고르지 않았어요. 남길 내용을 눌러 주세요.") + '</p></div>';
+  };
+  const unpicked = s.conflict.filter(c => !noteImportChosen(s, c)).length, swap = s.conflict.filter(c => s.pick[c.id] !== "mine" && s.base[c.id] && noteImportChosen(s, c)).length, fresh = s.add.length + s.conflict.filter(c => !s.base[c.id] && noteImportChosen(s, c)).length;
+  return '<h2>메모 가져오기</h2><ul class="import-sum" id="noteImportSum"><li>새로 넣을 메모 <b>' + s.add.length + '개</b></li><li>이미 같은 메모 <b>' + s.same + '개</b> (다시 넣지 않아요)</li>' + (s.repeat ? '<li>파일 안에서 되풀이된 메모 <b>' + s.repeat + '개</b> (한 번만 넣어요)</li>' : "") + (s.clash.length ? '<li id="noteImportClash">파일 안에서 같은 ID인데 내용이 엇갈린 메모 <b>' + s.clash.length + '개</b> (넣지 않아요)</li>' : "") + '<li>내용이 서로 다른 메모 <b>' + s.conflict.length + '개</b></li><li>이 앱에 없는 일정의 메모 <b>' + s.unknown + '개</b> (넣지 않아요)</li>' + (s.bad ? '<li>읽을 수 없는 항목 <b>' + s.bad + '개</b></li>' : "") + '</ul>' +
+    (s.conflict.length ? '<h3 class="section">어느 내용을 남길까요?</h3>' + s.conflict.map(block).join("") : "") +
+    '<p class="import-preview" id="noteImportPreview" data-total="' + (s.total + fresh) + '">' + (unpicked ? "고르지 않은 메모가 " + unpicked + "개 있어요." : "이대로 가져오면 이 휴대폰의 메모는 <b>" + (s.total + fresh) + "개</b>가 돼요 (지금 " + s.total + "개 · 새로 " + fresh + "개 · 내용이 바뀌는 메모 " + swap + "개).") + '</p>' +
+    '<div class="btns"><button class="btn" id="noteImportGo" data-act="noteImportApply" data-id=""' + (unpicked ? " disabled" : "") + '>' + (s.add.length || s.conflict.length ? "가져오기" : "닫기") + '</button></div><p class="muted">고르지 않은 쪽은 바뀌지 않아요. 지금 있는 메모는 지워지지 않아요.</p>';
 }
 function noteImportApply() {
   const s = noteImportState; if (!s || s.error) { sheetBack(); return; }
-  let list = noteAll(); list = [...list, ...s.add];
-  for (const [cur, rec] of s.conflict) if (s.pick[rec.id] === "file") list = list.map(n => n.id === rec.id ? rec : n);
-  const changed = s.add.length + s.conflict.filter(([, r]) => s.pick[r.id] === "file").length;
-  if (changed && !noteWrite(list)) { notify("저장하지 못했어요. 기존 메모는 그대로예요"); return; }
+  let list = noteAll();
+  /* 확인 화면을 보는 사이에 이 휴대폰의 메모가 바뀌었으면 다시 비교해요 */
+  if (Object.keys(s.base).some(id => { const cur = list.find(n => n.id === id); return (cur ? JSON.stringify(cur) : "") !== s.base[id]; })) { noteImportState = noteImportRead(s.raw, s); showSheet("noteImport", ""); notify("그 사이 이 휴대폰의 메모가 바뀌어 다시 비교했어요. 한 번 더 확인해 주세요"); return; }
+  if (s.conflict.some(c => !noteImportChosen(s, c))) { notify("남길 내용을 먼저 골라 주세요"); return; }
+  let changed = 0;
+  for (const rec of s.add) { list = [...list, rec]; changed++; }
+  for (const c of s.conflict) { if (s.pick[c.id] === "mine") continue; const rec = noteImportChosen(s, c); list = list.some(n => n.id === c.id) ? list.map(n => n.id === c.id ? rec : n) : [...list, rec]; changed++; }
+  if (changed && !noteWrite(list)) { notify("저장하지 못했어요. 기존 메모는 그대로예요. 이 화면에서 다시 눌러 볼 수 있어요"); return; }   // 한 번의 저장으로 반영. 실패하면 미리보기와 원본이 그대로예요
   noteImportState = null; render(); sheetBack(); notify(changed ? "메모 " + changed + "개를 반영했어요" : "새로 넣을 메모가 없었어요");
 }
 
@@ -270,7 +306,7 @@ function noteImportApply() {
 function v27AfterCopy(type, id) { return type === "food" || type === "near" ? bookingHTML(id) + menuPhotosHTML(id) : ""; }
 function v27Sheet(type, id, html) {
   const beforeTime = k => { const i = html.lastIndexOf('<details class="edit"><summary>일정 시간 수정'); html = i >= 0 ? html.slice(0, i) + k + html.slice(i) : html + k; };
-  if (type === "stop" && byId[id]) { const b = brandStopHTML(id); if (b) beforeTime(b); if (id === "shop") beforeTime('<div class="btns">' + btn("shoplist", "", "따룬파 쇼핑리스트 · 다바이투", "btn subbtn") + '</div>'); if (mode !== "kid") beforeTime(notesHTML(id)); }
+  if (type === "stop" && byId[id]) { if (id === "shop") beforeTime('<div class="btns">' + btn("shoplist", "", "따룬파 쇼핑리스트 · 다바이투", "btn subbtn") + '</div>'); if (mode !== "kid") beforeTime(notesHTML(id)); }
   if (type === "near" || type === "food") { const b = brandShopHTML(id); if (b) html = html.includes('<details class="edit dining-fold">') ? html.replace('<details class="edit dining-fold">', b + '<details class="edit dining-fold">') : html + b; if (id === "rtmart" || id === "souvenir") html += '<div class="btns">' + btn("shoplist", "", "따룬파 쇼핑리스트 열기") + '</div>'; }
   return html;
 }
@@ -278,10 +314,12 @@ function v27Sheet(type, id, html) {
 /* ───────── 관광지 상세: 걸어서 들를 곳 / 따로 시간을 내서 갈 곳 / 다음 일정 ───────── */
 const stopLater = { pearl: ["disney"] };   // 디즈니 스토어 루자주이점: 보행 출입구를 확인하지 못해 ‘따로’에 둬요
 placeGuides.pearl.places = placeGuides.pearl.places.filter(k => k !== "disney");
-const walkVerified = { lunch1: "같은 건물(정대광장) 안이에요. 층만 옮기면 돼요.", hotpot: "같은 몰(일월광중심) 안이에요.", dinner3: "파크 안의 식당이에요. 구역이 달라 걷는 시간은 그날 지도에서 확인해요.", parade: "파크 안이에요.", caval: "파크 안이에요.", airport: "보안검색을 지난 탑승장 안의 식당이에요." };
-function walkNote(id) { return '<p class="muted walk-note">' + H(walkVerified[id] || "걷는 길과 유모차로 가는 길은 이번에 지도로 확인하지 못했어요. 현장 표지와 지도 앱에서 확인해 주세요.") + '</p>'; }
+/* 다음 일정: 시간표와 같은 순서(바꾼 시각 기준, 같은 시각이면 원래 순서)로 찾아요. 그날의 마지막이면 끝이라고 알려요. */
+function dayOrder(d) { return d.items.filter(i => !i.optional).map((it, k) => [getTime(it), k, it]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(x => x[2]); }
 function nextStopLine(id) {
   const d = days.find(d => d.items.some(i => i.id === id)); if (!d) return "";
-  const list = d.items.filter(i => !i.optional), k = list.findIndex(i => i.id === id), n = k >= 0 ? list[k + 1] : null;
-  return n ? '<p class="next-stop" id="nextStop"><span>다음 일정</span> <b>' + H(getTime(n)) + ' ' + H(n.name) + '</b></p>' : "";
+  const me = d.items.find(i => i.id === id), list = dayOrder(d); let n;
+  if (me.optional) n = list.find(i => getTime(i).localeCompare(getTime(me)) > 0);   // 선택 일정에서 열면 그 뒤의 첫 필수 일정
+  else { const k = list.findIndex(i => i.id === id); n = list[k + 1]; }
+  return n ? '<p class="next-stop" id="nextStop" data-next="' + n.id + '"><span>다음 일정</span> <b>' + H(getTime(n)) + ' ' + H(n.name) + '</b></p>' : '<p class="next-stop day-end" id="nextStop" data-next=""><span>다음 일정</span> <b>오늘 일정 끝</b></p>';
 }
