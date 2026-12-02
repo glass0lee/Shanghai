@@ -1,68 +1,59 @@
-# 실제 배포 주소 대조 (v2.7)
+# 실제 배포 주소 대조 (v2.8 · 2026-12-02)
 
 - 배포 주소: https://glass0lee.github.io/Shanghai/
-- 대상 커밋: `c1dfd27dc3087217ef0bcaf44f91dca62a64d73a` (main) — 앱 파일은 이 커밋 그대로이고, 이 문서를 넣은 뒤의 커밋은 문서·시험 결과만 달라요.
-- 기준 파일: 최종 ZIP `shanghai-trip-v2.7.zip`을 새 폴더에 푼 것(빌드 `v2-30a1f2373f`, 필수 104개).
-- 확인한 날: 2026-12-01 (UTC) · 확인한 곳: 이 작업 환경의 Linux(curl, headless Chromium 158). 갤럭시 실기기가 아니에요.
+- 빌드: `v2-9af9d0e6d1` (필수 파일 112개 + `sw.js` + `offline-files.js`)
+- 기준: 최종 ZIP과 같은 앱 파일을 새로 푼 폴더
+- 결과: **114개 중 일치 114 · 불일치 0** (파일마다 실제 응답 바이트의 SHA-256 비교)
 
-## 1. HTTPS 응답 본문 대조 — 판정: 일치
+## 직접 실행한 것 (데스크톱 Chromium · 배포 주소)
 
-`index.html`을 포함한 필수 104개와 `sw.js`, `offline-files.js`를 각각 내려받아 응답 본문의 크기와 SHA-256을 ZIP 안의 파일과 비교했어요. **106개 중 일치 106 · 불일치 0.**
-
-## 2. 일반 방문(새 브라우저 프로필) — 판정: 새 빌드로 준비 완료
-
-| 관찰 | 값 |
+| 조건 | 관찰 |
 |---|---|
-| 첫 응답 | HTTP 200, 서비스워커 경유 아님 |
-| 하단 상태 | 오프라인 준비 완료 |
-| 사용 중인 빌드 | v2-30a1f2373f |
-| 서비스워커가 확인한 파일 | 104 / 104 |
-| 캐시 | sh-trip-v2-30a1f2373f |
+| v2.7(`v2-30a1f2373f`)이 설치된 브라우저 프로필로 배포 주소 열기 | ‘기존 버전 사용 가능 · 새 버전 받는 중 20 / 112’ → 112 / 112 → ‘오프라인 준비 완료 · 다시 열면 새 버전’ → 다시 열면 `v2-9af9d0e6d1`, 캐시는 새 버전 하나만 남음 |
+| 새 프로필로 처음 방문 | HTTP 200, ‘오프라인 준비 완료’, 112 / 112, 하단 탭 5개 |
 
-캡처: `test-results/deploy/live-fresh-visit.jpg`
+캡처: `deploy/live-updated-from-v2.7.jpg`, `deploy/live-fresh-visit.jpg`
 
-## 3. 기존 설치본 업데이트(v2.6이 설치된 같은 프로필) — 판정: 새 빌드로 교체
+## 하지 않은 것
 
-| 단계 | 하단 상태 | 사용 중 | 받는 중 |
-|---|---|---|---|
-| 열기(서비스워커 경유) | 오프라인 준비 확인 중… → 오프라인 준비 완료 | v2-4233d2a9c7 | - |
-| 3~14초 | 기존 버전 사용 가능 · 새 버전 받는 중 13 → 104 / 104 | v2-4233d2a9c7 | v2-30a1f2373f |
-| 15초 | 오프라인 준비 완료 · 다시 열면 새 버전 | v2-30a1f2373f | - |
-| 다시 열기(서비스워커 경유) | 오프라인 준비 완료 | v2-30a1f2373f | - |
+- 갤럭시 실기기에서의 설치·업데이트·비행기 모드 재실행은 미확인이에요(RESULTS.md의 ‘Z. 실기기’ 12항목).
+- 가족 책 사진 39장 실물은 이 환경에 없어서, 배포 주소에서는 가져오기를 실행하지 않았어요(로컬 시험은 공개 사진 예제로 수행).
+# 배포 주소 대조
 
-캡처: `test-results/deploy/live-existing-install-updated.jpg`
-
-## 4. 여기서 확인하지 못한 것
-
-- 갤럭시 실기기에서의 홈 화면 설치 → 준비 완료 → 호텔 PDF 4개 등록 → 비행기 모드 → 앱 완전 종료 → 홈 아이콘으로 다시 열기. 기기가 없어 **미확인**이에요.
-- 실제 주소에서 비행기 모드로 다시 여는 확인(같은 절차는 로컬 시험 서버에서 시험 A·U·D로 확인).
-
-## 5. 파일별 대조표
+- 배포 주소: https://glass0lee.github.io/Shanghai/
+- 기준: /home/user/merge/final28/shanghai-trip (빌드 v2-9af9d0e6d1, 필수 112개 + sw.js + offline-files.js)
+- 결과: 114개 중 일치 114 · 불일치 0
 
 | 파일 | HTTP | ZIP 크기 | 응답 크기 | ZIP SHA-256(앞 16) | 응답 SHA-256(앞 16) | 판정 |
 |---|---|---|---|---|---|---|
 | sw.js | 200 | 6083 | 6083 | f932f69bfad94f50 | f932f69bfad94f50 | 일치 |
-| offline-files.js | 200 | 15608 | 15608 | f2f87ab564b7fb63 | f2f87ab564b7fb63 | 일치 |
-| index.html | 200 | 2028 | 2028 | b1d132885e4526e3 | b1d132885e4526e3 | 일치 |
+| offline-files.js | 200 | 16779 | 16779 | cf75f7f95b652fcf | cf75f7f95b652fcf | 일치 |
+| index.html | 200 | 2166 | 2166 | 81c90b7767fec995 | 81c90b7767fec995 | 일치 |
 | manifest.webmanifest | 200 | 683 | 683 | 108b652e7d905666 | 108b652e7d905666 | 일치 |
-| css/app.css | 200 | 49779 | 49779 | 67e392cde46bfac1 | 67e392cde46bfac1 | 일치 |
+| css/app.css | 200 | 52922 | 52922 | 5640de297fbffe8a | 5640de297fbffe8a | 일치 |
+| data/family-photo-links.json | 200 | 11628 | 11628 | 9ece2b83ce2e27c3 | 9ece2b83ce2e27c3 | 일치 |
+| data/public-photos.json | 200 | 1810 | 1810 | ca8798d9e21000a8 | ca8798d9e21000a8 | 일치 |
+| data/screen-copy.json | 200 | 17142 | 17142 | 6fdb7c1f84672422 | 6fdb7c1f84672422 | 일치 |
+| data/stop-candidates.json | 200 | 10893 | 10893 | 7fbf1716dd1dfe2f | 7fbf1716dd1dfe2f | 일치 |
 | icons/icon-192.png | 200 | 24677 | 24677 | 73c93bb49ea231c6 | 73c93bb49ea231c6 | 일치 |
 | icons/icon-512.png | 200 | 190607 | 190607 | f7f53483476295a8 | f7f53483476295a8 | 일치 |
 | icons/icon-maskable-512.png | 200 | 139462 | 139462 | 71d13e9d6ec774dd | 71d13e9d6ec774dd | 일치 |
-| js/app.js | 200 | 60011 | 60011 | f131ffe5fb877b96 | f131ffe5fb877b96 | 일치 |
-| js/extras.js | 200 | 13510 | 13510 | e9ad181f82060969 | e9ad181f82060969 | 일치 |
+| js/app.js | 200 | 60593 | 60593 | 2503980b6e26dea0 | 2503980b6e26dea0 | 일치 |
+| js/extras.js | 200 | 13605 | 13605 | 65ca72b34789bf2d | 65ca72b34789bf2d | 일치 |
 | js/kid.js | 200 | 20052 | 20052 | df6633b47f98e15b | df6633b47f98e15b | 일치 |
 | js/local-picks.js | 200 | 3639 | 3639 | a6fa21171d0e6a52 | a6fa21171d0e6a52 | 일치 |
 | js/offline.js | 200 | 11988 | 11988 | 9c062248e5c66609 | 9c062248e5c66609 | 일치 |
-| js/photos.js | 200 | 33003 | 33003 | 1e48ab4c451be70d | 1e48ab4c451be70d | 일치 |
+| js/photos.js | 200 | 34793 | 34793 | 8f2e86207606bcd7 | 8f2e86207606bcd7 | 일치 |
 | js/place-media.js | 200 | 3518 | 3518 | 818916893c7894fa | 818916893c7894fa | 일치 |
 | js/reviews.js | 200 | 26723 | 26723 | f39f3854ff653a47 | f39f3854ff653a47 | 일치 |
 | js/route-data.js | 200 | 4534 | 4534 | d894bbebdfeb9ce6 | d894bbebdfeb9ce6 | 일치 |
-| js/route-map.js | 200 | 7917 | 7917 | 7c106cb7d7fbbe1f | 7c106cb7d7fbbe1f | 일치 |
-| js/search.js | 200 | 7444 | 7444 | a151d0e06422b1da | a151d0e06422b1da | 일치 |
+| js/route-map.js | 200 | 8335 | 8335 | 0b17047d978eb954 | 0b17047d978eb954 | 일치 |
+| js/search.js | 200 | 7518 | 7518 | 8c47e7a9d8c45779 | 8c47e7a9d8c45779 | 일치 |
 | js/shops.js | 200 | 14658 | 14658 | 0c86dafbe598bbc3 | 0c86dafbe598bbc3 | 일치 |
-| js/trip-content.js | 200 | 151129 | 151129 | c8ee1182250881d5 | c8ee1182250881d5 | 일치 |
-| js/v27.js | 200 | 44399 | 44399 | 2edb5d7fabb3ad43 | 2edb5d7fabb3ad43 | 일치 |
+| js/trip-content.js | 200 | 152625 | 152625 | e07604b80c710941 | e07604b80c710941 | 일치 |
+| js/v27.js | 200 | 52425 | 52425 | cca7ad35c324fdaf | cca7ad35c324fdaf | 일치 |
+| js/v28-data.js | 200 | 39926 | 39926 | 6ea4f8d33105685b | 6ea4f8d33105685b | 일치 |
+| js/v28.js | 200 | 22662 | 22662 | 563b11b6151c7f0f | 563b11b6151c7f0f | 일치 |
 | js/video-picks.js | 200 | 8706 | 8706 | 23818ac0bf356d9f | 23818ac0bf356d9f | 일치 |
 | media/art/animal-tracks.webp | 200 | 57450 | 57450 | a7486824bec4b545 | a7486824bec4b545 | 일치 |
 | media/art/day-01-pudong.webp | 200 | 49628 | 49628 | 8f29ca7bc7690a93 | 8f29ca7bc7690a93 | 일치 |
@@ -125,6 +116,7 @@
 | media/photos/17-paw.webp | 200 | 313472 | 313472 | 2b83519baa53e01b | 2b83519baa53e01b | 일치 |
 | media/photos/bund.webp | 200 | 177548 | 177548 | 131d46d1b3c05f1c | 131d46d1b3c05f1c | 일치 |
 | media/photos/donald.webp | 200 | 77258 | 77258 | fad8bff2db06be30 | fad8bff2db06be30 | 일치 |
+| media/photos/east-nanjing-exit2.webp | 200 | 211346 | 211346 | be3771dc20027210 | be3771dc20027210 | 일치 |
 | media/photos/fangsheng-bridge.webp | 200 | 137548 | 137548 | a9d0081be16f5dbd | a9d0081be16f5dbd | 일치 |
 | media/photos/hot-pursuit.webp | 200 | 110158 | 110158 | 86ddf687eaf3fc5a | 86ddf687eaf3fc5a | 일치 |
 | media/photos/jiuqu-bridge.webp | 200 | 134428 | 134428 | 682be5e6b6c017f0 | 682be5e6b6c017f0 | 일치 |
@@ -134,6 +126,7 @@
 | media/photos/longyang-metro2.webp | 200 | 172268 | 172268 | f7994c7bfc8e4149 | f7994c7bfc8e4149 | 일치 |
 | media/photos/maglev-pvg.webp | 200 | 119744 | 119744 | b8149e393b169cc2 | b8149e393b169cc2 | 일치 |
 | media/photos/maglev-sign.webp | 200 | 43242 | 43242 | e1a24750d8b56a9f | e1a24750d8b56a9f | 일치 |
+| media/photos/maglev-ticket-machine.webp | 200 | 97700 | 97700 | f38588e152d7003b | f38588e152d7003b | 일치 |
 | media/photos/mickey-fountain.webp | 200 | 88514 | 88514 | 2a8d2a75ab489050 | 2a8d2a75ab489050 | 일치 |
 | media/photos/nanjing-east.webp | 200 | 190122 | 190122 | fb87b1ea1f82c804 | fb87b1ea1f82c804 | 일치 |
 | media/photos/nick-judy.webp | 200 | 102008 | 102008 | 313b51b57b2bc183 | 313b51b57b2bc183 | 일치 |
