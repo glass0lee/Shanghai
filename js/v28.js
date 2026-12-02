@@ -150,7 +150,11 @@ function v28Sheet(type, id, html) {
     if (html.includes('<section class="place-story">') && id !== "maglev") before('<section class="place-story">', add); else tail(add);
     void gid;
   }
-  if (type === "kid" && byId[id]) { const k = V28.copy.extraCopy.kid["stop:" + id]; const add = (k ? '<p class="kid-lede kid-book" id="kidBook">' + H(k) + '</p>' : "") + famAlbumHTML(["stop:" + id]); if (add) { const i = html.indexOf("</h2>"); html = html.slice(0, i + 5) + add + html.slice(i + 5); } }
+  if (type === "kid" && byId[id]) {   // 아이 문장이 정해진 세 곳은 기존 소개 한 줄을 그 문장으로 바꿔요
+    const k = V28.copy.extraCopy.kid["stop:" + id], fam = famAlbumHTML(["stop:" + id]), lede = /<p class="kid-lede">[\s\S]*?<\/p>/;
+    if (k) { const p = '<p class="kid-lede kid-book" id="kidBook">' + H(k) + '</p>'; if (lede.test(html)) html = html.replace(lede, () => p); else { const i = html.indexOf("</h2>"); html = html.slice(0, i + 5) + p + html.slice(i + 5); } }
+    if (fam) { const i = html.indexOf("</h2>"); html = html.slice(0, i + 5) + fam + html.slice(i + 5); }
+  }
   if (type === "near" || type === "food") {
     const bk = brandKey(id), keys = ["near:" + id, "food:" + id, ...(bk ? ["brand:" + bk] : [])];
     let add = bookHTML(keys, shown);
