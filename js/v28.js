@@ -136,7 +136,7 @@ function v28Act(a, id, t) {
   return false;
 }
 function v28Sheet(type, id, html) {
-  const shown = new Set(), before = (mark, add) => { const i = html.indexOf(mark); html = i >= 0 ? html.slice(0, i) + add + html.slice(i) : html + add; }, afterCopy = add => { const m = "<!--copy-end-->", i = html.indexOf(m); html = i >= 0 ? html.slice(0, i + m.length) + add + html.slice(i + m.length) : add + html; };
+  const shown = new Set(), before = (mark, add) => { const i = html.indexOf(mark); html = i >= 0 ? html.slice(0, i) + add + html.slice(i) : html + add; }, afterCopy = add => { /* 복사 카드(장소명·주소) 바로 아래. 카드가 없으면 제목 아래 */ const c = html.indexOf('<div class="copy-btns">'), e = c >= 0 ? html.indexOf("</div></div>", c) : -1, h = html.indexOf("</h2>"); const i = e >= 0 ? e + 12 : h >= 0 ? h + 5 : 0; html = html.slice(0, i) + add + html.slice(i); };
   const TIME = '<details class="edit"><summary>일정 시간 수정', NOTES = '<section class="my-notes"';
   const tail = add => { if (!add) return; const i = html.indexOf(NOTES) >= 0 ? html.indexOf(NOTES) : html.lastIndexOf(TIME); html = i >= 0 ? html.slice(0, i) + add + html.slice(i) : html + add; };
   if (type === "stop" && byId[id]) {

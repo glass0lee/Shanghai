@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-2e98072e17",
+ "version": "v2-9af9d0e6d1",
  "files": [
   {
    "path": "index.html",
@@ -114,8 +114,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/trip-content.js",
-   "size": 152262,
-   "sha256": "28172db04f07626776ea0170bc4024f57c66ea34fba1e14c8b2fd8237fb9b396"
+   "size": 152625,
+   "sha256": "e07604b80c710941272c49cd1a90a1a5294a9ccc596790cb413d633432b863af"
   },
   {
    "path": "js/v27.js",
@@ -129,8 +129,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v28.js",
-   "size": 22491,
-   "sha256": "39f2407fdd5d3f04070a7c287b08fffb74999e6e128d53995cfaf4c09e29b28e"
+   "size": 22662,
+   "sha256": "563b11b6151c7f0fc63410e881ac1c5f8c6dd0c8bda03f00b481053b7d7caf7a"
   },
   {
    "path": "js/video-picks.js",
