@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-30a1f2373f",
+ "version": "v2-640117de9e",
  "files": [
   {
    "path": "index.html",
-   "size": 2028,
-   "sha256": "b1d132885e4526e350342a2fa1f6af11e12a0cbe6143c0604c363e21fd050acb"
+   "size": 2166,
+   "sha256": "81c90b7767fec995eb53148628a15582c418a55350e7de7b1d923f4f196502bd"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,28 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 49779,
-   "sha256": "67e392cde46bfac1de460adc372bf250ed0d6869265b3a45dc1ee49385317c41"
+   "size": 52922,
+   "sha256": "5640de297fbffe8a22f76b7c8c659e04bba6dd89f27c7c21f7fe405af19aab0c"
+  },
+  {
+   "path": "data/family-photo-links.json",
+   "size": 11628,
+   "sha256": "9ece2b83ce2e27c3fe1a235454ab12eab56cf2a4866aabedcac567da0aa84c7b"
+  },
+  {
+   "path": "data/public-photos.json",
+   "size": 1810,
+   "sha256": "ca8798d9e21000a848728b12f570f3180446bfc4b9eb6b2a18d429dfa3160f04"
+  },
+  {
+   "path": "data/screen-copy.json",
+   "size": 17142,
+   "sha256": "6fdb7c1f84672422437238f5c75dad657039fe308e3c57c5dcdf0345cbc9f255"
+  },
+  {
+   "path": "data/stop-candidates.json",
+   "size": 10893,
+   "sha256": "7fbf1716dd1dfe2f1e4ff00a689483372dff613bba2a59e5cd2c630e9edab93a"
   },
   {
    "path": "icons/icon-192.png",
@@ -34,13 +54,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 60011,
-   "sha256": "f131ffe5fb877b96470cfa03a1f80f04ee36a172b79ef93ecc44fffe0f3b5366"
+   "size": 60593,
+   "sha256": "2503980b6e26dea0bef741edf9e041d27092534d7fee0b05a87f8fa0e86f0065"
   },
   {
    "path": "js/extras.js",
-   "size": 13510,
-   "sha256": "e9ad181f820609698e5b65b994b59aa17cd0c735702804716c06daefd6f40fc0"
+   "size": 13605,
+   "sha256": "65ca72b34789bf2d69689eb8b9cb42f4f2db4e51b1a46034460a38020de2aa17"
   },
   {
    "path": "js/kid.js",
@@ -59,8 +79,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/photos.js",
-   "size": 33003,
-   "sha256": "1e48ab4c451be70dce5aa8bcb2f27275a9ccb06b43d0099411e73e6de152bc76"
+   "size": 34793,
+   "sha256": "8f2e86207606bcd7f90435c374243df99ec02e46273c3324aff42a2fb29363ea"
   },
   {
    "path": "js/place-media.js",
@@ -79,13 +99,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 7917,
-   "sha256": "7c106cb7d7fbbe1fefccd4e3e06fc617b2717a96d40ebb300fdfc40f6be97b10"
+   "size": 8335,
+   "sha256": "0b17047d978eb954643bd0649f248b14aa05bcfb54f00ee97e3e568e0bede389"
   },
   {
    "path": "js/search.js",
-   "size": 7444,
-   "sha256": "a151d0e06422b1dab4ba4ec26a1db2100b05a335d39da1efbf6428d9660c8ed0"
+   "size": 7518,
+   "sha256": "8c47e7a9d8c457799048ed06e6a4915d2944eeccd3a2fe51de4024e793fbaeb5"
   },
   {
    "path": "js/shops.js",
@@ -94,13 +114,23 @@ self.PRECACHE = {
   },
   {
    "path": "js/trip-content.js",
-   "size": 151129,
-   "sha256": "c8ee1182250881d5b6df3c252d773d49682afed512d62a41e3aa1ab496634ec3"
+   "size": 152262,
+   "sha256": "28172db04f07626776ea0170bc4024f57c66ea34fba1e14c8b2fd8237fb9b396"
   },
   {
    "path": "js/v27.js",
-   "size": 44399,
-   "sha256": "2edb5d7fabb3ad43c945044533ca2c3bc54fa2ddfde2d083c2fd031e949d4e28"
+   "size": 52425,
+   "sha256": "cca7ad35c324fdaf3bbb98b233d39b0d9380155dca24befd48cb880f5a7cef4d"
+  },
+  {
+   "path": "js/v28-data.js",
+   "size": 39926,
+   "sha256": "6ea4f8d33105685bb893b4bc49ed7bc490559239e336b0638a0e313236b13ebc"
+  },
+  {
+   "path": "js/v28.js",
+   "size": 22183,
+   "sha256": "04c30d5005d4e1c163d6f76ecea5fe883be2e26de70c4a9c8a0edc6749d9520b"
   },
   {
    "path": "js/video-picks.js",
@@ -413,6 +443,11 @@ self.PRECACHE = {
    "sha256": "fad8bff2db06be30859306ac6504e5b92236944afe527bd1b2a0965665bb1a56"
   },
   {
+   "path": "media/photos/east-nanjing-exit2.webp",
+   "size": 211346,
+   "sha256": "be3771dc200272104aa53fc63fc86b34b8f464d3fdd1ba8850297b57a3c74167"
+  },
+  {
    "path": "media/photos/fangsheng-bridge.webp",
    "size": 137548,
    "sha256": "a9d0081be16f5dbda3445b59271c275e295a6a9504f2ca33f76e5b840f1a9213"
@@ -456,6 +491,11 @@ self.PRECACHE = {
    "path": "media/photos/maglev-sign.webp",
    "size": 43242,
    "sha256": "e1a24750d8b56a9fcfd542927d217b83e28b34d0709fb85bb2101df28b84a0f6"
+  },
+  {
+   "path": "media/photos/maglev-ticket-machine.webp",
+   "size": 97700,
+   "sha256": "f38588e152d7003bc644c9eca46a4264e96f0efa474805b96812bdf9db1d1da1"
   },
   {
    "path": "media/photos/mickey-fountain.webp",
