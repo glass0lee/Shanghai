@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-3583687350",
+ "version": "v2-15fbc86479",
  "files": [
   {
    "path": "index.html",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 56587,
-   "sha256": "7e9d9da37855425f2e71a03d3e8be7a3fa7021882e823500044f0b95ea187303"
+   "size": 56718,
+   "sha256": "ee71df271a1d5693713c600ea95e43cfda1182d81efdf92ae6798eb07990c64b"
   },
   {
    "path": "data/book-display.json",
@@ -94,8 +94,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 60954,
-   "sha256": "2fb577bce1ca248e9f5886d8f0cb10dc6d4f55e1cbd2f29cf19e916606178de8"
+   "size": 61411,
+   "sha256": "792c3efa3a92ba15cbd88c4449bc180732fb0ed2c8c152bf67dbc2e04f8e2d23"
   },
   {
    "path": "js/extras.js",
@@ -139,8 +139,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 8618,
-   "sha256": "62f3660f89ed08fdc4309dc863d31520829b9f17d068e9560b326dcd9dc28f1f"
+   "size": 8941,
+   "sha256": "7d085b561a2f855d759bcf5a006f74041a0ba206690c7af5b3515edb904ee1f8"
   },
   {
    "path": "js/search.js",
@@ -159,8 +159,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v27.js",
-   "size": 52425,
-   "sha256": "cca7ad35c324fdaf3bbb98b233d39b0d9380155dca24befd48cb880f5a7cef4d"
+   "size": 52707,
+   "sha256": "da0ff6826187638b5a2a28ff35fc1110cf7e52e655fb84873b71f5c52baa27cf"
   },
   {
    "path": "js/v28-data.js",
@@ -179,8 +179,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v29.js",
-   "size": 44347,
-   "sha256": "9a602b7f58fbf50011d25c6c54fcd2d193873f921221d53b5e97f1503f39fe7c"
+   "size": 54378,
+   "sha256": "61c2b389344279859d75b1cb3544d77c220143b2914dc0d12cbbcb04f4c2ae6a"
   },
   {
    "path": "js/video-picks.js",

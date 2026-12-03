@@ -60,6 +60,7 @@ html::-webkit-scrollbar,.detail::-webkit-scrollbar{width:0}html,.detail{scrollba
 .rm-chip-text b{display:block;font-size:14.5px;letter-spacing:-.03em;line-height:1.2;white-space:nowrap}
 .has-kid .rm-pin,.rm-chip.has-kid{box-shadow:0 0 0 4px #f3a71299}
 .rm-chip.has-kid::after,.rm-stop.has-kid .rm-pin::after{content:"★";position:absolute;top:-9px;right:-4px;color:#e08a00;font-size:20px;text-shadow:0 0 2px #fff}
+.rm-stop.rm-R.has-kid .rm-pin::after{right:auto;left:-4px}  /* 오른쪽 핀은 번호가 오른쪽 위라 별을 왼쪽 위로 */
 .rm-note{font-size:13px;color:var(--muted);margin:0 0 16px}
 .kidstar{color:#e08a00;margin-right:4px}
 

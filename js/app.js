@@ -52,10 +52,10 @@ function renderHome(){const d=days[day],cover=artBank["cover"+day];
 }
 /* 일정 = 4일 시간표 한 줄기. 지도·사진·추천 식당 카드는 펼치지 않아요. */
 function renderPlan(){
- const timeRow=x=>'<button class="stop" data-act="stop" data-id="'+x.id+'">'+(mode==="kid"&&hasKidStuff(x.id)?'<span class="kidstar" aria-label="아이용 자료 있음">★</span>':'')+'<time>'+H(getTime(x))+'</time><span class="name"><strong>'+H(x.name)+'</strong>'+(x.flag?'<span class="tag">'+H(x.flag)+'</span>':"")+noteBadge(x.id)+'</span>'+arrow+'</button>';
+ const timeRow=x=>'<button class="stop" data-act="stop" data-id="'+x.id+'">'+(mode==="kid"&&hasKidStuff(x.id)?'<span class="kidstar" aria-label="아이용 자료 있음">★</span>':'')+'<time>'+H(typeof timeLabel==="function"?timeLabel(x):getTime(x))+'</time><span class="name"><strong>'+H(x.name)+'</strong>'+(x.flag?'<span class="tag">'+H(x.flag)+'</span>':"")+noteBadge(x.id)+'</span>'+arrow+'</button>';
  el("content").innerHTML='<span class="kicker">12.26 – 12.29 · 가족 7명</span><h1 class="headline">4일 시간표</h1><div class="plan-jump" role="group" aria-label="날짜로 바로 가기">'+days.map((d,i)=>'<button class="date" data-act="planDay" data-id="'+i+'">'+d.date+' <small>'+d.dow+'</small></button>').join("")+'</div>'+
- days.map((d,i)=>{const sorted=[...d.items].sort((a,b)=>getTime(a).localeCompare(getTime(b))),optional=sorted.filter(x=>x.optional);
-  return '<section class="plan-day" id="plan'+i+'" tabindex="-1" aria-labelledby="planH'+i+'"><h2 class="plan-h" id="planH'+i+'"><span>'+(i+1)+'일 차</span>12월 '+(26+i)+'일 '+d.dow+'요일</h2><p class="muted plan-sub">'+H(d.title)+'</p>'+sorted.filter(x=>!x.optional).map(timeRow).join("")+(optional.length?'<details class="edit optional-shows"><summary>시간이 남으면 볼 공연 '+optional.length+'개</summary>'+optional.map(timeRow).join("")+'</details>':"")+'</section>'}).join("")+
+ days.map((d,i)=>{/* 3일차 디즈니 구간은 홈 지도와 같은 방문 순서(v29.js visitOrder), 미키 만나기는 별도 활동 줄 */const sorted=typeof visitOrder==="function"?visitOrder(d,true):[...d.items].sort((a,b)=>getTime(a).localeCompare(getTime(b))),optional=sorted.filter(x=>typeof isOptionalShow==="function"?isOptionalShow(x):x.optional);
+  return '<section class="plan-day" id="plan'+i+'" tabindex="-1" aria-labelledby="planH'+i+'"><h2 class="plan-h" id="planH'+i+'"><span>'+(i+1)+'일 차</span>12월 '+(26+i)+'일 '+d.dow+'요일</h2><p class="muted plan-sub">'+H(d.title)+'</p>'+sorted.filter(x=>!(typeof isOptionalShow==="function"?isOptionalShow(x):x.optional)).map(x=>timeRow(x)+(i===2&&typeof mickeyAfter==="function"&&mickeyAfter(x.id)?mickeyRowHTML():"")).join("")+(optional.length?'<details class="edit optional-shows"><summary>시간이 남으면 볼 공연 '+optional.length+'개</summary>'+optional.map(timeRow).join("")+'</details>':"")+'</section>'}).join("")+
  '<div class="btns">'+btn("precheck","","출발 전 확인할 것","btn subbtn")+'</div>';
 }
 const shortName={dinner1:"양꼬치 저녁",pearl:"동방명주",tower:"52층 서점",bund:"와이탄",garden:"과식원",boat:"나룻배",bridge:"방생교",gov:"임시정부 청사",zooland:"주토피아",shop:"난징동루",out:"호텔",flyhome:"푸동공항"};
@@ -198,7 +198,7 @@ function showSheet(type,id){famRelease();stopReading();stopKidAudio();const moda
  else if(placeGuides[guideId]){
    if(id==="lunch1")html+=placeInfo(id,id);
    else{
-     const prefix=type==='hotel'?'가족 숙소 · 난징동루':getTime(x)+' · '+(days.findIndex(d=>d.items.includes(x))+1)+'일 차';
+     const prefix=type==='hotel'?'가족 숙소 · 난징동루':(typeof timeLabel==='function'?timeLabel(x):getTime(x))+' · '+(days.findIndex(d=>d.items.includes(x))+1)+'일 차';
      html='<span class="kicker">'+H(prefix)+'</span><h2>'+H(x.name)+'</h2>'+address(x);
      if(x.voucher)html+='<div class="btns">'+btn('voucher',x.voucher,'관련 바우처')+'</div>';
      if(['disney','zooland','familyrides'].includes(guideId))html+='<div class="btns">'+btn('rides3','allThree','키별 놀이기구 보기')+'</div>';

@@ -1,4 +1,4 @@
-# 상하이 가족 여행수첩 · v2.9 (아이콘 29개 · 끼니별 실제 식당 · 이동 49구간 · 예원 저녁 · 디즈니 가족 동선 · 아이용 색칠 네 도안)
+# 상하이 가족 여행수첩 · v2.9.1 (12월 28일 홈 동선 = 시간표 = 디즈니 상세 · 아이콘 29개 · 끼니별 실제 식당 · 이동 49구간 · 예원 저녁 · 디즈니 가족 동선 · 아이용 색칠 네 도안)
 
 안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 `test-results/run-<시각>/RESULTS.md`에 있어요.
 
@@ -38,7 +38,7 @@ v1을 이미 연 휴대폰은 같은 주소를 인터넷에 연결된 상태로 
 | `js/shops.js` | v2.5 화면 자료: 식당 대표 음식 그룹·둘째 줄·지점 그림(`shopMeta`, `shopIconFiles`), 날짜 표지·아이용 그림(`artBank`, `kidArt`), 홈 인사, 호텔 객실과 파일 이름 연결(`hotelRooms`, `hotelFileMap`) |
 | `js/v27.js` | v2.7 자료와 기능: 후기·출처 합치기, 일정별 내 메모(`shTripNotes`), 체인 지점(`brands`), 예약·줄서기 안내(`shopBooking`), 쇼핑리스트(`shopList`, `shTripBought`), 메뉴·교통 단계 사진 연결(`menuPhotos`, `rideStepPhotos`), 화면에서 빼는 추천(`hiddenShops`) |
 | `js/v28-data.js` · `js/v28.js` | v2.8 확정값(`data/*.json`에서 `tools/build-v28-data.py`로 생성)과 기능: 첫날 저녁 표시 계층, 한국어 여행책 원고, 새 지점 네 곳, 일정별 후보 83쌍, 교통 6단계 사진, 가족 책 사진 가져오기(IndexedDB `shTripFamilyPhotos`) |
-| `js/v29-data.js` · `js/v29.js` | v2.9 확정값(`data/*.json`에서 `tools/build-v29-data.py`로 생성)과 기능: 아이콘 연결표, 끼니별 선택, 2일차 저녁 선택(`shTripDinner2`), 이동 49구간, 책 문구 40건, 예원 카드 11개, 가족 사진 2형식 팩, 디즈니 지도·당일 판단(`shTripDisneyDay`)·공식 PDF(IndexedDB `shTripFamilyFiles`), 색칠 도안 좌표 |
+| `js/v29-data.js` · `js/v29.js` | v2.9 확정값(`data/*.json`에서 `tools/build-v29-data.py`로 생성)과 기능: 아이콘 연결표, 끼니별 선택, 2일차 저녁 선택(`shTripDinner2`), 이동 49구간, 책 문구 40건, 예원 카드 11개, 가족 사진 2형식 팩, 디즈니 지도·당일 판단(`shTripDisneyDay`)·채택한 오늘의 추천 순서(`shTripDisneyRoute`, 12월 28일 홈 지도·시간표·상세·다음 일정이 함께 읽는 `visitOrder`/`mapStops`)·공식 PDF(IndexedDB `shTripFamilyFiles`), 색칠 도안 좌표 |
 | `js/search.js` | 홈 화면 장소 검색(초성·부분 일치·중국어) |
 | `js/photos.js` · `media/photos/` | 실제 사진 37장의 설명·촬영자·이용 조건과 장소 연결(`tools/build-photos.py`가 생성) |
 | `js/reviews.js` | 한국어 방문 후기(출처 28건, 카드별 추천·먹어본 메뉴·아쉬웠다는 평)와 새 선택 후보 5곳 |
@@ -78,7 +78,7 @@ Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면
 node tools/check-protected.js /path/to/v1/shanghai-trip/js/trip-content.js
 ```
 
-배포 묶음은 `shanghai-trip-v2.9.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
+배포 묶음은 `shanghai-trip-v2.9.1.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
 
 ```bash
 node tools/e2e-test.js /path/to/v1 /path/to/v2.2 /path/to/v2.3 /path/to/v2.4 /path/to/v2.5 /path/to/v2.1 /path/to/video-picks /path/to/v2.6 /path/to/v2.7

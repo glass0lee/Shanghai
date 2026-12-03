@@ -37,7 +37,7 @@ function dayArtBands(dayIndex, W, height) {
 }
 
 function routeMapHTML(dayIndex) {
-  const map = routeMaps[dayIndex], stops = map.stops;
+  const map = routeMaps[dayIndex], stops = typeof mapStops === "function" ? mapStops(dayIndex) : map.stops;   // 3일차는 방문 순서표(v29.js 9절)
   const W = Math.max(280, Math.min(el("content").clientWidth || 328, 560));
   const xL = 34, xR = W - 34, top = 44;
   const pts = [];
@@ -51,19 +51,19 @@ function routeMapHTML(dayIndex) {
   const height = y + 64;
   let lines = "", buttons = "";
   stops.forEach((s, i) => {
-    const p = pts[i], item = byId[s.id];
+    const p = pts[i], item = s.act ? { name: s.label } : byId[s.id], tl = x => (typeof timeLabel === "function" ? timeLabel(x) : getTime(x)), when = s.act ? s.time : tl(item);
     if (i > 0) {
       const a = pts[i - 1], dx = p.x - a.x, dy = p.y - a.y, len = Math.hypot(dx, dy);
       const ux = dx / len, uy = dy / len;
       lines += '<line x1="' + (a.x + ux * 30).toFixed(1) + '" y1="' + (a.y + uy * 30).toFixed(1) + '" x2="' + (p.x - ux * 36).toFixed(1) + '" y2="' + (p.y - uy * 36).toFixed(1) + '" marker-end="url(#rm-arrow)"/>';
       (s.via || []).forEach((vid, k, arr) => {
-        const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name];
+        const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name], vt = typeof timeLabel === "function" ? timeLabel(v) : getTime(v);
         const kid = mode === "kid" && hasKidStuff(vid);
-        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + Math.max(W * 0.32, Math.min(W * 0.6, a.x + dx * t)).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon' + ((iconFiles.byId[vid] || iconFiles.byKind[info[0]]) && !(typeof stopSvg !== "undefined" && stopSvg[vid]) ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
+        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + Math.max(W * 0.32, Math.min(W * 0.6, a.x + dx * t)).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(vt) + ' 이동 안내"><span class="rm-chip-icon' + ((iconFiles.byId[vid] || iconFiles.byKind[info[0]]) && !(typeof stopSvg !== "undefined" && stopSvg[vid]) ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(vt) + '</time><b>' + H(info[1]) + '</b></span></button>';
       });
     }
-    const kid = mode === "kid" && hasKidStuff(s.id);
-    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin' + ((iconFiles.byId[s.id] || iconFiles.byKind[s.kind]) && !(typeof stopSvg !== "undefined" && stopSvg[s.id]) ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
+    const kid = mode === "kid" && !s.act && hasKidStuff(s.id);
+    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="' + (s.act || "stop") + '" data-id="' + (s.act ? "" : s.id) + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(when) + ' 상세"><span class="rm-pin' + ((iconFiles.byId[s.id] || iconFiles.byKind[s.kind]) && !(typeof stopSvg !== "undefined" && stopSvg[s.id]) ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(when) + '</time><b>' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && !s.act && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
   });
   const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";
   return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +
