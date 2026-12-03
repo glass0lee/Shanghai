@@ -340,20 +340,24 @@ const DROUTES = {
   mickeyFirst: { name: "오늘의 추천 · 미키 먼저", seq: ["disney", MICKEY, "parade", "zooland", "break3", "familyrides", "dinner3", "castle", "leave3", "returnvan", "home3"] }
 };
 const droute = () => { try { const v = JSON.parse(localStorage.getItem(DROUTE_KEY) || "null"); return v && DROUTES[v.route] ? v.route : "base"; } catch { return "base"; } };
-const disneySeq = () => DROUTES[droute()].seq;
+/* v2.10 이동 선택(홈 가운데 버튼의 분기): 저녁 식당·선택 놀이 생략·귀국일 산책/휴식·차량/철도. 일정 53개와 시각 수정은 건드리지 않아요. */
+const LEG_KEY = "shTripLegPick";
+const legPick = () => { try { const v = JSON.parse(localStorage.getItem(LEG_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+const legSkip = () => legPick().skipRides === true;
+const disneySeq = () => legSkip() ? DROUTES[droute()].seq.filter(x => x !== "familyrides") : DROUTES[droute()].seq;
 const dday = () => { try { return JSON.parse(localStorage.getItem(DPLAN_KEY) || "{}") || {}; } catch { return {}; } };
 const DSTEP = { disney: "디즈니 정문", parade: "오후 퍼레이드", zooland: "주토피아 핫 퍼슈트", break3: "주토피아 거리", familyrides: "선택 놀이(대기가 짧으면)", dinner3: "파크 저녁 · 피노키오 키친 우선", [MICKEY]: "상상의 정원 · 미키 만나기", castle: "성 앞 마지막 야간 공연", leave3: "정문 → 승차 지점", returnvan: "귀가 밴", home3: "호텔 복귀" };
 const DPIC = { disney: 1, parade: 2, zooland: 3, familyrides: 4, dinner3: 5, [MICKEY]: 6, castle: 7 };   // 기본 동선 그림의 번호
 /* 퍼레이드와 성 앞 야간 공연은 데이터에는 ‘선택 공연’으로 남아 있지만 12월 28일 기본 동선의 중심이에요. 트리 점등·카발케이드만 선택이에요. */
 const DCORE = ["parade", "castle"];
-const isOptionalShow = x => !!x.optional && !(DCORE.includes(x.id) && days[2].items.includes(x));
+const isOptionalShow = x => (!!x.optional && !(DCORE.includes(x.id) && days[2].items.includes(x))) || (x.id === "familyrides" && legSkip());   // 선택 놀이를 건너뛰면 ‘시간이 남으면’ 칸으로
 function visitOrder(d, withOptional) {
   if (d === days[2]) disneyCopy();
   const items = d.items.filter(i => withOptional || !isOptionalShow(i));
   const sorted = items.map((it, k) => [getTime(it), k, it]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(x => x[2]);
   if (d !== days[2]) return sorted;
   const blk = [];
-  for (const id of disneySeq()) { if (id === MICKEY) continue; const it = items.find(i => i.id === id); if (it) blk.push(it); if (id === "familyrides") for (const o of ["tree", "caval"]) { const t = items.find(i => i.id === o); if (t) blk.push(t); } }
+  for (const id of DROUTES[droute()].seq) { if (id === MICKEY) continue; const it = items.find(i => i.id === id); if (it) blk.push(it); if (id === "familyrides") for (const o of ["tree", "caval"]) { const t = items.find(i => i.id === o); if (t) blk.push(t); } }
   return [...sorted.filter(i => !DISNEY_BLOCK.includes(i.id)), ...blk];
 }
 const showVanClash = () => { const t = dday(), show = toMin(t.show), van = toMin(t.van) ?? toMin(timeEdits.returnvan || "21:00"); return show !== null && van !== null && show + 25 > van; };

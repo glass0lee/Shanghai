@@ -65,7 +65,7 @@ const transitInfo = {
   gozhou: ["car", "차량 이동"],
   boat: ["boat", "나룻배"],
   van2: ["car", "차량 이동"],
-  home2: ["walk", "난징동루로"],
+  home2: ["car", "디디로 호텔 복귀"],
   sub: ["metro", "지하철 10호선"],
   walk3: ["walk", "걸어서 이동"],
   meet3: ["meet", "밴 집합"],
