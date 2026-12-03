@@ -1,0 +1,931 @@
+{
+  "places": [
+    {
+      "act": "stop",
+      "id": "airport",
+      "title": "푸동공항 제1터미널",
+      "icon": "pudong-airport-icon"
+    },
+    {
+      "act": "stop",
+      "id": "maglev",
+      "title": "자기부상열차 · 호텔 가는 길",
+      "icon": "maglev-icon"
+    },
+    {
+      "act": "hotel",
+      "id": "",
+      "title": "메트로폴로 진장 호텔 · 숙소",
+      "icon": "hotel-icon"
+    },
+    {
+      "act": "stop",
+      "id": "lunch1",
+      "title": "루자주이 · 정대광장",
+      "icon": "place-retail-mall"
+    },
+    {
+      "act": "stop",
+      "id": "pearl",
+      "title": "동방명주",
+      "icon": "pearl-tower-icon"
+    },
+    {
+      "act": "stop",
+      "id": "tower",
+      "title": "상하이타워 · 52층 서점",
+      "icon": "duoyun-books-icon"
+    },
+    {
+      "act": "stop",
+      "id": "tunnel",
+      "title": "와이탄 관광터널",
+      "icon": "place-tunnel"
+    },
+    {
+      "act": "stop",
+      "id": "bund",
+      "title": "와이탄 야경",
+      "icon": "bund-view-icon"
+    },
+    {
+      "act": "stop",
+      "id": "nanjing",
+      "title": "난징동루 보행가",
+      "icon": "nanjing-road-icon"
+    },
+    {
+      "act": "stop",
+      "id": "gozhou",
+      "title": "주가각 북쪽으로 출발",
+      "icon": "svg:car"
+    },
+    {
+      "act": "stop",
+      "id": "garden",
+      "title": "과식원 · 정원 산책",
+      "icon": "garden-pavilion-icon"
+    },
+    {
+      "act": "stop",
+      "id": "boat",
+      "title": "과식원 선착장 · 나룻배",
+      "icon": "water-town-boat-icon"
+    },
+    {
+      "act": "stop",
+      "id": "bridge",
+      "title": "방생교 · 북대가 옛거리",
+      "icon": "fangsheng-bridge-icon"
+    },
+    {
+      "act": "stop",
+      "id": "tea",
+      "title": "강변 찻집 · 수변 산책",
+      "icon": "tea-pot"
+    },
+    {
+      "act": "stop",
+      "id": "van2",
+      "title": "차량 합류 · 예원으로 이동",
+      "icon": "svg:car"
+    },
+    {
+      "act": "stop",
+      "id": "yuyuan",
+      "title": "예원 상가 · 구곡교",
+      "icon": "huxinting-icon"
+    },
+    {
+      "act": "stop",
+      "id": "bfc",
+      "title": "BFC몰 · 라오지탕 저녁",
+      "icon": "svg:meal"
+    },
+    {
+      "act": "stop",
+      "id": "bfcview",
+      "title": "BFC몰 · 루프탑과 야경",
+      "icon": "place-bfc-rooftop"
+    },
+    {
+      "act": "stop",
+      "id": "sub",
+      "title": "10호선 타고 청사로",
+      "icon": "svg:metro"
+    },
+    {
+      "act": "stop",
+      "id": "gov",
+      "title": "대한민국 임시정부 상하이 청사",
+      "icon": "provisional-gov-icon"
+    },
+    {
+      "act": "stop",
+      "id": "xintiandi",
+      "title": "신천지 북리 · 스쿠먼 골목",
+      "icon": "shikumen-icon"
+    },
+    {
+      "act": "stop",
+      "id": "walk3",
+      "title": "티엔즈팡으로 이동",
+      "icon": "svg:walk"
+    },
+    {
+      "act": "stop",
+      "id": "tian",
+      "title": "티엔즈팡 · 공방 거리",
+      "icon": "place-art-alley"
+    },
+    {
+      "act": "stop",
+      "id": "hotpot",
+      "title": "일월광중심 · 좌정우원 점심",
+      "icon": "food-hotpot"
+    },
+    {
+      "act": "stop",
+      "id": "meet3",
+      "title": "일월광중심 광장 · 밴 타는 곳",
+      "icon": "svg:meet"
+    },
+    {
+      "act": "stop",
+      "id": "disney",
+      "title": "디즈니 정문 도착 · 주토피아로",
+      "icon": "disneyland-castle-icon"
+    },
+    {
+      "act": "stop",
+      "id": "zooland",
+      "title": "주토피아 · 핫 퍼슈트",
+      "icon": "zootopia-patrol-car-icon"
+    },
+    {
+      "act": "stop",
+      "id": "parade",
+      "title": "미키의 스토리북 익스프레스",
+      "icon": "event-parade"
+    },
+    {
+      "act": "stop",
+      "id": "break3",
+      "title": "주토피아 거리 · 사진과 간식",
+      "icon": "place-animal-city-street"
+    },
+    {
+      "act": "stop",
+      "id": "familyrides",
+      "title": "주토피아 다음 · 미키 친구들 또는 놀이기구",
+      "icon": "svg:park"
+    },
+    {
+      "act": "stop",
+      "id": "tree",
+      "title": "미키·미니와 함께 보는 트리 점등",
+      "icon": "svg:park"
+    },
+    {
+      "act": "stop",
+      "id": "caval",
+      "title": "겨울 카발케이드",
+      "icon": "event-parade"
+    },
+    {
+      "act": "stop",
+      "id": "castle",
+      "title": "성 야간 조명 공연",
+      "icon": "event-fireworks"
+    },
+    {
+      "act": "stop",
+      "id": "shop",
+      "title": "난징동루 · 기념품 한 가지",
+      "icon": "shopping-bag"
+    }
+  ],
+  "restaurants": [
+    {
+      "act": "food",
+      "id": "dim",
+      "menu": "홍미창펀 · 찐 새우 하가우",
+      "currentlyDedicated": true,
+      "icon": "meal-icon"
+    },
+    {
+      "act": "near",
+      "id": "dimXtd",
+      "menu": "홍미창펀 · 하가우",
+      "currentlyDedicated": true,
+      "icon": "meal-icon"
+    },
+    {
+      "act": "near",
+      "id": "haidilaoPeople",
+      "menu": "훠궈 · 소고기 · 새우완자",
+      "currentlyDedicated": true,
+      "icon": "food-hotpot"
+    },
+    {
+      "act": "near",
+      "id": "haidilaoBund",
+      "menu": "훠궈",
+      "currentlyDedicated": true,
+      "icon": "food-hotpot"
+    },
+    {
+      "act": "near",
+      "id": "chageeZhengda",
+      "menu": "백아절현 · 자스민 밀크티",
+      "currentlyDedicated": true,
+      "icon": "jasmine-milk-tea"
+    },
+    {
+      "act": "near",
+      "id": "chageeDept",
+      "menu": "백아절현 · 자스민 밀크티",
+      "currentlyDedicated": true,
+      "icon": "jasmine-milk-tea"
+    },
+    {
+      "act": "near",
+      "id": "chageeYuyuan",
+      "menu": "백아절현 · 자스민 밀크티",
+      "currentlyDedicated": true,
+      "icon": "jasmine-milk-tea"
+    },
+    {
+      "act": "food",
+      "id": "lamb",
+      "menu": "양꼬치 · 옥수수알꼬치",
+      "currentlyDedicated": true,
+      "icon": "food-lamb-skewers"
+    },
+    {
+      "act": "food",
+      "id": "hotpot",
+      "menu": "소고기 훠궈 · 소고기 완자",
+      "currentlyDedicated": true,
+      "icon": "food-hotpot"
+    },
+    {
+      "act": "food",
+      "id": "yang",
+      "menu": "돼지고기 성젠 · 새우 성젠",
+      "currentlyDedicated": true,
+      "icon": "food-shengjian"
+    },
+    {
+      "act": "near",
+      "id": "ytDumpling",
+      "menu": "돼지고기 성젠 · 돼지고기·새우 성젠",
+      "currentlyDedicated": true,
+      "icon": "food-shengjian"
+    },
+    {
+      "act": "food",
+      "id": "crab",
+      "menu": "게살국수 · 트러플 게살밥",
+      "currentlyDedicated": true,
+      "icon": "food-crab-noodles"
+    },
+    {
+      "act": "food",
+      "id": "fei",
+      "menu": "고추 돼지고기볶음 · 양배추볶음",
+      "currentlyDedicated": true,
+      "icon": "food-stirfry"
+    },
+    {
+      "act": "near",
+      "id": "dashidai",
+      "menu": "고기국수 · 달걀 올린 짜장면",
+      "currentlyDedicated": true,
+      "icon": "food-noodles"
+    },
+    {
+      "act": "food",
+      "id": "chagee",
+      "menu": "백아절현 · 자스민 밀크티",
+      "currentlyDedicated": true,
+      "icon": "jasmine-milk-tea"
+    },
+    {
+      "act": "near",
+      "id": "dahuchunSichuan",
+      "menu": "성젠 · 바닥을 구운 만두",
+      "currentlyDedicated": true,
+      "icon": "food-shengjian"
+    },
+    {
+      "act": "near",
+      "id": "nanxiang",
+      "menu": "빨대만두 · 새우 샤오롱바오",
+      "currentlyDedicated": false,
+      "icon": "meal-icon"
+    },
+    {
+      "act": "near",
+      "id": "hopeKaweh",
+      "menu": "게살 샤오롱바오 · 우육면",
+      "currentlyDedicated": false,
+      "icon": "meal-icon"
+    },
+    {
+      "act": "near",
+      "id": "books",
+      "menu": "52층 서점 카페 · 음료",
+      "currentlyDedicated": false,
+      "icon": "duoyun-books-icon"
+    },
+    {
+      "act": "near",
+      "id": "ytPancake",
+      "menu": "잡곡전병",
+      "currentlyDedicated": false,
+      "icon": "food-jianbing"
+    },
+    {
+      "act": "near",
+      "id": "firstTea",
+      "menu": "금목서 아이스티 · 다과",
+      "currentlyDedicated": false,
+      "icon": "tea-pot"
+    },
+    {
+      "act": "near",
+      "id": "apoTea",
+      "menu": "전통 찻집 · 차",
+      "currentlyDedicated": false,
+      "icon": "tea-pot"
+    },
+    {
+      "act": "near",
+      "id": "huxin",
+      "menu": "전통 찻집 · 차",
+      "currentlyDedicated": false,
+      "icon": "tea-pot"
+    },
+    {
+      "act": "near",
+      "id": "holiZhengda",
+      "menu": "수건케이크(毛巾卷)",
+      "currentlyDedicated": false,
+      "icon": "food-towel-cake"
+    },
+    {
+      "act": "near",
+      "id": "holiRiyue",
+      "menu": "수건케이크(毛巾卷)",
+      "currentlyDedicated": false,
+      "icon": "food-towel-cake"
+    },
+    {
+      "act": "near",
+      "id": "lillianPeople",
+      "menu": "에그타르트",
+      "currentlyDedicated": false,
+      "icon": "food-egg-tart"
+    },
+    {
+      "act": "near",
+      "id": "lillianRiyue",
+      "menu": "에그타르트",
+      "currentlyDedicated": false,
+      "icon": "food-egg-tart"
+    },
+    {
+      "act": "food",
+      "id": "weishui",
+      "menu": "민물새우볶음 · 뱅어달걀볶음",
+      "currentlyDedicated": false,
+      "icon": "food-river-shrimp"
+    },
+    {
+      "act": "near",
+      "id": "ytGrand",
+      "menu": "훙사오러우 · 마파두부",
+      "currentlyDedicated": false,
+      "icon": "food-braised-pork"
+    },
+    {
+      "act": "near",
+      "id": "yulan",
+      "menu": "메이간채 훙사오러우 · 파기름 비빔면",
+      "currentlyDedicated": false,
+      "icon": "food-braised-pork"
+    },
+    {
+      "act": "near",
+      "id": "ytFish",
+      "menu": "카오위(생선구이)",
+      "currentlyDedicated": false,
+      "icon": "food-fish"
+    },
+    {
+      "act": "food",
+      "id": "pvk",
+      "menu": "토마토 치즈 피자 · 어린이 세트",
+      "currentlyDedicated": false,
+      "icon": "food-pizza"
+    },
+    {
+      "act": "food",
+      "id": "bbq",
+      "menu": "바비큐 돼지갈비 · 해적 모둠 세트",
+      "currentlyDedicated": false,
+      "icon": "food-ribs"
+    },
+    {
+      "act": "near",
+      "id": "shen",
+      "menu": "코코넛 흑임자 떡 · 쑥팥떡",
+      "currentlyDedicated": false,
+      "icon": "food-sweets-box"
+    },
+    {
+      "act": "near",
+      "id": "sweets3",
+      "menu": "과자 · 간식(디즈니 파크 안)",
+      "currentlyDedicated": false,
+      "icon": "food-sweets-box"
+    },
+    {
+      "act": "near",
+      "id": "paris",
+      "menu": "빵 · 디저트",
+      "currentlyDedicated": false,
+      "icon": "food-sweets-box"
+    },
+    {
+      "act": "near",
+      "id": "victor",
+      "menu": "카페 · 음료",
+      "currentlyDedicated": false,
+      "icon": "cup-cafe"
+    },
+    {
+      "act": "near",
+      "id": "ytAhma",
+      "menu": "쌀모찌 밀크티",
+      "currentlyDedicated": false,
+      "icon": "cup-milk-tea"
+    },
+    {
+      "act": "near",
+      "id": "ahmaRaffles",
+      "menu": "말차 자스민 밀크티",
+      "currentlyDedicated": false,
+      "icon": "cup-milk-tea"
+    },
+    {
+      "act": "near",
+      "id": "chicken",
+      "menu": "백참계(삶은 닭) · 닭죽",
+      "currentlyDedicated": false,
+      "icon": "food-poached-chicken"
+    },
+    {
+      "act": "food",
+      "id": "laoji",
+      "menu": "상하이식 생선튀김 · 술에 재운 민물게(어른용)",
+      "currentlyDedicated": false,
+      "icon": "food-crisp-fish"
+    },
+    {
+      "act": "food",
+      "id": "dongbei",
+      "menu": "꿔바로우 · 마파두부",
+      "currentlyDedicated": false,
+      "icon": "food-crisp-pork"
+    }
+  ],
+  "other": {
+    "stop:dinner1": "food-lamb-skewers",
+    "stop:home2": "svg:car",
+    "brand:qingzhi": "gift-hand-cream",
+    "feature:마트쇼핑리스트": "shopping-bag",
+    "stop:breakfast2": "food-soymilk-youtiao",
+    "stop:prep3": "food-soymilk-youtiao",
+    "stop:pack": "food-soymilk-youtiao",
+    "stop:bfc": "svg:meal",
+    "stop:riverlunch": "svg:meal",
+    "stop:dinner3": "svg:meal",
+    "shop:zhejiangBreakfast": "food-soymilk-youtiao",
+    "shop:yangRiyue": "food-shengjian",
+    "shop:songhelouYuyuan": "food-noodles",
+    "shop:tangBfc": "food-crisp-fish",
+    "shop:hexianZj": "svg:meal",
+    "shop:icnParisCroissant": "food-sweets-box",
+    "shop:icnLinas": "svg:meal",
+    "shop:pvgGate16": "svg:meal",
+    "shop:pvgGate21": "svg:meal",
+    "near:ytMuseum": "place-pudong-art-museum",
+    "near:rtmart": "place-supermarket",
+    "stop:bfcview": "place-bfc-rooftop",
+    "near:disney": "place-lujiazui-clock",
+    "near:railMuseum": "place-maglev-exhibit",
+    "stop:break3": "place-animal-city-street",
+    "stop:tree": "svg:park",
+    "stop:familyrides": "svg:park",
+    "stop:gozhou": "svg:car",
+    "stop:van2": "svg:car",
+    "stop:meet3": "svg:meet",
+    "stop:van": "svg:car",
+    "stop:returnvan": "svg:car",
+    "stop:sub": "svg:metro",
+    "stop:walk3": "svg:walk",
+    "stop:leave3": "svg:walk",
+    "near:candy": "shopping-bag",
+    "near:sauce": "shopping-bag",
+    "near:artShop": "shopping-bag",
+    "near:tgift": "shopping-bag",
+    "near:gifts3": "shopping-bag",
+    "near:ytMini": "shopping-bag",
+    "shoplist:": "shopping-bag",
+    "near:qzZhengda": "gift-hand-cream",
+    "near:qzNanjing": "gift-hand-cream",
+    "near:qzYuyuan": "gift-hand-cream",
+    "near:qzTian1": "gift-hand-cream",
+    "near:qzTian3": "gift-hand-cream",
+    "near:qzTian4": "gift-hand-cream"
+  },
+  "newAssets": [
+    {
+      "phase": 1,
+      "file": "food-soymilk-youtiao.png",
+      "use": [
+        "stop:breakfast2",
+        "stop:prep3",
+        "stop:pack"
+      ],
+      "meaning": "또우장과 유탸오",
+      "note": "세 아침의 공통 표지. 해당 가게에서 두 가지를 모두 판다는 표시로 쓰지 않는다."
+    },
+    {
+      "phase": 1,
+      "file": "food-jianbing.png",
+      "use": [
+        "shop:ytPancake"
+      ],
+      "meaning": "지엔빙",
+      "note": "잡곡전병"
+    },
+    {
+      "phase": 1,
+      "file": "tea-pot.png",
+      "use": [
+        "stop:tea",
+        "shop:firstTea",
+        "shop:apoTea",
+        "shop:huxin"
+      ],
+      "meaning": "전통 찻집",
+      "note": "강변 찻집과 호심정"
+    },
+    {
+      "phase": 1,
+      "file": "food-towel-cake.png",
+      "use": [
+        "shop:holiZhengda",
+        "shop:holiRiyue"
+      ],
+      "meaning": "수건케이크",
+      "note": "홀리랜드 두 지점 공통"
+    },
+    {
+      "phase": 1,
+      "file": "food-egg-tart.png",
+      "use": [
+        "shop:lillianPeople",
+        "shop:lillianRiyue"
+      ],
+      "meaning": "에그타르트",
+      "note": "릴리안 두 지점 공통"
+    },
+    {
+      "phase": 1,
+      "file": "place-art-alley.png",
+      "use": [
+        "stop:tian"
+      ],
+      "meaning": "톈쯔팡 공방 골목",
+      "note": "일반 거리나 스쿠먼과 구별"
+    },
+    {
+      "phase": 2,
+      "file": "food-river-shrimp.png",
+      "use": [
+        "shop:weishui"
+      ],
+      "meaning": "민물새우볶음",
+      "note": "웨이수이위안"
+    },
+    {
+      "phase": 2,
+      "file": "food-braised-pork.png",
+      "use": [
+        "shop:ytGrand",
+        "shop:yulan"
+      ],
+      "meaning": "훙사오러우",
+      "note": "지점별 메뉴명 유지"
+    },
+    {
+      "phase": 2,
+      "file": "food-fish.png",
+      "use": [
+        "shop:ytFish"
+      ],
+      "meaning": "카오위",
+      "note": "카오위. 생선튀김 가게와 구분"
+    },
+    {
+      "phase": 2,
+      "file": "food-pizza.png",
+      "use": [
+        "shop:pvk"
+      ],
+      "meaning": "피자",
+      "note": "디즈니 식사"
+    },
+    {
+      "phase": 2,
+      "file": "food-ribs.png",
+      "use": [
+        "shop:bbq"
+      ],
+      "meaning": "바비큐 갈비",
+      "note": "디즈니 식사"
+    },
+    {
+      "phase": 2,
+      "file": "food-sweets-box.png",
+      "use": [
+        "shop:shen",
+        "shop:sweets3",
+        "shop:paris"
+      ],
+      "meaning": "간식",
+      "note": "간식 분류 그림. 목록의 실제 메뉴명 유지"
+    },
+    {
+      "phase": 2,
+      "file": "cup-cafe.png",
+      "use": [
+        "shop:victor"
+      ],
+      "meaning": "카페",
+      "note": "서점 카페에는 기존 서점 그림 우선"
+    },
+    {
+      "phase": 2,
+      "file": "cup-milk-tea.png",
+      "use": [
+        "shop:ytAhma",
+        "shop:ahmaRaffles"
+      ],
+      "meaning": "밀크티",
+      "note": "아마수작 공통. 기존 차지 그림은 계속 사용"
+    },
+    {
+      "phase": 2,
+      "file": "food-poached-chicken.png",
+      "use": [
+        "shop:chicken"
+      ],
+      "meaning": "백참계",
+      "note": "닭죽도 있는 식당의 대표 음식"
+    },
+    {
+      "phase": 2,
+      "file": "food-crisp-fish.png",
+      "use": [
+        "shop:laoji"
+      ],
+      "meaning": "상하이식 생선튀김",
+      "note": "통째 구운 카오위와 구별"
+    },
+    {
+      "phase": 2,
+      "file": "food-crisp-pork.png",
+      "use": [
+        "shop:dongbei"
+      ],
+      "meaning": "꿔바로우",
+      "note": "동북인가"
+    },
+    {
+      "phase": 3,
+      "file": "place-retail-mall.png",
+      "use": [
+        "stop:lunch1",
+        "stop:bfcview"
+      ],
+      "meaning": "쇼핑몰",
+      "note": "몰 장소 표지. 식당 대표 음식 그림과 구별"
+    },
+    {
+      "phase": 3,
+      "file": "place-tunnel.png",
+      "use": [
+        "stop:tunnel"
+      ],
+      "meaning": "관광터널",
+      "note": "와이탄 관광터널"
+    },
+    {
+      "phase": 3,
+      "file": "event-parade.png",
+      "use": [
+        "stop:parade",
+        "stop:caval"
+      ],
+      "meaning": "퍼레이드",
+      "note": "두 공연의 실제 이름은 텍스트로 구분"
+    },
+    {
+      "phase": 3,
+      "file": "event-fireworks.png",
+      "use": [
+        "stop:castle"
+      ],
+      "meaning": "야간 공연",
+      "note": "성 야간 공연 표지. 공연 일정을 보장하는 그림으로 쓰지 않는다"
+    },
+    {
+      "phase": 3,
+      "file": "shopping-bag.png",
+      "use": [
+        "stop:shop",
+        "feature:마트쇼핑리스트"
+      ],
+      "meaning": "기념품 쇼핑",
+      "note": "공통"
+    },
+    {
+      "phase": 3,
+      "file": "gift-hand-cream.png",
+      "use": [
+        "brand:qingzhi"
+      ],
+      "meaning": "생일 핸드크림",
+      "note": "같은 브랜드의 등록 지점에 적용"
+    },
+    {
+      "phase": 4,
+      "file": "place-pudong-art-museum.png",
+      "use": [
+        "near:ytMuseum"
+      ],
+      "meaning": "푸둥미술관",
+      "note": "낮고 가로로 긴 흰색 미술관에 커다란 사각 유리창 하나를 내 줘. 전시를 떠올릴 수 있도록 창 안에 작은 색면 작품 하나만 보여 줘."
+    },
+    {
+      "phase": 4,
+      "file": "place-supermarket.png",
+      "use": [
+        "near:rtmart"
+      ],
+      "meaning": "따룬파 마트",
+      "note": "손잡이 달린 장바구니 안에 우유 한 병과 포장 과자를 담아 줘. 체크리스트나 브랜드 글자는 그리지 마."
+    },
+    {
+      "phase": 4,
+      "file": "place-bfc-rooftop.png",
+      "use": [
+        "stop:bfcview"
+      ],
+      "meaning": "BFC몰 루프탑 야경",
+      "note": "난간이 있는 옥상 테라스를 앞쪽에 그리고 뒤편에 강과 불 밝힌 건물 두 채를 작게 그려 줘. 전체 윤곽에 흰 여백을 남겨 줘."
+    },
+    {
+      "phase": 4,
+      "file": "place-lujiazui-clock.png",
+      "use": [
+        "near:disney"
+      ],
+      "meaning": "루자주이 디즈니 스토어",
+      "note": "시내 매장 앞 시계탑을 나타낼 둥근 시계와 작은 광장 바닥을 그려 줘. 시계는 바늘과 눈금만 쓰고 상표나 캐릭터는 넣지 마."
+    },
+    {
+      "phase": 4,
+      "file": "place-maglev-exhibit.png",
+      "use": [
+        "near:railMuseum"
+      ],
+      "meaning": "롱양루 자기부상열차 과학기술관",
+      "note": "전시대 위에 올려놓은 작은 자기부상열차 모형을 유리 진열장 안에 그려 줘. 진열장 받침을 또렷하게 보여 줘."
+    },
+    {
+      "phase": 4,
+      "file": "place-animal-city-street.png",
+      "use": [
+        "stop:break3"
+      ],
+      "meaning": "주토피아 거리 산책",
+      "note": "동물들이 드나들 법한 크고 작은 출입문 두 개와 길모퉁이의 가로등을 그려 줘. 특정 작품의 건물·로고·캐릭터는 재현하지 마."
+    }
+  ],
+  "placeExtras": [
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "shoplist",
+      "id": "",
+      "title": "따룬파 쇼핑리스트",
+      "icon": "shopping-bag"
+    },
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "near",
+      "id": "rtmart",
+      "title": "따룬파 핑싱관점",
+      "icon": "place-supermarket"
+    },
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "near",
+      "id": "qzZhengda",
+      "title": "칭즈 핸드크림 정대광장점",
+      "icon": "gift-hand-cream"
+    },
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "near",
+      "id": "qzNanjing",
+      "title": "칭즈 핸드크림 난징동루점",
+      "icon": "gift-hand-cream"
+    },
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "near",
+      "id": "qzYuyuan",
+      "title": "칭즈 핸드크림 예원점",
+      "icon": "gift-hand-cream"
+    },
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "near",
+      "id": "qzTian1",
+      "title": "칭즈 핸드크림 티엔즈팡 1호점",
+      "icon": "gift-hand-cream"
+    },
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "near",
+      "id": "qzTian3",
+      "title": "칭즈 핸드크림 티엔즈팡 3호점",
+      "icon": "gift-hand-cream"
+    },
+    {
+      "section": "쇼핑·마트·기념품",
+      "act": "near",
+      "id": "qzTian4",
+      "title": "칭즈 핸드크림 티엔즈팡 4호점",
+      "icon": "gift-hand-cream"
+    },
+    {
+      "section": "따로 시간을 내서 갈 곳 · 전시·미술관",
+      "act": "near",
+      "id": "ytMuseum",
+      "title": "푸둥미술관",
+      "icon": "place-pudong-art-museum"
+    }
+  ],
+  "artDelivery": {
+    "checkedBuild": "v2-9af9d0e6d1",
+    "ready": [
+      "cup-cafe.png",
+      "cup-milk-tea.png",
+      "event-fireworks.png",
+      "event-parade.png",
+      "food-braised-pork.png",
+      "food-crisp-fish.png",
+      "food-crisp-pork.png",
+      "food-egg-tart.png",
+      "food-fish.png",
+      "food-jianbing.png",
+      "food-pizza.png",
+      "food-poached-chicken.png",
+      "food-ribs.png",
+      "food-river-shrimp.png",
+      "food-soymilk-youtiao.png",
+      "food-sweets-box.png",
+      "food-towel-cake.png",
+      "gift-hand-cream.png",
+      "place-animal-city-street.png",
+      "place-art-alley.png",
+      "place-bfc-rooftop.png",
+      "place-lujiazui-clock.png",
+      "place-maglev-exhibit.png",
+      "place-pudong-art-museum.png",
+      "place-retail-mall.png",
+      "place-supermarket.png",
+      "place-tunnel.png",
+      "shopping-bag.png",
+      "tea-pot.png"
+    ],
+    "newWebPCount": 29
+  }
+}
