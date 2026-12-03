@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-15fbc86479",
+ "version": "v2-86b1d5db2d",
  "files": [
   {
    "path": "index.html",
-   "size": 2305,
-   "sha256": "87c6603205ef84dc95f358a238ee994c1131ce4a24e41c27a39aafed5a5a8b70"
+   "size": 2380,
+   "sha256": "341be07a48b4c386e4be7b10a7310fd77cb57ac6cf89c3ef290bf2871d7e83a4"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 56718,
-   "sha256": "ee71df271a1d5693713c600ea95e43cfda1182d81efdf92ae6798eb07990c64b"
+   "size": 60073,
+   "sha256": "c24dc3d439c6b78ba2f6a367b01f31a43cbe19e91d92b772865cb9167c10b6ad"
   },
   {
    "path": "data/book-display.json",
@@ -68,6 +68,11 @@ self.PRECACHE = {
    "sha256": "c0500b9a6e12e43cbcead6f3a54cbd9ba8b987f429f86863393ea857e138c354"
   },
   {
+   "path": "data/walk-times.json",
+   "size": 17990,
+   "sha256": "e683a0bba7fd229709fc346cc7d0c60f68e29f6419b48b56c3d4389faaff2db6"
+  },
+  {
    "path": "data/yuyuan-cards.json",
    "size": 4902,
    "sha256": "7bb6d7cd303a68435540d0f3eb206a01e65a3271d20eb31f6c123692ac6a0ce9"
@@ -94,8 +99,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 61411,
-   "sha256": "792c3efa3a92ba15cbd88c4449bc180732fb0ed2c8c152bf67dbc2e04f8e2d23"
+   "size": 61700,
+   "sha256": "75c672f863a8f3d0589839fd50d2e7a108093e81d646bed6511c726393548752"
   },
   {
    "path": "js/extras.js",
@@ -134,13 +139,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-data.js",
-   "size": 4534,
-   "sha256": "d894bbebdfeb9ce68cdca8fae90cba39ebef2e04a9da0b3c438c0446dabee77d"
+   "size": 4541,
+   "sha256": "e161a425201fffb298c071a0ea58bad78dda368cac6c39615fa5403fbdc4e3a1"
   },
   {
    "path": "js/route-map.js",
-   "size": 8941,
-   "sha256": "7d085b561a2f855d759bcf5a006f74041a0ba206690c7af5b3515edb904ee1f8"
+   "size": 11760,
+   "sha256": "f7e15aa8d445c18536d71ba2703e5f74372818f3851f737827e38595cfa8c51c"
   },
   {
    "path": "js/search.js",
@@ -156,6 +161,16 @@ self.PRECACHE = {
    "path": "js/trip-content.js",
    "size": 152625,
    "sha256": "e07604b80c710941272c49cd1a90a1a5294a9ccc596790cb413d633432b863af"
+  },
+  {
+   "path": "js/v210-data.js",
+   "size": 22565,
+   "sha256": "1a19bcfb7233629c9c8de2d533fd2a1b1c0fbd2db2a9a6564323cb18c8080343"
+  },
+  {
+   "path": "js/v210.js",
+   "size": 46410,
+   "sha256": "58bad0e8d4bab85ac95ce9ecfc452d23edd59fe0a6a60709c0ab613fcdde0848"
   },
   {
    "path": "js/v27.js",
@@ -179,8 +194,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v29.js",
-   "size": 54378,
-   "sha256": "61c2b389344279859d75b1cb3544d77c220143b2914dc0d12cbbcb04f4c2ae6a"
+   "size": 58844,
+   "sha256": "9811c7b12dbdaf9ff920629e51ea46377bd7fe9567d8fde7c34d42c407eb2abb"
   },
   {
    "path": "js/video-picks.js",

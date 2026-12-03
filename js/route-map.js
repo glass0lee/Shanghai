@@ -40,10 +40,10 @@ function routeMapHTML(dayIndex) {
   const map = routeMaps[dayIndex], stops = typeof mapStops === "function" ? mapStops(dayIndex) : map.stops;   // 3일차는 방문 순서표(v29.js 9절)
   const W = Math.max(280, Math.min(el("content").clientWidth || 328, 560));
   const xL = 34, xR = W - 34, top = 44;
-  const pts = [];
+  const pts = [], legs = typeof legsFor === "function" ? legsFor(dayIndex, stops) : null;   // v2.10: 두 방문지 사이의 실제 이동(가운데 버튼)
   let y = top;
   stops.forEach((s, i) => {
-    const chips = (s.via || []).length;
+    const chips = legs ? legs[i].length : (s.via || []).length;
     if (i > 0) y += 104 + chips * 66;
     const side = s.side || (i % 2 ? "R" : "L");
     pts.push({ x: side === "L" ? xL : xR, y, side });
@@ -51,26 +51,63 @@ function routeMapHTML(dayIndex) {
   const height = y + 64;
   let lines = "", buttons = "";
   stops.forEach((s, i) => {
-    const p = pts[i], item = s.act ? { name: s.label } : byId[s.id], tl = x => (typeof timeLabel === "function" ? timeLabel(x) : getTime(x)), when = s.act ? s.time : tl(item);
+    const p = pts[i], item = s.act ? { name: s.label } : byId[s.id], tl = x => (typeof timeLabel === "function" ? timeLabel(x) : getTime(x)), when = s.when || (s.act ? s.time : tl(item));
     if (i > 0) {
       const a = pts[i - 1], dx = p.x - a.x, dy = p.y - a.y, len = Math.hypot(dx, dy);
       const ux = dx / len, uy = dy / len;
       lines += '<line x1="' + (a.x + ux * 30).toFixed(1) + '" y1="' + (a.y + uy * 30).toFixed(1) + '" x2="' + (p.x - ux * 36).toFixed(1) + '" y2="' + (p.y - uy * 36).toFixed(1) + '" marker-end="url(#rm-arrow)"/>';
-      (s.via || []).forEach((vid, k, arr) => {
+      if (legs) legs[i].forEach((l, k, arr) => { buttons += legChipHTML(l, W, a.y + dy * (k + 1) / (arr.length + 1)); });
+      else (s.via || []).forEach((vid, k, arr) => {
         const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name], vt = typeof timeLabel === "function" ? timeLabel(v) : getTime(v);
         const kid = mode === "kid" && hasKidStuff(vid);
         buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + Math.max(W * 0.32, Math.min(W * 0.6, a.x + dx * t)).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(vt) + ' 이동 안내"><span class="rm-chip-icon' + ((iconFiles.byId[vid] || iconFiles.byKind[info[0]]) && !(typeof stopSvg !== "undefined" && stopSvg[vid]) ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(vt) + '</time><b>' + H(info[1]) + '</b></span></button>';
       });
     }
     const kid = mode === "kid" && !s.act && hasKidStuff(s.id);
-    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="' + (s.act || "stop") + '" data-id="' + (s.act ? "" : s.id) + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(when) + ' 상세"><span class="rm-pin' + ((iconFiles.byId[s.id] || iconFiles.byKind[s.kind]) && !(typeof stopSvg !== "undefined" && stopSvg[s.id]) ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(when) + '</time><b>' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && !s.act && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
+    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="' + (s.act || "stop") + '" data-id="' + (s.act ? "" : s.id) + '" data-map="1" data-si="' + i + '" data-x="' + p.x + '" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + ' ' + H(when) + ' 상세"><span class="rm-pin' + ((iconFiles.byId[s.id] || iconFiles.byKind[s.kind]) && !(typeof stopSvg !== "undefined" && stopSvg[s.id]) ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(when) + '</time><b>' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && !s.act && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
   });
   const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";
-  return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +
+  return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' data-day="' + dayIndex + '" role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +
     dayArtBands(dayIndex, W, height) +
     '<svg class="rm-lines" width="' + W + '" height="' + height + '" viewBox="0 0 ' + W + ' ' + height + '" aria-hidden="true"><defs><marker id="rm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.500 8.500 5 1 8.500" fill="none" stroke="#fff9ee" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 1.500 8.500 5 1 8.500" fill="none" stroke="#502a20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g class="rm-halo" stroke="#fff9ee" stroke-width="6" stroke-linecap="round">' + lines.replace(/ marker-end="[^"]*"/g, "") + '</g><g class="rm-path" stroke="#502a20" stroke-width="2.500" stroke-dasharray="1 8" stroke-linecap="round">' + lines + '</g></svg>' +
     '<div class="rm-layer" style="height:' + height + 'px">' + buttons + '</div></div>' +
-    '<p class="rm-note">' + (mode === "kid" ? "그림을 누르면 사진과 이야기가 나와요." : "번호는 방문 순서, 줄 위의 아이콘은 이동 수단이에요. 식사 기호는 ‘어디서 먹을까’를 고르는 끼니예요.") + '</p>';
+    '<p class="rm-note">' + (mode === "kid" ? "그림을 누르면 사진과 이야기가 나와요. 가운데 버튼은 가는 길이에요." : "번호는 방문 순서, 가운데 버튼은 그 사이의 이동이에요. 누르면 가는 법이 바로 나와요. 식사 기호는 ‘어디서 먹을까’를 고르는 끼니예요.") + '</p>' +
+""; 
+}
+
+/* v2.10: 실제 높이로 다시 배치해요. 360px·글꼴 확대로 이름이 두 줄이 되어도 핀·번호·가운데 버튼이 겹치지 않게
+   위에서부터 차례로 쌓고, 그만큼 지도 길이를 늘려요. 선·화살표·바탕 그림도 같은 자리로 다시 그려요. */
+function routeMapLayout() {
+  const m = el("routeMap"); if (!m || m.dataset.laid === "1") return;
+  const layer = m.querySelector(".rm-layer"), W = Number(m.dataset.w), stops = [...layer.querySelectorAll(".rm-stop")];
+  if (!stops.length || !stops[0].offsetHeight) return;
+  const GAP = 10, MIN = 96, pts = [];
+  let y = 44, prevH = stops[0].offsetHeight;
+  stops.forEach((st, i) => {
+    if (i > 0) {
+      let cur = y + prevH / 2 + GAP;
+      const chips = [...layer.querySelectorAll('.rm-chip[data-si="' + i + '"]')];
+      chips.forEach(c => { const h = c.offsetHeight; c.style.top = (cur + h / 2).toFixed(1) + "px"; cur += h + GAP; });
+      const h = st.offsetHeight;
+      y = Math.max(cur + h / 2, y + MIN);
+      prevH = h;
+    }
+    st.style.top = y.toFixed(1) + "px";
+    pts.push({ x: Number(st.dataset.x), y });
+  });
+  const height = Math.ceil(y + prevH / 2 + 20);
+  let lines = "";
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], p = pts[i], dx = p.x - a.x, dy = p.y - a.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    lines += '<line x1="' + (a.x + ux * 30).toFixed(1) + '" y1="' + (a.y + uy * 30).toFixed(1) + '" x2="' + (p.x - ux * 36).toFixed(1) + '" y2="' + (p.y - uy * 36).toFixed(1) + '" marker-end="url(#rm-arrow)"/>';
+  }
+  const svg = m.querySelector(".rm-lines");
+  svg.setAttribute("height", height); svg.setAttribute("viewBox", "0 0 " + W + " " + height);
+  svg.querySelector(".rm-halo").innerHTML = lines.replace(/ marker-end="[^"]*"/g, "");
+  svg.querySelector(".rm-path").innerHTML = lines;
+  layer.style.height = height + "px";
+  const band = m.querySelector(".rm-band"); if (band) band.style.height = height + "px";
+  m.dataset.laid = "1";
 }
 
 let rmResizeTimer = 0;
@@ -83,3 +120,5 @@ window.addEventListener("resize", () => {
     }
   }, 150);
 });
+/* 글꼴을 늦게 받아 글자 폭이 바뀌면 한 번 더 맞춰요 */
+try { document.fonts && document.fonts.ready.then(() => { const m = document.getElementById("routeMap"); if (m) { m.dataset.laid = ""; routeMapLayout(); } }); } catch {}
