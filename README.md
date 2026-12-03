@@ -1,4 +1,4 @@
-# 상하이 가족 여행수첩 · v2.9.1 (12월 28일 홈 동선 = 시간표 = 디즈니 상세 · 아이콘 29개 · 끼니별 실제 식당 · 이동 49구간 · 예원 저녁 · 디즈니 가족 동선 · 아이용 색칠 네 도안)
+# 상하이 가족 여행수첩 · v2.9.2 (12월 28일 홈 동선·문구 = 시간표 = 디즈니 상세 · 아이콘 29개 · 끼니별 실제 식당 · 이동 49구간 · 예원 저녁 · 디즈니 가족 동선 · 아이용 색칠 네 도안)
 
 안드로이드 홈 화면에 추가해 오프라인으로 쓰는 웹앱(PWA)이에요. 기존 시안의 일정 53개, 식당 메뉴·주소·중국어 문장, 바우처 저장, 중국어 읽기는 그대로이고, v1 검수에서 나온 10건을 반영했어요. 처리 내역은 [CHANGES-v2.md](CHANGES-v2.md), 실제 테스트 결과는 `test-results/run-<시각>/RESULTS.md`에 있어요.
 
@@ -78,7 +78,7 @@ Playwright가 있는 PC에서 실행해요. v1 원본 폴더를 인자로 주면
 node tools/check-protected.js /path/to/v1/shanghai-trip/js/trip-content.js
 ```
 
-배포 묶음은 `shanghai-trip-v2.9.1.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
+배포 묶음은 `shanghai-trip-v2.9.2.zip` 한 개예요. 앱, 문서, 테스트 소스, 이번 실행 결과(`test-results/run-<시각>/RESULTS.md`, `PROTECTED.md`)와 검수 캡처(JPEG)가 함께 들어 있어요. `test-results/ZIP-CHECK.md`는 ZIP을 빈 폴더에 풀어 검사한 결과예요.
 
 ```bash
 node tools/e2e-test.js /path/to/v1 /path/to/v2.2 /path/to/v2.3 /path/to/v2.4 /path/to/v2.5 /path/to/v2.1 /path/to/video-picks /path/to/v2.6 /path/to/v2.7

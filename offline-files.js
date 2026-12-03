@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-15fbc86479",
+ "version": "v2-f0494dba97",
  "files": [
   {
    "path": "index.html",
@@ -94,8 +94,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 61411,
-   "sha256": "792c3efa3a92ba15cbd88c4449bc180732fb0ed2c8c152bf67dbc2e04f8e2d23"
+   "size": 61527,
+   "sha256": "c403d5a9ff5f12755525af4feb4ace05b5c7c714d2f794bf79c14999d4e9e31d"
   },
   {
    "path": "js/extras.js",
@@ -139,8 +139,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 8941,
-   "sha256": "7d085b561a2f855d759bcf5a006f74041a0ba206690c7af5b3515edb904ee1f8"
+   "size": 9041,
+   "sha256": "e9d60d31747e97ecd81f1d19246e09765b18646aec3703b997308340dc4b62a1"
   },
   {
    "path": "js/search.js",
@@ -179,8 +179,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v29.js",
-   "size": 54378,
-   "sha256": "61c2b389344279859d75b1cb3544d77c220143b2914dc0d12cbbcb04f4c2ae6a"
+   "size": 58212,
+   "sha256": "193093d72875da29943d6434f3845efc7e0b79366992964a3b96c9b36bad56d2"
   },
   {
    "path": "js/video-picks.js",
