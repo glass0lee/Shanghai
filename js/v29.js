@@ -66,7 +66,12 @@ function mealGroupHTML(stop) {
   if (g === "bfc") return dinner2HTML();
   const ids = MEAL.groups[g], vd = days.findIndex(d => d.items.some(i => i.id === stop)), order = typeof ateOrder === "function" ? ateOrder(ids, vd) : ids.map(id => ({ id, why: "" }));
   const lead = g === "airport" ? '<p class="note">탑승권의 실제 게이트를 먼저 확인한 뒤 가까운 곳을 골라요. 예전 D71 후기는 이 두 곳의 근거로 쓰지 않아요.</p>' : g === "depart" ? '<p class="muted">공항 공식 목록에 24시간으로 안내된 두 곳이에요.</p>' : "";
-  return '<section class="meal-group" id="mealGroup" data-meal="' + g + '"><h3 class="section">' + H(MEAL_TITLE[g] || "식당 고르기") + ' <small>' + ids.length + '곳</small></h3>' + lead + order.map(o => row(pickAct(o.id), o.id, nearbyPlaces[o.id] ? nearbyPlaces[o.id][0] : shopName(o.id), (nearbyPlaces[o.id] ? nearbyPlaces[o.id][1] : shopWhere(o.id)) + (o.why ? " · " + o.why : ""))).join("") + '</section>';
+  return '<section class="meal-group" id="mealGroup" data-meal="' + g + '"><h3 class="section">' + H(MEAL_TITLE[g] || "식당 고르기") + ' <small>' + ids.length + '곳</small></h3>' + lead + order.map(o => row(pickAct(o.id), o.id, nearbyPlaces[o.id] ? nearbyPlaces[o.id][0] : shopName(o.id), (nearbyPlaces[o.id] ? nearbyPlaces[o.id][1] : shopWhere(o.id)) + (o.why ? " · " + o.why : ""))).join("") + guideRefs(stop) + '</section>';
+}
+/* ‘강변 식당 메뉴 참고’처럼 지점이 정해지지 않은 안내는 끼니 후보 수에 넣지 않고 참고로만 둬요 */
+function guideRefs(stop) {
+  const x = byId[stop]; if (!x || typeof mealGuides !== "function") return "";
+  const g = mealGuides(x).filter(k => food[k]); return g.length ? '<h4 class="meal-ref">참고 <small>지점 미정 · 후보 수에 넣지 않아요</small></h4>' + g.map(k => row("food", k, foodGuides[k], food[k][2] + " · 지점 미정")).join("") : "";
 }
 /* 같은 화면에 식당 카드가 있으면 아래 ‘주변 후보’ 표에서는 빼요(같은 지점을 두 번 출력하지 않아요) */
 const stopPairsV28 = stopPairs;
@@ -116,16 +121,16 @@ const MOVE_DEV = /(쓰지 마세요|열 수 있게 해요|따로 표시해요|�
 const moveText = m => m.copy.split(/(?<=[.요])\s+/).filter(s => !MOVE_DEV.test(s)).join(" ");
 const MOVE_DETAIL = new Set(["maglev", "sub", "gozhou", "van2", "van", "returnvan", "walk3", "out", "home2", "meet3", "leave3", "flightout", "flyhome"]);
 const DISNEY_ROUTE_IDS = new Set(["disney", "zooland", "parade", "break3", "familyrides", "tree", "caval", "dinner3", "castle"]);
-function moveCard(m, side, here) {
+function moveCard(m, side, here, html) {
   if (!m) return "";
   if (m.fromId === "bag" && m.toId === "lunch1") return "";   // 호텔→정대광장은 아래 단계별 카드 하나로 보여요
   const head = side === "next" ? "다음 장소 가는 법 · " + (byId[m.toId] ? byId[m.toId].name : m.toTitle) : "여기 오는 길 · " + (byId[m.fromId] ? byId[m.fromId].name : m.fromTitle) + "에서";
   const route = m.review === "승인 동선으로 대체" || (DISNEY_ROUTE_IDS.has(m.fromId) && DISNEY_ROUTE_IDS.has(m.toId));
   const body = route ? '<p>파크 안에서는 ‘우리 가족 동선’ 순서(입장 → 오후 퍼레이드 → 주토피아·핫 퍼슈트 → 곰돌이 푸 → 피노키오 키친 → 미키 만나기 → 성 앞 야간 공연)로 움직여요. 당일 공연·마감 시각에 맞춰 순서를 바꿀 수 있어요.</p><div class="btns">' + btn("dmap", "route", "우리 가족 동선 보기", "btn subbtn") + '</div>' : '<p>' + H(moveText(m)) + '</p>';
   const other = side === "next" ? m.toId : m.fromId, det = [m.fromId, m.toId].find(x => MOVE_DETAIL.has(x) && x !== here);
-  return '<section class="move-card" data-move="' + H(m.fromId + ">" + m.toId) + '" data-side="' + side + '"><h3 class="section">' + H(head) + '</h3>' + body + (det ? '<div class="btns">' + btn("stop", det, "자세한 이동 안내 열기", "btn subbtn") + '</div>' : "") + (!route && other !== det && byId[other] ? '<div class="btns">' + btn("stop", other, (side === "next" ? "다음 일정 열기: " : "앞 일정 열기: ") + byId[other].name, "lite") + '</div>' : "") + '</section>';
+  return '<section class="move-card" data-move="' + H(m.fromId + ">" + m.toId) + '" data-side="' + side + '"><h3 class="section">' + H(head) + '</h3>' + body + (det ? '<div class="btns">' + btn("stop", det, "자세한 이동 안내 열기", "btn subbtn") + '</div>' : "") + (!route && other !== det && byId[other] && !(html || "").includes('data-act="stop" data-id="' + other + '"') ? '<div class="btns">' + btn("stop", other, (side === "next" ? "다음 일정 열기: " : "앞 일정 열기: ") + byId[other].name, "lite") + '</div>' : "") + '</section>';
 }
-function movesHTML(id) { const [p, n] = neighbors(id); return (p ? moveCard(moveOf(p.id, id), "arrive", id) : "") + (n ? moveCard(moveOf(id, n.id), "next", id) : ""); }
+function movesHTML(id, html) { const [p, n] = neighbors(id); return (p ? moveCard(moveOf(p.id, id), "arrive", id, html) : "") + (n ? moveCard(moveOf(id, n.id), "next", id, html) : ""); }
 function toZhengdaHTML() {
   const ask = "请问，无障碍电梯在哪里？", bd = V29.book.find(b => b.key === "bd-26"), m = moveOf("bag", "lunch1");
   return '<section class="go-card" id="toZhengda" data-move="bag>lunch1"><h3 class="section">호텔 → 정대광장 가는 법</h3><p class="muted">11:40 짐을 맡기고 12:00 루자주이로 이동, 13시 무렵 점심이에요.</p>' +
@@ -157,7 +162,8 @@ const bookFeature = (name, cls) => (BOOK29["feature:" + name] || BOOK29["referen
 { const it = shopList.find(i => i.key === "dabaitu"), b = V29.book.find(x => x.key === "bd-23"); if (it && b) it.book = b.adult; }
 /* 장소식당 → 식당의 두 그룹 제목 아래에 알아두기 한 줄(app.js의 renderGuide가 불러요) */
 function guideExtras() {
-  if (scope === "food") for (const [g, f] of [["중국 가정식·요리", "중국가정식"], ["만두·딤섬", "만두·딤섬"]]) { const h = document.querySelector('#results .food-group[data-group="' + g + '"]'); if (h) h.insertAdjacentHTML("afterend", bookFeature(f, "group-help")); }
+  /* 그룹의 마지막 식당 줄 뒤에 붙여요(제목과 식당 줄은 이어진 채로) */
+  if (scope === "food") for (const [g, f] of [["중국 가정식·요리", "중국가정식"], ["만두·딤섬", "만두·딤섬"]]) { const h = document.querySelector('#results .food-group[data-group="' + g + '"]'); if (!h) continue; let last = h; while (last.nextElementSibling && last.nextElementSibling.classList.contains("shop-card")) last = last.nextElementSibling; last.insertAdjacentHTML("afterend", bookFeature(f, "group-help")); }
 }
 
 /* ═════════ 5. 예원: 저녁에 실제로 보는 곳부터 ═════════ */
@@ -302,7 +308,7 @@ function v29Sheet(type, id, html) {
     if (id === "disney") tail(disneyMapsHTML(true));
     else if (["zooland", "parade", "familyrides", "dinner3", "castle", "leave3", "break3", "tree", "caval"].includes(id)) tail('<section class="dmaps-mini"><h3 class="section">디즈니 지도</h3>' + disneyMapsHTML(false) + '</section>');
     if (id === "nanjing" || id === "walk4") tail(bookFeature("카페안내") + bookFeature("난징동루 포장간식"));
-    tail(movesHTML(id));
+    tail(movesHTML(id, html));
   }
   if (type === "kid" && byId[id]) {
     const kids = (BOOK29["stop:" + id] || []).map(b => b.child).filter(Boolean);
