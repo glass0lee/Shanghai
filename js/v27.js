@@ -315,8 +315,10 @@ function v27Sheet(type, id, html) {
 const stopLater = { pearl: ["disney"] };   // 디즈니 스토어 루자주이점: 보행 출입구를 확인하지 못해 ‘따로’에 둬요
 placeGuides.pearl.places = placeGuides.pearl.places.filter(k => k !== "disney");
 /* 다음 일정: 시간표와 같은 순서(바꾼 시각 기준, 같은 시각이면 원래 순서)로 찾아요. 그날의 마지막이면 끝이라고 알려요. */
-function dayOrder(d) { return d.items.filter(i => !i.optional).map((it, k) => [getTime(it), k, it]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(x => x[2]); }
+function dayOrder(d) { if (typeof visitOrder === "function") return visitOrder(d, false);   // 3일차는 방문 순서표(v29.js)
+  return d.items.filter(i => !i.optional).map((it, k) => [getTime(it), k, it]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(x => x[2]); }
 function nextStopLine(id) {
+  if (typeof disneyNextLine === "function") { const dn = disneyNextLine(id); if (dn !== null) return dn; }   // 디즈니 구간은 미키 만나기까지 포함한 순서
   const d = days.find(d => d.items.some(i => i.id === id)); if (!d) return "";
   const me = d.items.find(i => i.id === id), list = dayOrder(d); let n;
   if (me.optional) n = list.find(i => getTime(i).localeCompare(getTime(me)) > 0);   // 선택 일정에서 열면 그 뒤의 첫 필수 일정

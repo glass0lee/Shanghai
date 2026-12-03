@@ -112,7 +112,7 @@ function breakfastHTML(id) {
    지금 시간표(바꾼 시각 기준) 순서로 바로 앞·뒤 일정을 찾고, 표에 그 쌍이 있을 때만 보여요. 시각을 바꿔 순서가 바뀌면 엉뚱한 구간을 띄우지 않아요. */
 const MOVES = V29.moves;
 const moveOf = (a, b) => MOVES.find(m => m.fromId === a && m.toId === b) || null;
-const fullDayOrder = d => d.items.map((it, k) => [getTime(it), k, it]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(x => x[2]);
+const fullDayOrder = d => visitOrder(d, true);   // 3일차는 방문 순서표(9절)를 따라요
 function neighbors(id) { const d = days.find(d => d.items.some(i => i.id === id)); if (!d) return [null, null]; const l = fullDayOrder(d), k = l.findIndex(i => i.id === id); return [l[k - 1] || null, l[k + 1] || null]; }
 /* 표의 문장 가운데 앱 작업자에게 쓴 문장(‘~하지 마세요’, ‘~표시해요’ 등)은 화면에 내지 않아요 */
 const MOVE_DEV = /(쓰지 마세요|열 수 있게 해요|따로 표시해요|같은 주소를 보여줘요|매장별 출발점을 쓰고|기본 경로로 잡지 않아요|단정하지 않아요|되돌아가서 먹도록 안내하지 않아요|화살표|기본 순서를|승인안)/;
@@ -128,7 +128,8 @@ function moveCard(m, side, here, html) {
   const other = side === "next" ? m.toId : m.fromId, det = [m.fromId, m.toId].find(x => MOVE_DETAIL.has(x) && x !== here);
   return '<section class="move-card" data-move="' + H(m.fromId + ">" + m.toId) + '" data-side="' + side + '"><h3 class="section">' + H(head) + '</h3>' + body + (det ? '<div class="btns">' + btn("stop", det, "자세한 이동 안내 열기", "btn subbtn") + '</div>' : "") + (!route && other !== det && byId[other] && !(html || "").includes('data-act="stop" data-id="' + other + '"') ? '<div class="btns">' + btn("stop", other, (side === "next" ? "다음 일정 열기: " : "앞 일정 열기: ") + byId[other].name, "lite") + '</div>' : "") + '</section>';
 }
-function movesHTML(id, html) { const [p, n] = neighbors(id); return (p ? moveCard(moveOf(p.id, id), "arrive", id, html) : "") + (n ? moveCard(moveOf(id, n.id), "next", id, html) : ""); }
+function movesHTML(id, html) { if (DISNEY_BLOCK.includes(id) && disneySeq().includes(id)) { const [p] = neighbors(id); return (id === "disney" && p ? moveCard(moveOf(p.id, id), "arrive", id, html) : "") + (id === "home3" && p ? moveCard(moveOf(p.id, id), "arrive", id, html) : "") + (disneyMoveHTML(id) || ""); }
+  const [p, n] = neighbors(id); return (p ? moveCard(moveOf(p.id, id), "arrive", id, html) : "") + (n ? moveCard(moveOf(id, n.id), "next", id, html) : ""); }
 function toZhengdaHTML() {
   const ask = "请问，无障碍电梯在哪里？", bd = V29.book.find(b => b.key === "bd-26"), m = moveOf("bag", "lunch1");
   return '<section class="go-card" id="toZhengda" data-move="bag>lunch1"><h3 class="section">호텔 → 정대광장 가는 법</h3><p class="muted">11:40 짐을 맡기고 12:00 루자주이로 이동, 13시 무렵 점심이에요.</p>' +
@@ -199,7 +200,7 @@ function helpHTML() { const h = bookFeature("한자주소 복사") + bookFeature
 
 /* ═════════ 7. 디즈니: 우리 가족 동선 · 가족용 한국어 구역도 · 공식 지도(중·영문) ═════════ */
 const DMAP = {
-  route: { file: "media/maps/shanghai-disney-route.png", w: 1140, h: 1155, title: "우리 가족 동선", alt: "상하이 디즈니랜드 구역 위에 1번부터 7번까지 방문 순서를 그린 가족 동선도" },
+  route: { file: "media/maps/shanghai-disney-route.png", w: 1140, h: 1155, title: "우리 가족 동선(기본 동선 그림)", alt: "상하이 디즈니랜드 구역 위에 1번부터 7번까지 방문 순서를 그린 가족 동선도" },
   zones: { file: "media/maps/disney-park-ko.png", w: 1170, h: 1275, title: "가족용 한국어 구역도", alt: "상하이 디즈니랜드 여덟 구역을 한국어와 영어로 적은 가족용 구역도" }
 };
 const ROUTE_STEPS = [["1", "입장·퇴장", "disney", "정문"], ["2", "오후 퍼레이드", "parade", "판타지랜드·보물만 경계의 지정 관람 구간"], ["3", "핫 퍼슈트", "zooland", "주토피아"], ["4", "곰돌이 푸", "familyrides", "판타지랜드 · 대기가 짧을 때"], ["5", "피노키오 키친", "dinner3", "판타지랜드"], ["6", "미키 만나기", "friends3", "상상의 정원 · 만남 마감 시각을 먼저 확인"], ["7", "성 앞 야간 공연", "castle", "상상의 정원"]];
@@ -208,7 +209,7 @@ const SIGNS = [["화장실", "洗手间"], ["유모차·휠체어 대여", "童�
 const DISNEY_PDF_URL = "https://static.shanghaidisneyresort.com/web-img-gallery/park-map-260227.pdf";
 function dmapImg(k) { const m = DMAP[k]; return '<button class="dmap-img" data-act="dmapBig" data-id="' + k + '" aria-label="' + H(m.title) + ' 크게 보기"><img src="' + m.file + '" alt="' + H(m.alt) + '" width="' + m.w + '" height="' + m.h + '" loading="lazy"></button>'; }
 function dmapBody(k) {
-  if (k === "route") return dmapImg("route") + '<ol class="dmap-steps" id="routeSteps">' + ROUTE_STEPS.map(([n, t, id, w]) => '<li><button class="lite" data-act="' + (id === "friends3" ? "friends3" : "stop") + '" data-id="' + (id === "friends3" ? "" : id) + '"><b>' + n + '. ' + H(t) + '</b> <span>' + H(w) + '</span></button></li>').join("") + '</ol>';
+  if (k === "route") return '<p class="muted dmap-base">그림은 기본 동선이에요. 아래 목록이 지금 쓰는 순서예요.</p>' + dmapImg("route") + disneyStepsHTML();
   if (k === "zones") return dmapImg("zones") + '<ul class="dmap-zones" id="zoneList">' + ZONES.map(([ko, en]) => '<li><b>' + H(ko) + '</b> <span lang="en">' + H(en) + '</span></li>').join("") + '</ul><h4>가족이 자주 찾는 현장 표지</h4><ul class="dmap-signs">' + SIGNS.map(([ko, cn]) => '<li>' + H(ko) + ' ' + btn("bigCopy", cn, cn, "lite") + '</li>').join("") + '</ul><p class="muted">공식 중·영문 지도를 참고해 만든 구역 개략도예요. 시설 위치와 통로는 공식 원본을 보세요.</p>';
   return officialPdfHTML();
 }
@@ -261,15 +262,16 @@ function disneyAdvice(t) {
   return { first, steps, notes };
 }
 function disneyPlanHTML() {
-  let t = {}; try { t = JSON.parse(localStorage.getItem(DPLAN_KEY) || "{}") || {}; } catch {}
-  const a = disneyAdvice(t), f = (k, label, type) => '<label class="dp-field"><span>' + label + '</span><input data-dplan="' + k + '" type="' + (type || "time") + '"' + (type === "number" ? ' inputmode="numeric" min="0" max="240"' : "") + ' value="' + H(t[k] || "") + '"></label>';
-  return '<section class="dplan" id="disneyPlan"><h3 class="section">오늘 확인한 시각으로 순서 정하기</h3><p class="muted">공식 앱에서 확인한 시각을 적으면 순서를 제안해요. 시간표의 일정 시각은 바뀌지 않아요.</p><div class="dp-grid">' + f("entry", "정문 통과") + f("parade", "퍼레이드 시작") + f("mickeyClose", "미키 만남 마감") + f("mickeyWait", "미키 대기(분)", "number") + f("show", "마지막 야간 공연") + f("van", "귀가 차량") + '</div><ol class="dp-steps" id="dpSteps" data-first="' + a.first + '">' + a.steps.map(s => '<li>' + H(s) + '</li>').join("") + '</ol>' + a.notes.map(n => '<p class="note dp-note">' + H(n) + '</p>').join("") + '<p class="muted">핫 퍼슈트는 키 81cm 이상이라 90cm·110cm 아이 모두 기준에 들어요. 당일 현장 측정과 동반 안내를 따르세요. 공연 시각은 방문일 공식 편성을 보세요.</p>' + sourceLinks([["공식 지도 원본", DISNEY_PDF_URL], ["미키 만남", "https://www.shanghaidisneyresort.com/en/experience/entertainment/characters-meet-mickey-mouse-gardens-imagination"], ["퍼레이드", "https://www.shanghaidisneyresort.com/en/experience/entertainment/mickeys-storybook-express"], ["핫 퍼슈트", "https://www.shanghaidisneyresort.com/en/experience/attraction/zootopia-hot-pursuit"]], "디즈니 공식 자료") + '</section>';
+  const t = dday(), a = disneyAdvice(t), cur = droute(), f = (k, label, type) => '<label class="dp-field"><span>' + label + '</span><input data-dplan="' + k + '" type="' + (type || "time") + '"' + (type === "number" ? ' inputmode="numeric" min="0" max="240"' : "") + ' value="' + H(t[k] || "") + '"></label>';
+  const offer = a.first === "mickey" && cur !== "mickeyFirst" ? '<div class="btns">' + btn("drouteSet", "mickeyFirst", "이 추천(미키 먼저)으로 바꾸기", "btn") + '</div><p class="muted">바꾸면 홈 지도·시간표·상세가 같은 순서로 바뀌어요. 입력한 시각은 일정 시각으로 저장하지 않아요.</p>' : "";
+  const back = cur !== "base" ? '<div class="btns">' + btn("drouteSet", "base", "기본 동선으로 되돌리기", "btn subbtn") + '</div>' : "";
+  return '<section class="dplan" id="disneyPlan"><h3 class="section">오늘 확인한 시각으로 순서 정하기</h3><p class="dp-now" id="dpNow">지금 쓰는 순서: <b>' + H(DROUTES[cur].name) + '</b></p><p class="muted">공식 앱에서 확인한 시각을 적으면 순서를 제안해요. 시간표의 일정 시각은 바뀌지 않아요.</p><div class="dp-grid">' + f("entry", "정문 통과") + f("parade", "퍼레이드 시작") + f("mickeyClose", "미키 만남 마감") + f("mickeyWait", "미키 대기(분)", "number") + f("show", "마지막 야간 공연") + f("van", "귀가 차량") + '</div><h4>오늘의 추천</h4><ol class="dp-steps" id="dpSteps" data-first="' + a.first + '">' + a.steps.map(s => '<li>' + H(s) + '</li>').join("") + '</ol>' + a.notes.map(n => '<p class="note dp-note">' + H(n) + '</p>').join("") + offer + back + '<p class="muted">핫 퍼슈트는 키 81cm 이상이라 90cm·110cm 아이 모두 기준에 들어요. 당일 현장 측정과 동반 안내를 따르세요. 공연 시각은 방문일 공식 편성을 보세요.</p>' + sourceLinks([["공식 지도 원본", DISNEY_PDF_URL], ["미키 만남", "https://www.shanghaidisneyresort.com/en/experience/entertainment/characters-meet-mickey-mouse-gardens-imagination"], ["퍼레이드", "https://www.shanghaidisneyresort.com/en/experience/entertainment/mickeys-storybook-express"], ["핫 퍼슈트", "https://www.shanghaidisneyresort.com/en/experience/attraction/zootopia-hot-pursuit"]], "디즈니 공식 자료") + '</section>';
 }
 document.addEventListener("change", e => {
   const k = e.target && e.target.dataset && e.target.dataset.dplan; if (!k) return;
   let t = {}; try { t = JSON.parse(localStorage.getItem(DPLAN_KEY) || "{}") || {}; } catch {}
   t[k] = e.target.value; try { localStorage.setItem(DPLAN_KEY, JSON.stringify(t)); } catch {}
-  const box = el("disneyPlan"); if (box) { const y = el("modal").scrollTop; box.outerHTML = disneyPlanHTML(); el("modal").scrollTop = y; }
+  const box = el("disneyPlan"); if (box) { const y = el("modal").scrollTop; box.outerHTML = disneyPlanHTML(); const rs = el("routeSteps"), now = el("dmapNow"); if (rs) { const h = disneyStepsHTML(); if (now) now.remove(); rs.outerHTML = h; } el("modal").scrollTop = y; }
 });
 
 /* ═════════ 8. 색칠 도안: 구현자료의 이름·좌표·문구 ═════════ */
@@ -306,6 +308,7 @@ function v29Sheet(type, id, html) {
     if (id === "disney") tail(disneyMapsHTML(true));
     else if (["zooland", "parade", "familyrides", "dinner3", "castle", "leave3", "break3", "tree", "caval"].includes(id)) tail('<section class="dmaps-mini"><h3 class="section">디즈니 지도</h3>' + disneyMapsHTML(false) + '</section>');
     if (id === "nanjing" || id === "walk4") tail(bookFeature("카페안내") + bookFeature("난징동루 포장간식"));
+    if (id === "castle" || id === "returnvan" || id === "leave3") tail(vanClashHTML());
     tail(movesHTML(id, html));
   }
   if (type === "kid" && byId[id]) {
@@ -318,6 +321,83 @@ function v29Sheet(type, id, html) {
     if (html.includes('<section class="booking')) html = html.replace(/(<section class="booking[^>]*>[\s\S]*?)(<\/section>)/, (m, a, b) => a + bookFeature("예약·줄서기") + b);
   }
   if (type === "showOrder") html += bookFeature("점원에게 보여주기");
+  if (type === "friends3") html += disneyMoveHTML(MICKEY) || "";   // 미키 만나기도 지금 순서의 다음 단계를 보여요
   if (type === "ride") html = html.replace('<ol class="ride-list">', bookHTML(["feature:호텔이동"], new Set()) + '<ol class="ride-list">');
   return html;
 }
+
+/* ═════════ 9. 12월 28일 방문 순서(v2.9 후속): 홈 지도·시간표·상세·다음 장소 안내가 같은 순서를 읽어요 ═════════
+   일정 ID·기본 시각·가족이 고친 시각과 메모는 그대로 두고, 디즈니 구간의 ‘순서’만 이 표에서 정해요.
+   미키 만나기는 일정이 아니라 기존 friends3 안내를 여는 활동(@mickey)이에요. */
+const DROUTE_KEY = "shTripDisneyRoute", MICKEY = "@mickey";
+const DISNEY_BLOCK = ["disney", "parade", "zooland", "break3", "familyrides", "tree", "caval", "dinner3", "castle", "leave3", "returnvan", "home3"];
+const DROUTES = {
+  base: { name: "기본 동선", seq: ["disney", "parade", "zooland", "break3", "familyrides", "dinner3", MICKEY, "castle", "leave3", "returnvan", "home3"] },
+  mickeyFirst: { name: "오늘의 추천 · 미키 먼저", seq: ["disney", MICKEY, "parade", "zooland", "break3", "familyrides", "dinner3", "castle", "leave3", "returnvan", "home3"] }
+};
+const droute = () => { try { const v = JSON.parse(localStorage.getItem(DROUTE_KEY) || "null"); return v && DROUTES[v.route] ? v.route : "base"; } catch { return "base"; } };
+const disneySeq = () => DROUTES[droute()].seq;
+const dday = () => { try { return JSON.parse(localStorage.getItem(DPLAN_KEY) || "{}") || {}; } catch { return {}; } };
+const DSTEP = { disney: "디즈니 정문", parade: "오후 퍼레이드", zooland: "주토피아 핫 퍼슈트", break3: "주토피아 거리", familyrides: "선택 놀이(대기가 짧으면)", dinner3: "파크 저녁 · 피노키오 키친 우선", [MICKEY]: "상상의 정원 · 미키 만나기", castle: "성 앞 마지막 야간 공연", leave3: "정문 → 승차 지점", returnvan: "귀가 밴", home3: "호텔 복귀" };
+const DPIC = { disney: 1, parade: 2, zooland: 3, familyrides: 4, dinner3: 5, [MICKEY]: 6, castle: 7 };   // 기본 동선 그림의 번호
+/* 퍼레이드와 성 앞 야간 공연은 데이터에는 ‘선택 공연’으로 남아 있지만 12월 28일 기본 동선의 중심이에요. 트리 점등·카발케이드만 선택이에요. */
+const DCORE = ["parade", "castle"];
+const isOptionalShow = x => !!x.optional && !(DCORE.includes(x.id) && days[2].items.includes(x));
+function visitOrder(d, withOptional) {
+  const items = d.items.filter(i => withOptional || !isOptionalShow(i));
+  const sorted = items.map((it, k) => [getTime(it), k, it]).sort((a, b) => a[0].localeCompare(b[0]) || a[1] - b[1]).map(x => x[2]);
+  if (d !== days[2]) return sorted;
+  const blk = [];
+  for (const id of disneySeq()) { if (id === MICKEY) continue; const it = items.find(i => i.id === id); if (it) blk.push(it); if (id === "familyrides") for (const o of ["tree", "caval"]) { const t = items.find(i => i.id === o); if (t) blk.push(t); } }
+  return [...sorted.filter(i => !DISNEY_BLOCK.includes(i.id)), ...blk];
+}
+const showVanClash = () => { const t = dday(), show = toMin(t.show), van = toMin(t.van) ?? toMin(timeEdits.returnvan || "21:00"); return show !== null && van !== null && show + 25 > van; };
+/* 시각 칸: 가족이 고친 시각은 그대로, 정해지지 않은 공연은 ‘공연 시각 확인’, 순서만 있는 곳은 ‘퍼레이드 관람 후’처럼 */
+function timeLabel(x) {
+  if (!x || !DISNEY_BLOCK.includes(x.id) || !days[2].items.includes(x) || timeEdits[x.id]) return getTime(x);
+  const t = dday(), mf = droute() === "mickeyFirst";
+  return { parade: t.parade || "공연 시각 확인", zooland: "퍼레이드 관람 후", break3: "핫 퍼슈트 후", familyrides: "대기가 짧으면", castle: t.show || "공연 시각 확인", leave3: "공연 후", tree: "공연 시각 확인", caval: "공연 시각 확인", disney: getTime(x) + (mf ? "" : "") }[x.id] || getTime(x);
+}
+const mickeyTime = () => { const t = dday(); return t.mickeyClose ? "마감 " + t.mickeyClose : droute() === "mickeyFirst" ? "입장 직후" : "저녁 후 · 마감 확인"; };
+/* 홈 지도: 3일차는 정문까지 기존 핀(밴 집합·전용밴 칩 포함)을 두고, 그 뒤는 방문 순서표로 그려요 */
+function mapStops(dayIndex) {
+  const base = routeMaps[dayIndex].stops; if (dayIndex !== 2) return base;
+  const k = base.findIndex(s => s.id === "disney"), head = base.slice(0, k + 1).map(s => s.id === "disney" ? { ...s, label: "디즈니 정문" } : s);
+  const kind = { parade: "park", zooland: "park", break3: "park", familyrides: "park", dinner3: "meal", castle: "park" };
+  const out = [...head];
+  for (const id of disneySeq().slice(1)) {
+    if (id === MICKEY) out.push({ act: "friends3", id: "", kind: "meet", label: "미키 만나기", time: mickeyTime() });
+    else if (id === "leave3" || id === "returnvan") continue;   // 정문 → 승차 지점 · 귀가 밴은 호텔 앞 이동 칩으로
+    else if (id === "home3") out.push({ id: "home3", kind: "hotel", label: "호텔 복귀", via: ["leave3", "returnvan"] });
+    else out.push({ id, kind: kind[id], label: { parade: "오후 퍼레이드", zooland: "주토피아 핫 퍼슈트", break3: "주토피아 거리", familyrides: "선택 놀이", dinner3: "파크 저녁", castle: "성 앞 야간 공연" }[id], note: id === "castle" && showVanClash() ? "귀가 차량 시각과 겹쳐요 · 확인" : id === "dinner3" ? "피노키오 키친 우선" : undefined });
+  }
+  return out;
+}
+/* 시간표: 같은 순서로, 미키 만나기는 별도 활동 줄 */
+const mickeyRowHTML = () => '<button class="stop plan-activity" data-act="friends3" data-id=""><time>' + H(mickeyTime()) + '</time><span class="name"><strong>상상의 정원 · 미키 만나기</strong><span class="tag">상세 안 활동</span></span>' + arrow + '</button>';
+const mickeyAfter = id => { const s = disneySeq(), k = s.indexOf(MICKEY); return k > 0 && s[k - 1] === id; };
+function disneyNextLine(id) {
+  const s = disneySeq(), k = s.indexOf(id); if (k < 0 || !days[2].items.some(i => i.id === id)) return null;
+  const n = s[k + 1]; if (!n) return null;
+  const label = n === MICKEY ? mickeyTime() + " 미키 만나기" : timeLabel(byId[n]) + " " + byId[n].name;
+  return '<p class="next-stop" id="nextStop" data-next="' + (n === MICKEY ? "friends3" : n) + '"><span>다음 일정</span> <b>' + H(label) + '</b></p>';
+}
+/* 디즈니 구간의 ‘다음 순서’ 카드: 예전 순서로 만든 이동 설명은 지금 순서에서 실제로 이웃할 때만 붙여요 */
+function disneyMoveHTML(id) {
+  const s = disneySeq(), k = s.indexOf(id); if (k < 0 || id === "home3") return null;
+  const n = s[k + 1], m = n && n !== MICKEY ? moveOf(id, n) : null;
+  const text = m && m.review !== "승인 동선으로 대체" ? moveText(m) : "";
+  const open = n === MICKEY ? btn("friends3", "", "미키 만나기 안내 열기", "btn subbtn") : btn("stop", n, "다음 순서 열기: " + byId[n].name, "btn subbtn");
+  return '<section class="dnext-card" data-route="' + H((id === MICKEY ? "friends3" : id) + ">" + (n === MICKEY ? "friends3" : n)) + '"><h3 class="section">다음 순서 · ' + H(DSTEP[n]) + '</h3><p class="muted">' + H(DROUTES[droute()].name) + '의 ' + (k + 2) + '번째예요.</p>' + (text ? '<p>' + H(text) + '</p>' : "") + '<div class="btns">' + open + '</div></section>';
+}
+function disneyStepsHTML() {
+  const s = disneySeq();
+  return '<p class="dmap-now" id="dmapNow">지금 쓰는 순서: <b>' + H(DROUTES[droute()].name) + '</b></p><ol class="dmap-steps" id="routeSteps">' + s.map((id, i) => '<li><button class="lite" data-act="' + (id === MICKEY ? "friends3" : "stop") + '" data-id="' + (id === MICKEY ? "" : id) + '" data-step="' + (id === MICKEY ? "friends3" : id) + '"><b>' + (i + 1) + '. ' + H(DSTEP[id]) + '</b> <span>' + H(id === MICKEY ? mickeyTime() : timeLabel(byId[id])) + (DPIC[id] ? ' · 그림 ' + DPIC[id] + '번' : "") + '</span></button></li>').join("") + '</ol>';
+}
+function vanClashHTML() { return showVanClash() ? '<p class="note van-clash" id="vanClash">마지막 공연(' + H(dday().show) + ')과 귀가 차량(' + H(dday().van || timeEdits.returnvan || "21:00") + ')이 겹쳐요. 차량 예약 여부, 실제 승차점, 기사가 시간을 바꿀 수 있는지부터 확인해요.</p>' : ""; }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest('[data-act="drouteSet"]'); if (!b) return;
+  e.stopPropagation();
+  try { if (b.dataset.id === "base") localStorage.removeItem(DROUTE_KEY); else localStorage.setItem(DROUTE_KEY, JSON.stringify({ route: b.dataset.id, at: new Date().toISOString() })); } catch { notify("저장하지 못했어요"); return; }
+  const y = el("modal").scrollTop; if (sheet) showSheet(sheet[0], sheet[1]); el("modal").scrollTop = y; notify(b.dataset.id === "base" ? "기본 동선으로 되돌렸어요" : "오늘의 추천 순서로 바꿨어요. 홈과 시간표에도 같은 순서예요");
+}, true);
