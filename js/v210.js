@@ -318,6 +318,7 @@ function moveSheet(key, embed) {
   html += destHTML(l);
   if (R) html += '<p class="leg-stroller"><b>유모차</b> ' + H(STROLLER[R]) + '</p>';
   if (l.zd) html += '<details class="phrase"><summary>유모차용 엘리베이터는 어디예요?</summary><div class="phrase-cn" lang="zh-CN">请问，无障碍电梯在哪里？</div>' + speechControls("请问，无障碍电梯在哪里？") + btn("copy", "请问，无障碍电梯在哪里？", "중국어 복사", "lite") + '</details>';
+  if (l.zd) { const bd = typeof V29 !== "undefined" && V29.book.find(b => b.key === "bd-26"); if (bd) html += '<aside class="book-copy"><p data-book="bd-26"><b>' + H(bd.title) + '</b> ' + H(bd.adult) + ' <small>(한국어 여행책)</small></p></aside>'; }   // 기존 카드의 책 문구 유지
   if (l.walk) html += walkBasisHTML(l.walk);
   if (l.ref) html += sourceLinks(l.ref.map(k => V210.refs[k]), "근거");
   if (l.clash && typeof vanClashHTML === "function") html += vanClashHTML();
