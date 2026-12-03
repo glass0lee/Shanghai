@@ -267,11 +267,14 @@ function disneyPlanHTML() {
   const back = cur !== "base" ? '<div class="btns">' + btn("drouteSet", "base", "기본 동선으로 되돌리기", "btn subbtn") + '</div>' : "";
   return '<section class="dplan" id="disneyPlan"><h3 class="section">오늘 확인한 시각으로 순서 정하기</h3><p class="dp-now" id="dpNow">지금 쓰는 순서: <b>' + H(DROUTES[cur].name) + '</b></p><p class="muted">공식 앱에서 확인한 시각을 적으면 순서를 제안해요. 시간표의 일정 시각은 바뀌지 않아요.</p><div class="dp-grid">' + f("entry", "정문 통과") + f("parade", "퍼레이드 시작") + f("mickeyClose", "미키 만남 마감") + f("mickeyWait", "미키 대기(분)", "number") + f("show", "마지막 야간 공연") + f("van", "귀가 차량") + '</div><h4>오늘의 추천</h4><ol class="dp-steps" id="dpSteps" data-first="' + a.first + '">' + a.steps.map(s => '<li>' + H(s) + '</li>').join("") + '</ol>' + a.notes.map(n => '<p class="note dp-note">' + H(n) + '</p>').join("") + offer + back + '<p class="muted">핫 퍼슈트는 키 81cm 이상이라 90cm·110cm 아이 모두 기준에 들어요. 당일 현장 측정과 동반 안내를 따르세요. 공연 시각은 방문일 공식 편성을 보세요.</p>' + sourceLinks([["공식 지도 원본", DISNEY_PDF_URL], ["미키 만남", "https://www.shanghaidisneyresort.com/en/experience/entertainment/characters-meet-mickey-mouse-gardens-imagination"], ["퍼레이드", "https://www.shanghaidisneyresort.com/en/experience/entertainment/mickeys-storybook-express"], ["핫 퍼슈트", "https://www.shanghaidisneyresort.com/en/experience/attraction/zootopia-hot-pursuit"]], "디즈니 공식 자료") + '</section>';
 }
+let dplanBusy = false;   /* 다시 그리는 동안 빠지는 입력칸이 change를 또 보내도 한 번만 처리 */
 document.addEventListener("change", e => {
-  const k = e.target && e.target.dataset && e.target.dataset.dplan; if (!k) return;
+  const k = e.target && e.target.dataset && e.target.dataset.dplan; if (!k || dplanBusy) return;
+  dplanBusy = true; try {
   let t = {}; try { t = JSON.parse(localStorage.getItem(DPLAN_KEY) || "{}") || {}; } catch {}
   t[k] = e.target.value; try { localStorage.setItem(DPLAN_KEY, JSON.stringify(t)); } catch {}
   const box = el("disneyPlan"); if (box) { const y = el("modal").scrollTop; box.outerHTML = disneyPlanHTML(); const rs = el("routeSteps"), now = el("dmapNow"); if (rs) { const h = disneyStepsHTML(); if (now) now.remove(); rs.outerHTML = h; } el("modal").scrollTop = y; }
+  } finally { dplanBusy = false; }
 });
 
 /* ═════════ 8. 색칠 도안: 구현자료의 이름·좌표·문구 ═════════ */

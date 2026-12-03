@@ -209,8 +209,8 @@ async function tabsFlow(page, G, freshLaunch) {
 
   // 일정 = 4일 시간표
   await tabTo(page, 'plan');
-  const plan = await page.evaluate(() => ({ heads: [...document.querySelectorAll('.plan-h')].map(h => h.textContent.replace(/\s+/g, ' ')), rows: [...document.querySelectorAll('.plan-day')].map(s => s.querySelectorAll('.stop').length), jump: document.querySelectorAll('.plan-jump .date').length, imgs: document.querySelectorAll('#content img').length, map: !!document.querySelector('#content .route-map'), cards: document.querySelectorAll('#content .shop-card').length }));
-  rec(G, '일정 탭', '12월 26~29일 날짜 머리말 4개, 일정 12·13·21·7개, 날짜 바로가기 4개, 본문에 지도·사진·식당 카드 없음', JSON.stringify(plan), plan.heads.length === 4 && /12월 26일/.test(plan.heads[0]) && /12월 29일/.test(plan.heads[3]) && plan.rows.join() === EXPECT_ALL.join() && plan.jump === 4 && plan.imgs === 0 && !plan.map && plan.cards === 0);
+  const plan = await page.evaluate(() => ({ heads: [...document.querySelectorAll('.plan-h')].map(h => h.textContent.replace(/\s+/g, ' ')), rows: [...document.querySelectorAll('.plan-day')].map(s => s.querySelectorAll('.stop[data-act=stop]').length), jump: document.querySelectorAll('.plan-jump .date').length, imgs: document.querySelectorAll('#content img').length, map: !!document.querySelector('#content .route-map'), cards: document.querySelectorAll('#content .shop-card').length }));
+  rec(G, '일정 탭', '12월 26~29일 날짜 머리말 4개, 일정 12·13·21·7개(3일차 ‘미키 만나기’ 활동 줄은 일정 수에서 제외), 날짜 바로가기 4개, 본문에 지도·사진·식당 카드 없음', JSON.stringify(plan), plan.heads.length === 4 && /12월 26일/.test(plan.heads[0]) && /12월 29일/.test(plan.heads[3]) && plan.rows.join() === EXPECT_ALL.join() && plan.jump === 4 && plan.imgs === 0 && !plan.map && plan.cards === 0);
   await shot(page, 'T2-plan-timetable');
   await page.tap('.plan-jump [data-id="3"]'); await sleep(300);
   const jumped = await page.evaluate(() => { const r = document.getElementById('plan3').getBoundingClientRect(); return Math.round(r.top); });
