@@ -236,11 +236,12 @@ function legByKey(key) {
 const LEG_ICON = { walk: "도보", metro: "지하철", train: "열차", car: "차량", plane: "비행기", boat: "나룻배", tram: "관광터널", meet: "집합" };
 function legChipHTML(l, W0, y) {
   const kid = mode === "kid" && l.kid && hasKidStuff(l.kid);
-  const words = [l.time || LEG_ICON[l.icon] || "이동", l.label, l.sub].filter(Boolean).join(" ");   // 낭독 이름 = 버튼에 보이는 글자
+  const mw = LEG_ICON[l.icon] || "이동", tline = l.time || (l.label.startsWith(mw) ? "" : mw);   // 이름이 ‘도보 · …’이면 수단을 두 번 쓰지 않아요
+  const words = [tline, l.label, l.sub].filter(Boolean).join(" ");   // 낭독 이름 = 버튼에 보이는 글자
   /* 원래 교통 일정을 대표하는 버튼은 승인된 아이콘 연결표의 그림을 그대로 써요(도보 접근 버튼은 걷기 기호) */
   const ti = transitInfo[l.item], main = !!ti && (ti[0] === l.icon || (l.item === "home2" && l.icon === "car"));
   const art = main && (iconFiles.byId[l.item] || iconFiles.byKind[ti[0]]) && !(typeof stopSvg !== "undefined" && stopSvg[l.item]);
-  return '<button class="rm-chip rm-move' + (kid ? " has-kid" : "") + '" data-act="move" data-id="' + H(l.key) + '" data-map="1" data-leg="' + H(l.key) + '" data-si="' + l.si + '"' + (main ? ' data-item="' + l.item + '"' : "") + ' style="left:' + (W0 / 2).toFixed(1) + 'px;top:' + y.toFixed(1) + 'px" aria-label="' + H(words) + ' · 이동 안내"><span class="rm-chip-icon' + (art ? " has-art" : "") + '">' + (main ? iconFor(l.item, ti[0]) : (mapIcons[l.icon] || mapIcons.walk)) + '</span><span class="rm-chip-text">' + (l.time ? '<time>' + H(l.time) + '</time>' : '<time>' + H(LEG_ICON[l.icon] || "이동") + '</time>') + '<b>' + H(l.label) + '</b>' + (l.sub ? '<small>' + H(l.sub) + '</small>' : "") + '</span></button>';
+  return '<button class="rm-chip rm-move' + (kid ? " has-kid" : "") + '" data-act="move" data-id="' + H(l.key) + '" data-map="1" data-leg="' + H(l.key) + '" data-si="' + l.si + '"' + (main ? ' data-item="' + l.item + '"' : "") + ' style="left:' + (W0 / 2).toFixed(1) + 'px;top:' + y.toFixed(1) + 'px" aria-label="' + H(words) + ' · 이동 안내"><span class="rm-chip-icon' + (art ? " has-art" : "") + '">' + (main ? iconFor(l.item, ti[0]) : (mapIcons[l.icon] || mapIcons.walk)) + '</span><span class="rm-chip-text">' + (tline ? '<time>' + H(tline) + '</time>' : "") + '<b>' + H(l.label) + '</b>' + (l.sub ? '<small>' + H(l.sub) + '</small>' : "") + '</span></button>';
 }
 function walkBasisHTML(k) {
   const w = walkOf(k); if (!w) return "";
