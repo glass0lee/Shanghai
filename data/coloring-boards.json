@@ -1,0 +1,212 @@
+[
+  {
+    "key": "boatLine",
+    "stops": [
+      "boat"
+    ],
+    "label": "나룻배 색칠하기",
+    "hint": "배 몸통이나 지붕을 톡 눌러 칠해 봐요.",
+    "src": "media/coloring/water-town-boat-coloring.png",
+    "size": [
+      1000,
+      1000
+    ],
+    "sha256": "cb162823f412d0560425c5ab9c51b3ba35a0db0b2b9858545f97709c5714d2ca",
+    "regions": [
+      {
+        "name": "배 몸통",
+        "x": 337,
+        "y": 629,
+        "expectedPixelCount": 25705
+      },
+      {
+        "name": "지붕",
+        "x": 462,
+        "y": 377,
+        "expectedPixelCount": 17496
+      },
+      {
+        "name": "왼쪽 창",
+        "x": 357,
+        "y": 468,
+        "expectedPixelCount": 9237
+      },
+      {
+        "name": "가운데 창",
+        "x": 503,
+        "y": 470,
+        "expectedPixelCount": 9546
+      },
+      {
+        "name": "오른쪽 창",
+        "x": 647,
+        "y": 467,
+        "expectedPixelCount": 6608
+      },
+      {
+        "name": "노의 끝",
+        "x": 861,
+        "y": 633,
+        "expectedPixelCount": 2904
+      }
+    ]
+  },
+  {
+    "key": "patrolLine",
+    "stops": [
+      "zooland"
+    ],
+    "label": "순찰차 색칠하기",
+    "hint": "경광등은 어떤 색으로 칠할까?",
+    "src": "media/coloring/zootopia-patrol-car-coloring.png",
+    "size": [
+      1000,
+      1000
+    ],
+    "sha256": "1a126f6e885c3ffc48e1924d5731a0e6af174089f626c511d4e28fdfce963f85",
+    "regions": [
+      {
+        "name": "자동차 앞덮개",
+        "x": 327,
+        "y": 510,
+        "expectedPixelCount": 59752
+      },
+      {
+        "name": "앞 유리",
+        "x": 368,
+        "y": 390,
+        "expectedPixelCount": 13708
+      },
+      {
+        "name": "앞문",
+        "x": 670,
+        "y": 651,
+        "expectedPixelCount": 12634
+      },
+      {
+        "name": "뒷문",
+        "x": 768,
+        "y": 519,
+        "expectedPixelCount": 9470
+      },
+      {
+        "name": "경광등",
+        "x": 584,
+        "y": 242,
+        "expectedPixelCount": 4236
+      },
+      {
+        "name": "전조등",
+        "x": 422,
+        "y": 597,
+        "expectedPixelCount": 3907
+      }
+    ]
+  },
+  {
+    "key": "castleLine",
+    "stops": [
+      "disney",
+      "castle"
+    ],
+    "label": "성 색칠하기",
+    "hint": "마음에 드는 색으로 성문과 탑을 칠해 봐요.",
+    "src": "media/coloring/disneyland-castle-coloring.png",
+    "size": [
+      900,
+      900
+    ],
+    "sha256": "cc564232cfc9edd0058379e1b805f36d1141182416c8610d46050335f2acdef2",
+    "regions": [
+      {
+        "name": "왼쪽 나무",
+        "x": 136,
+        "y": 650,
+        "expectedPixelCount": 6424
+      },
+      {
+        "name": "오른쪽 나무",
+        "x": 775,
+        "y": 662,
+        "expectedPixelCount": 4785
+      },
+      {
+        "name": "성문",
+        "x": 454,
+        "y": 745,
+        "expectedPixelCount": 4574
+      },
+      {
+        "name": "입구 계단",
+        "x": 436,
+        "y": 792,
+        "expectedPixelCount": 2767
+      },
+      {
+        "name": "왼쪽 탑 지붕",
+        "x": 197,
+        "y": 520,
+        "expectedPixelCount": 2082
+      },
+      {
+        "name": "오른쪽 탑 지붕",
+        "x": 717,
+        "y": 524,
+        "expectedPixelCount": 2357
+      }
+    ]
+  },
+  {
+    "key": "airlinerLine",
+    "stops": [
+      "flightout",
+      "flyhome"
+    ],
+    "label": "비행기 색칠하기",
+    "hint": "날개와 꼬리를 다른 색으로 칠해 봐요.",
+    "src": "media/coloring/airliner-coloring.png",
+    "size": [
+      1000,
+      1000
+    ],
+    "sha256": "18b8629ac7df6588045db3f430417c7dea915eb2f5e69badaa1da1f25681ff9e",
+    "regions": [
+      {
+        "name": "비행기 몸통",
+        "x": 432,
+        "y": 475,
+        "expectedPixelCount": 55073
+      },
+      {
+        "name": "가까운 날개",
+        "x": 598,
+        "y": 576,
+        "expectedPixelCount": 16452
+      },
+      {
+        "name": "먼 날개",
+        "x": 242,
+        "y": 431,
+        "expectedPixelCount": 9334
+      },
+      {
+        "name": "꼬리날개",
+        "x": 692,
+        "y": 360,
+        "expectedPixelCount": 8091
+      },
+      {
+        "name": "앞머리",
+        "x": 186,
+        "y": 642,
+        "expectedPixelCount": 7402
+      },
+      {
+        "name": "출입문",
+        "x": 385,
+        "y": 535,
+        "expectedPixelCount": 1964
+      }
+    ]
+  }
+]

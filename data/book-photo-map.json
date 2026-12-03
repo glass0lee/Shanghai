@@ -1,0 +1,127 @@
+[
+  {
+    "id": "b12-soy-bowl",
+    "book": "B12",
+    "targets": [
+      "stop:breakfast2",
+      "stop:prep3",
+      "stop:pack"
+    ],
+    "caption": "흰 사발에 담은 또우장(두유)",
+    "type": "image/webp",
+    "width": 560,
+    "height": 550,
+    "sha256": "3d0502e4668d489e6033d774bab232ca401fffb7d98d5597e9423144adc9457c",
+    "bytes": 50764
+  },
+  {
+    "id": "b12-flatbread",
+    "book": "B12",
+    "targets": [
+      "stop:breakfast2",
+      "stop:prep3",
+      "stop:pack"
+    ],
+    "caption": "겹이 보이는 납작빵 다빙",
+    "type": "image/webp",
+    "width": 600,
+    "height": 610,
+    "sha256": "8ef75d10425df7de33056952203f49197ad45cf78dc5fb33dfcc47fa387c2f75",
+    "bytes": 76974
+  },
+  {
+    "id": "b13-wonton",
+    "book": "B13",
+    "targets": [
+      "stop:breakfast2",
+      "stop:prep3",
+      "stop:pack"
+    ],
+    "caption": "국물에 담아 먹는 훈툰(완탕)",
+    "type": "image/webp",
+    "width": 470,
+    "height": 620,
+    "sha256": "a495630491f401fbb6e6319fa41ead69dc99137993b6179ff0f28add52d96204",
+    "bytes": 79540
+  },
+  {
+    "id": "b13-tea-eggs",
+    "book": "B13",
+    "targets": [
+      "stop:breakfast2",
+      "stop:prep3",
+      "stop:pack"
+    ],
+    "caption": "껍질째 차에 조린 달걀",
+    "type": "image/webp",
+    "width": 520,
+    "height": 680,
+    "sha256": "659663b1b7c6fd95923274b5ff5c91e33a763af31aa12d010cd0df71fedca4c5",
+    "bytes": 82818
+  },
+  {
+    "id": "b39-bund-domed-bank",
+    "book": "B39",
+    "targets": [
+      "stop:bund"
+    ],
+    "caption": "둥근 지붕과 기둥이 보이는 와이탄 12호 옛 은행 건물",
+    "type": "image/webp",
+    "width": 950,
+    "height": 524,
+    "sha256": "fb59eda0e99732b68243b5a997cfad83083e77c833c1247e0597796d21c1fa5a",
+    "bytes": 93090
+  },
+  {
+    "id": "b40-bund-peace-roof",
+    "book": "B40",
+    "targets": [
+      "stop:bund"
+    ],
+    "caption": "와이탄 20호 화평호텔의 뾰족한 지붕",
+    "type": "image/webp",
+    "width": 496,
+    "height": 820,
+    "sha256": "e829d070958f88e848c5707b7bc7430fe55d91d994ab9820cea47b998ee6ef28",
+    "bytes": 65798
+  },
+  {
+    "id": "b63-alley-tables",
+    "book": "B63",
+    "targets": [
+      "stop:tian"
+    ],
+    "caption": "톈쯔팡 골목에 놓인 테이블과 의자",
+    "type": "image/webp",
+    "width": 542,
+    "height": 820,
+    "sha256": "ed0c957e388b48b09411c76c5bfa893c0be9b5c1dc7809e5fd11d5ecabf692b5",
+    "bytes": 146112
+  },
+  {
+    "id": "b68-kezhi-garden",
+    "book": "B68",
+    "targets": [
+      "stop:garden"
+    ],
+    "caption": "과식원 안쪽의 나무와 누각",
+    "type": "image/webp",
+    "width": 950,
+    "height": 520,
+    "sha256": "9f00ae624c2c6a0912bb12b06235b1b8d8df3d92bde9abc27a8dddd2b01f92b6",
+    "bytes": 170402
+  },
+  {
+    "id": "b68-kezhi-pavilion",
+    "book": "B68",
+    "targets": [
+      "stop:garden"
+    ],
+    "caption": "굽은 처마가 눈에 띄는 과식원 건물",
+    "type": "image/webp",
+    "width": 610,
+    "height": 810,
+    "sha256": "f1512fbed3adcad38d77152e3d5a33f552d6f0b91e0503e7827beccbd88dbf20",
+    "bytes": 136076
+  }
+]

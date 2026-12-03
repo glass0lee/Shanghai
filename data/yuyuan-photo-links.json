@@ -1,0 +1,272 @@
+[
+  {
+    "id": "yu-book-courtyard",
+    "book": "B53",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "정원이 생긴 이야기",
+    "caption": "정원 나무 아래로 이어지는 회랑",
+    "type": "image/webp",
+    "width": 1050,
+    "height": 631,
+    "sha256": "6d075a936a8b83383b951eccb9e7fffe3bffb12c565efded062ee1f842039e42",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-pond",
+    "book": "B54",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "정원 풍경",
+    "caption": "연못 옆으로 난 회랑과 누각",
+    "type": "image/webp",
+    "width": 1050,
+    "height": 449,
+    "sha256": "cf6c982fefb70c1c5999644614cda10ba55f4600c7b8f051df76c9137dd0a2be",
+    "sameSubjectExisting": "b54-yuyuan-pond"
+  },
+  {
+    "id": "yu-book-sansui",
+    "book": "B54",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "삼수당",
+    "caption": "삼수당 안쪽의 현판",
+    "type": "image/webp",
+    "width": 800,
+    "height": 400,
+    "sha256": "e3c7e84f64b2d0c6838c5f6071844dcb366cb4decb9436ac89e72fd178b68f43",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-rockery",
+    "book": "B54",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "대가산",
+    "caption": "돌을 겹겹이 쌓은 대가산",
+    "type": "image/webp",
+    "width": 1020,
+    "height": 570,
+    "sha256": "2076024ea2ddd98d9066d4421013f7eb0c861b096efdda51864b230faf202408",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-plan",
+    "book": "B55",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "정원 관람도",
+    "caption": "책에 실린 예원 정원 관람도",
+    "type": "image/webp",
+    "width": 1354,
+    "height": 1950,
+    "sha256": "30fdbd9db97486c64875d90164b3d8178437b86143dbb99a505d2b6650237965",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-wanhua",
+    "book": "B56",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "만화루",
+    "caption": "나무와 돌 사이로 보이는 만화루 일대",
+    "type": "image/webp",
+    "width": 1050,
+    "height": 500,
+    "sha256": "3af32ac5686a76a7b5358646ae45f80d745f51871ae14df02f8ecb57c8b20ff4",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-dianchun",
+    "book": "B56",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "점춘당",
+    "caption": "점춘당 전각의 실내와 현판",
+    "type": "image/webp",
+    "width": 630,
+    "height": 910,
+    "sha256": "0df840a3e091e728dc0c86aeb0a4612ff33a780d4211cf833318364b7dec94ca",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-dragon",
+    "book": "B56",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "용벽",
+    "caption": "기왓장을 비늘처럼 겹친 용 모양 담장",
+    "type": "image/webp",
+    "width": 1050,
+    "height": 471,
+    "sha256": "63681eefe2974fe3e2c4d9cc697664d4c675983f67ac563be48f651e85569ecd",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-huijing",
+    "book": "B57",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "회경루",
+    "caption": "회경루 안내에 실린 물가 풍경",
+    "type": "image/webp",
+    "width": 990,
+    "height": 590,
+    "sha256": "5fbcc1186e74b5387e10c4485be5458cafaa16cb988e15d1490258dd7c02be72",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-inner",
+    "book": "B57",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "내원",
+    "caption": "하얀 담과 기와지붕 사이 내원 입구",
+    "type": "image/webp",
+    "width": 940,
+    "height": 430,
+    "sha256": "ea87562e62ab5459dcd9f934f00261222506b128b4718cb7e4fbb1105ae1b7cf",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-jade",
+    "book": "B57",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "옥령롱",
+    "caption": "꽃과 나무 사이에 놓인 정원의 수석",
+    "type": "image/webp",
+    "width": 1050,
+    "height": 670,
+    "sha256": "8eba8982c767e337124e76d08f64c03b959d7fb2bc3187879ece067263059399",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-stage",
+    "book": "B57",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "고희대",
+    "caption": "처마 아래에 자리한 옛 공연 무대",
+    "type": "image/webp",
+    "width": 460,
+    "height": 600,
+    "sha256": "eb93150ddf4aeec4de9cf866f27a83330ce3e8f547f53cf3d28d1d6cae87f496",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-bridge",
+    "book": "B57",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "구곡교·호심정",
+    "caption": "연못 맞은편에서 바라본 호심정과 구곡교",
+    "type": "image/webp",
+    "width": 1050,
+    "height": 555,
+    "sha256": "906b1c0d12d8b71e8bc13413b8b78098e2203ccdb901ed6d476f431c5948a4bc",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-dumplings",
+    "book": "B58",
+    "targets": [
+      "stop:yuyuan",
+      "near:nanxiang"
+    ],
+    "where": "남상만두점",
+    "caption": "찜통에 담긴 작은 만두와 접시에 담긴 큰 만두",
+    "type": "image/webp",
+    "width": 890,
+    "height": 590,
+    "sha256": "9bc8b3245048f35667d30e881b9f1e5896d0bad306173df52b366842a929691f",
+    "sameSubjectExisting": "b58-nanxiang-basket"
+  },
+  {
+    "id": "yu-book-shopfront",
+    "book": "B58",
+    "targets": [
+      "stop:yuyuan",
+      "near:nanxiang"
+    ],
+    "where": "남상만두점",
+    "caption": "연못 너머의 남상만두점 쪽 건물",
+    "type": "image/webp",
+    "width": 870,
+    "height": 560,
+    "sha256": "31f5000aa5b5e26be8b7659eb095ccef0410a1f91c886580922e533f5f61c4c0",
+    "sameSubjectExisting": "b58-nanxiang-shop"
+  },
+  {
+    "id": "yu-book-noodleshop",
+    "book": "B58",
+    "targets": [
+      "stop:yuyuan",
+      "near:songhelouYuyuan"
+    ],
+    "where": "송학루면관",
+    "caption": "국수 사진과 메뉴가 보이는 송학루면관 입구",
+    "type": "image/webp",
+    "width": 1030,
+    "height": 800,
+    "sha256": "2a034c4362884587663672eb6816eda463733374a6c24f9a339bba2cac03472e",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-noodles",
+    "book": "B58",
+    "targets": [
+      "stop:yuyuan",
+      "near:songhelouYuyuan"
+    ],
+    "where": "송학루면관",
+    "caption": "송학루면관 국수 한 그릇",
+    "type": "image/webp",
+    "width": 900,
+    "height": 580,
+    "sha256": "45152eee90c9adba5ea920bc111ca30cc3fd6ca4a827ab9a60770106fede1b25",
+    "sameSubjectExisting": null
+  },
+  {
+    "id": "yu-book-lane",
+    "book": "B59",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "예원상가",
+    "caption": "좁은 골목의 예원상가 간판들",
+    "type": "image/webp",
+    "width": 521,
+    "height": 1050,
+    "sha256": "3f0e3c189cd8989d05a86d92260efe71fc3b81142d2b467f69387e0a6a2e4e39",
+    "sameSubjectExisting": "b59-yuyuan-lane"
+  },
+  {
+    "id": "yu-book-night",
+    "book": "B59",
+    "targets": [
+      "stop:yuyuan"
+    ],
+    "where": "예원상가",
+    "caption": "밤에 처마를 따라 불이 켜진 상가",
+    "type": "image/webp",
+    "width": 1020,
+    "height": 740,
+    "sha256": "dadeb295de6fa153946855fe7f86220ce02aef34322f9cf7c5162f024786450f",
+    "sameSubjectExisting": null
+  }
+]

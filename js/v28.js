@@ -86,7 +86,13 @@ function famOpen() { return new Promise((ok, no) => { const r = indexedDB.open(F
 async function famLoad() { try { const db = await famOpen(); await new Promise((ok, no) => { const st = db.transaction("photos").objectStore("photos"), k = st.getAllKeys(), v = st.getAll(); v.onsuccess = () => { famBlobs.clear(); k.result.forEach((id, i) => { if (v.result[i] instanceof Blob) famBlobs.set(id, v.result[i]); }); ok(); }; v.onerror = () => no(v.error); }); db.close(); } catch { /* 저장소를 열 수 없으면 사진 없이 계속해요 */ } }
 function famRelease() { for (const u of famUrls) URL.revokeObjectURL(u); famUrls = []; }
 const famUrl = id => { const u = URL.createObjectURL(famBlobs.get(id)); famUrls.push(u); return u; };
-const famRows = targets => { const seen = new Set(); return famTable.filter(r => famBlobs.has(r.id) && r.targets.some(t => targets.includes(t)) && !seen.has(r.id) && seen.add(r.id)); };
+/* v2.9: 2형식 팩(예원 19장·책 사진 9장)의 행은 famExtra에 더해요. 대상 대신 ‘id=사진ID’로도 고를 수 있어요.
+   같은 장면(sameSubjectExisting)을 두 팩이 모두 갖고 있으면 한 장만 보여요. */
+const famExtra = [], famPacks = {};
+function famRows(targets) {
+  const all = [...famTable, ...famExtra], hidden = new Set(all.filter(r => r.sameSubjectExisting && famBlobs.has(r.id)).map(r => r.sameSubjectExisting)), seen = new Set();
+  return all.filter(r => famBlobs.has(r.id) && !hidden.has(r.id) && (targets.includes("id=" + r.id) || (r.targets || []).some(t => targets.includes(t))) && !seen.has(r.id) && seen.add(r.id));
+}
 function famAlbumHTML(targets, title) {
   const rows = famRows(targets); if (!rows.length) return "";
   const key = targets.join(",");
@@ -105,13 +111,17 @@ function famSettingsHTML() {
 async function famImportFile(file) {
   const fail = msg => { famStatus = msg + " 전에 저장한 사진은 그대로예요."; return false; };
   let d; try { d = JSON.parse(await file.text()); } catch { return fail("가족 책 사진 파일을 읽지 못했어요(JSON 형식이 아니에요)."); }
-  if (!d || d.kind !== "family-book-photos" || d.format !== 1 || !Array.isArray(d.entries)) return fail("가족 책 사진 파일 형식이 아니에요.");
+  if (!d || d.kind !== "family-book-photos" || (d.format !== 1 && d.format !== 2) || !Array.isArray(d.entries)) return fail("가족 책 사진 파일 형식이 아니에요.");
   if (d.trip !== FAM_TRIP) return fail("다른 여행의 사진 파일이에요.");
-  const ids = d.entries.map(e => e && e.id), want = famTable.map(r => r.id);
+  const pack = d.format === 2 ? famPacks[d.pack] : null;
+  if (d.format === 2 && !pack) return fail("이 앱이 모르는 사진 묶음(" + String(d.pack || "이름 없음").slice(0, 40) + ")이에요.");
+  const table = pack ? pack.rows : famTable;
+  const ids = d.entries.map(e => e && e.id), want = table.map(r => r.id);
   if (new Set(ids).size !== ids.length) return fail("같은 사진 ID가 두 번 들어 있어요.");
+  if (ids.some(id => !want.includes(id))) return fail("이 묶음에 없는 사진 ID가 들어 있어요.");
   if (ids.length !== want.length || want.some(id => !ids.includes(id))) return fail("사진 " + want.length + "장이 모두 들어 있어야 해요(파일에는 " + ids.length + "장).");
   const blobs = [];
-  for (const row of famTable) {
+  for (const row of table) {
     const e = d.entries.find(x => x.id === row.id); let blob;
     try { const bin = atob(String(e.bytesBase64 || "")), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); blob = new Blob([u], { type: "image/webp" }); } catch { return fail("사진 ‘" + row.id + "’을 읽지 못했어요."); }
     if (await sha256Hex(blob) !== row.sha256) return fail("사진 ‘" + row.id + "’이 원본과 달라요(손상됐거나 다른 파일이에요).");
@@ -119,7 +129,7 @@ async function famImportFile(file) {
     blobs.push([row.id, blob]);
   }
   try { const db = await famOpen(); await new Promise((ok, no) => { const tx = db.transaction("photos", "readwrite"), st = tx.objectStore("photos"); for (const [id, b] of blobs) st.put(b, id); tx.oncomplete = ok; tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error); }); db.close(); } catch { return fail("저장하지 못했어요. 휴대폰 저장 공간을 확인해 주세요."); }
-  await famLoad(); famStatus = "가족 책 사진 " + famBlobs.size + "장을 이 휴대폰에 저장했어요."; return true;
+  await famLoad(); famStatus = pack ? pack.done(blobs.length, famBlobs.size) : "가족 책 사진 " + famBlobs.size + "장을 이 휴대폰에 저장했어요."; return true;
 }
 document.addEventListener("change", async e => {
   if (!e.target || e.target.id !== "famFile") return; const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -146,11 +156,11 @@ function v28Sheet(type, id, html) {
     if (id === "tian") add += bindHTML("tianMeet", "다시 만나는 곳");
     if (id === "gozhou") add += bindHTML("travelAlternatives") + famAlbumHTML(["ref:zhouAccess"], "주가각역에서 마을로 올 때");
     if (id === "yuyuan") add += bindHTML("otherNoodles");
-    add += famAlbumHTML(["stop:" + id]);
+    if (id !== "yuyuan") add += famAlbumHTML(["stop:" + id]);   // 예원은 v29가 관람 포인트마다 붙여요
     if (html.includes('<section class="place-story">') && id !== "maglev") before('<section class="place-story">', add); else tail(add);
     void gid;
   }
-  if (type === "stop" && BREAKFAST_TITLE[id]) tail(breakfastHTML());
+  if (type === "stop" && BREAKFAST_TITLE[id]) tail(breakfastHTML(id));
   if (type === "stop" && (id === "bag" || id === "lunch1")) tail(toZhengdaHTML());
   if (type === "kid" && byId[id]) {   // 아이 문장이 정해진 세 곳은 기존 소개 한 줄을 그 문장으로 바꿔요
     const k = V28.copy.extraCopy.kid["stop:" + id], fam = famAlbumHTML(["stop:" + id]), lede = /<p class="kid-lede">[\s\S]*?<\/p>/;

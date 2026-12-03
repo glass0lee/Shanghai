@@ -19,6 +19,7 @@ const mapIcons = (() => {
 })();
 
 function iconFor(id, kind) {
+  if (typeof stopSvg !== "undefined" && stopSvg[id]) return mapIcons[stopSvg[id]] || mapIcons.place;   // v2.9: 그림이 아직 없는 5종 등은 지정된 기존 기호
   const custom = iconFiles.byId[id] || iconFiles.byKind[kind];
   if (custom) return '<img class="rm-custom" src="' + H(custom) + '" alt="" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{innerHTML:mapIcons[\'' + kind + '\']}))">';
   return mapIcons[kind] || mapIcons.place;
@@ -58,11 +59,11 @@ function routeMapHTML(dayIndex) {
       (s.via || []).forEach((vid, k, arr) => {
         const t = (k + 1) / (arr.length + 1), v = byId[vid], info = transitInfo[vid] || ["car", v.name];
         const kid = mode === "kid" && hasKidStuff(vid);
-        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + Math.max(W * 0.32, Math.min(W * 0.6, a.x + dx * t)).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon' + (iconFiles.byId[vid] || iconFiles.byKind[info[0]] ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
+        buttons += '<button class="rm-chip' + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + vid + '" data-map="1" style="left:' + Math.max(W * 0.32, Math.min(W * 0.6, a.x + dx * t)).toFixed(1) + 'px;top:' + (a.y + dy * t).toFixed(1) + 'px" aria-label="' + H(info[1]) + ' ' + H(getTime(v)) + ' 이동 안내"><span class="rm-chip-icon' + ((iconFiles.byId[vid] || iconFiles.byKind[info[0]]) && !(typeof stopSvg !== "undefined" && stopSvg[vid]) ? " has-art" : "") + '">' + iconFor(vid, info[0]) + '</span><span class="rm-chip-text"><time>' + H(getTime(v)) + '</time><b>' + H(info[1]) + '</b></span></button>';
       });
     }
     const kid = mode === "kid" && hasKidStuff(s.id);
-    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin' + (iconFiles.byId[s.id] || iconFiles.byKind[s.kind] ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
+    buttons += '<button class="rm-stop rm-' + p.side + ' rm-kind-' + s.kind + (kid ? " has-kid" : "") + '" data-act="stop" data-id="' + s.id + '" data-map="1" style="top:' + p.y + 'px" aria-label="' + (i + 1) + '번 ' + H(item.name) + ' ' + H(getTime(item)) + ' 상세"><span class="rm-pin' + ((iconFiles.byId[s.id] || iconFiles.byKind[s.kind]) && !(typeof stopSvg !== "undefined" && stopSvg[s.id]) ? " has-art" : "") + '">' + iconFor(s.id, s.kind) + '<b class="rm-num">' + (i + 1) + '</b></span><span class="rm-label"><time>' + H(getTime(item)) + '</time><b>' + H((mode === "kid" && ((placeMedia[s.id] && placeMedia[s.id].title) || shortName[s.id])) || s.label || item.name) + '</b>' + (s.note ? '<small>' + H(s.note) + '</small>' : s.kind === "meal" && mealBranches(item).length ? '<small>식당 후보 ' + mealBranches(item).length + '곳</small>' : "") + '</span></button>';
   });
   const bg = map.background ? ' style="background-image:url(' + H(map.background) + ')"' : "";
   return '<div class="route-map' + (map.background ? " has-art" : "") + '" id="routeMap" data-w="' + W + '"' + bg + ' role="group" aria-label="' + H(days[dayIndex].date) + ' 방문 순서 지도">' +

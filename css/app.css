@@ -468,7 +468,7 @@ details.booking>summary{font-weight:700}
 .fam-thumb{display:block;padding:0;border:1px solid #cfc8b4;border-radius:12px;background:#fff;overflow:hidden;text-align:left;font:inherit;color:inherit}
 .fam-thumb img{display:block;width:100%;height:104px;object-fit:cover}.fam-thumb span{display:block;padding:6px 8px;font-size:13px;line-height:1.35}
 .fam-view figure img{max-width:100%;height:auto}
-#famFile{display:none}
+#famFile,#dfileInput{display:none}
 /* ── v2.9: 아이용 색칠 버튼 한 줄 · 조식 · 다음 장소 가는 법 ── */
 .kid-plays .kid-play:only-child{grid-column:1/-1}
 .breakfast h4,.go-card h4{margin:14px 0 6px;font-size:16px}
@@ -477,3 +477,31 @@ details.booking>summary{font-weight:700}
 .bf-item b{font-size:22px}.bf-item span{font-size:13.5px;color:#4a4638}
 .bf-steps,.go-steps{padding-left:22px;margin:6px 0}.bf-steps li,.go-steps li{margin:4px 0}
 .go-card{margin:14px 0;padding:12px 14px;border:1.5px solid #5b7f95;border-radius:14px;background:#f3f8fa}
+/* ── v2.9: 아이콘·끼니·이동·예원·디즈니 ── */
+.place-card .shop-ico,.search-hit .shop-ico{flex:0 0 auto}
+.shop-ico.neutral svg{width:28px;height:28px}
+.stop-float.neutral{display:flex;align-items:center;justify-content:center}.stop-float.neutral svg{width:34px;height:34px}
+.meal-group,.din2,.move-card,.yu-evening,.dmaps,.dplan,.dmaps-mini{margin:16px 0}
+.din2-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:560px){.din2-grid{grid-template-columns:1fr 1fr}}
+.din2-side{padding:10px 12px;border:1.5px solid #cfc8b4;border-radius:14px;background:#fff}
+.din2-side h4{margin:2px 0 8px;font-size:17px}
+.din2-row{margin:0 0 8px}.din2-row .din2-pick{width:100%;min-height:44px;margin-top:4px}
+.din2-row.picked .din2-pick{background:#e08a00;border-color:#b86f00;color:#fff;font-weight:700}
+.din2-chosen{margin:8px 0 12px;padding:10px 12px;border:2px solid #98452d;border-radius:14px;background:#fff7ec}
+.din2-next{font-weight:700}
+.move-card{padding:10px 12px;border-left:4px solid #5b7f95;border-radius:0 12px 12px 0;background:#f3f8fa}
+.move-card[data-side="arrive"]{border-left-color:#9aa0a6;background:#f6f6f2}
+.yu-card{margin:10px 0;padding:10px 12px;border:1px solid #e2dccb;border-radius:12px;background:#fffdf6}.yu-card h4{margin:0 0 6px}
+.yu-garden{margin:14px 0;padding:8px 12px;border:1.5px dashed #b9b3a3;border-radius:14px}.yu-garden summary{font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.book-help{margin:8px 0;padding:6px 10px;border-radius:10px;background:#eef4f7}.book-help summary{font-weight:700;min-height:40px;display:flex;align-items:center}
+.dmap-img{display:block;width:100%;padding:0;border:1px solid #d6d0bd;border-radius:12px;background:#fff;overflow:hidden}.dmap-img img{display:block;width:100%;height:auto}
+.dmap-steps,.dmap-zones,.dmap-signs{padding-left:0;list-style:none;margin:8px 0}.dmap-steps li,.dmap-signs li{margin:4px 0}
+.dmap-steps button{width:100%;text-align:left;min-height:44px}.dmap-steps span{display:block;font-size:13.5px;color:#5b5646}
+.dmap-zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.dmap-zones li{padding:6px 8px;border-radius:8px;background:#f4f1e6;font-size:14px}.dmap-zones span{display:block;font-size:12.5px;color:#5b5646}
+.dp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dp-field{display:flex;flex-direction:column;font-size:14px}.dp-field input{min-height:44px;font:inherit}
+.fam-packs{padding-left:18px;margin:6px 0}.fam-note{font-size:13.5px}
+.yu-kid-q{margin:4px 0}
+.place-card .name{flex:1 1 auto;min-width:0}.place-card .count{flex:0 1 auto;max-width:32%;white-space:normal;text-align:center;line-height:1.3}
+.din2-row .din2-pick{border:1.5px solid #98452d;border-radius:12px;background:#fff;color:#98452d;font-weight:700;text-decoration:none}
+.dmap-seg button{white-space:nowrap}

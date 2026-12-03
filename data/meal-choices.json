@@ -1,0 +1,223 @@
+{
+  "groups": {
+    "depart": [
+      "icnParisCroissant",
+      "icnLinas"
+    ],
+    "lunch1": [
+      "fei",
+      "dim"
+    ],
+    "dinner1": [
+      "lamb",
+      "yang",
+      "crab",
+      "dongbei",
+      "ytGrand"
+    ],
+    "breakfast2": [
+      "ytPancake",
+      "zhejiangBreakfast",
+      "shen"
+    ],
+    "prep3": [
+      "zhejiangBreakfast",
+      "ytPancake",
+      "shen"
+    ],
+    "pack": [
+      "zhejiangBreakfast",
+      "ytPancake",
+      "shen"
+    ],
+    "riverlunch": [
+      "weishui",
+      "hexianZj"
+    ],
+    "tea": [
+      "firstTea",
+      "apoTea"
+    ],
+    "bfc": {
+      "예원": [
+        "yulan",
+        "songhelouYuyuan",
+        "nanxiang"
+      ],
+      "BFC": [
+        "laoji",
+        "tangBfc"
+      ]
+    },
+    "hotpot": [
+      "hotpot",
+      "yangRiyue"
+    ],
+    "dinner3": [
+      "pvk",
+      "bbq"
+    ],
+    "airport": [
+      "pvgGate16",
+      "pvgGate21"
+    ]
+  },
+  "alsoShow": {
+    "bridge": "riverlunch",
+    "yuyuan": "bfc",
+    "tian": "hotpot"
+  },
+  "branches": [
+    {
+      "id": "shen",
+      "name": "선다청 난징동루 본점",
+      "copyName": "沈大成(南京东路店)",
+      "copyAddress": "上海市黄浦区南京东路636号",
+      "menuOrCategory": "전통 간식·완탕",
+      "note": "기존 ID. 외부 지도에는 07:30 개점으로 안내돼요. 07시 정각에 바로 앉아 먹는 선택에서는 뒤로 보내요.",
+      "sources": [
+        "https://www.meet-in-shanghai.net/cn/food/shen-dacheng-nanjing-east-road-393337/",
+        "https://map.baidu.com/poi/沈大成(南京东路店)"
+      ]
+    },
+    {
+      "id": "ytPancake",
+      "name": "산둥 잡곡전병",
+      "copyName": "山东杂粮煎饼(德仁里店)",
+      "copyAddress": "上海市黄浦区广西北路430号",
+      "menuOrCategory": "杂粮煎饼 · 잡곡 지엔빙",
+      "note": "기존 영상 지점. 매운 양념 빼기 不要辣. 영업·배달 가능 여부를 확인하고 포장해요.",
+      "sources": [
+        "existing:video_kPancake",
+        "existing:video_hPancake",
+        "existing:video_aPancake"
+      ]
+    },
+    {
+      "id": "zhejiangBreakfast",
+      "name": "라오스다빙유탸오",
+      "copyName": "老式大饼油条",
+      "copyAddress": "上海市黄浦区浙江中路149号",
+      "menuOrCategory": "豆浆 · 두유, 油条 · 길쭉한 튀김빵",
+      "note": "가게 이름이 같은 곳이 있어서 번지로 찾아요. 소개 자료는 아침 7~9시 방문을 안내해요. 포장 후보이며 7인 좌석과 배달은 미확인.",
+      "sources": [
+        "https://holiplo.com/en/shanghai/p/laoshi-dabing-youtiao"
+      ]
+    },
+    {
+      "id": "hexianZj",
+      "name": "허셴관 주가각점",
+      "copyName": "荷鲜馆(朱家角店)",
+      "copyAddress": "上海市青浦区朱家角镇北大街357号",
+      "menuOrCategory": "상하이식 요리",
+      "note": "웨이수이위안과 같은 북대가의 두 번째 실명 지점. 你们今天有什么不辣的菜？(오늘 맵지 않은 요리는 뭐가 있나요?) 지점별 한국어 시식기와 개별 요리 미확인.",
+      "sources": [
+        "https://www.trip.com/restaurant/china/shanghai/detail/restaurant-22793581/"
+      ]
+    },
+    {
+      "id": "tangBfc",
+      "name": "상하이탄 BFC점",
+      "copyName": "上海滩餐厅(BFC外滩金融中心店)",
+      "copyAddress": "上海市黄浦区中山东二路600号BFC外滩金融中心北区N3栋五层",
+      "menuOrCategory": "장쑤·저장 요리 / 上海熏鱼 · 상하이식 생선 요리",
+      "note": "라오지탕은 남구, 이곳은 북구 N3동 5층. 고급 식당이므로 메뉴판 가격·7인 자리를 먼저 확인해요. 지점 메뉴 소개이며 한국어 시식기 미확인.",
+      "sources": [
+        "https://www.bfcsh.com/index.php?a=show&c=Store&id=21&language=zh&m=Mobile",
+        "https://gs.ctrip.com/html5/you/foods/fooddetail/2/18547076.html"
+      ]
+    },
+    {
+      "id": "yangRiyue",
+      "name": "양스덤플링 일월광점",
+      "copyName": "小杨生煎(上海打浦桥日月光店)",
+      "copyAddress": "上海市黄浦区徐家汇路618号日月光广场泰康区B2楼",
+      "menuOrCategory": "生煎 · 바닥을 구운 만두",
+      "note": "난징동루 훙이광장점과 다른 지점. 훠궈 대기가 길 때 같은 몰 B2로 가요. 지점별 메뉴 구성과 7인 좌석 현장 확인.",
+      "sources": [
+        "https://ditu.amap.com/place/B00156YL9J"
+      ]
+    },
+    {
+      "id": "nanxiang",
+      "name": "남상만두점 예원",
+      "copyName": "南翔馒头店(豫园店)",
+      "copyAddress": "上海市黄浦区豫园路87号",
+      "menuOrCategory": "小笼包 · 샤오롱바오, 灌汤包 · 큰 탕바오",
+      "note": "시 목록 87호, 일부 일반 지도 85호. 구곡교 앞 상호로 검색. 기존 한국어 후기 2건의 아쉬운 평가와 책 B58의 메뉴 소개를 함께 보여줘요.",
+      "sources": [
+        "https://www.shanghai.gov.cn/lnshflqjzc/20250512/086d8ee9eac74ebda52e3a6fc55eb586.html",
+        "https://healingeeee.tistory.com/400",
+        "existing:S12"
+      ]
+    },
+    {
+      "id": "yulan",
+      "name": "옥란상",
+      "copyName": "玉兰厢·上海老味道",
+      "copyAddress": "上海市黄浦区方浜中路265号豫园商城和丰楼3楼",
+      "menuOrCategory": "梅干菜红烧肉 · 메이간채 훙사오러우, 葱油拌面 · 파기름 비빔면",
+      "note": "일곱 명이 요리를 나눌 때 먼저 보기. 실제 한국어 지점 후기와 기존 주문 메뉴를 재사용.",
+      "sources": [
+        "https://stockddalbae.com/553"
+      ]
+    },
+    {
+      "id": "songhelouYuyuan",
+      "name": "송학루면관 예원점",
+      "copyName": "松鹤楼面馆(豫园店)",
+      "copyAddress": "上海市黄浦区百翎路5-7号",
+      "menuOrCategory": "红汤面 · 홍탕면, 白汤面 · 백탕면",
+      "note": "책 B58에서 소개한 쑤저우식 국수. 예원상가 5호문 안 1~2층. 국물·고명을 고르는 식당이에요. 브랜드 공식 주소. 기존 송학루 근처 카드나 참고문이 있으면 같은 지점에 연결.",
+      "sources": [
+        "https://www.songhelou.net/page/contacts/index.php",
+        "https://www.shanghai.gov.cn/lnshflqjzc/20250512/086d8ee9eac74ebda52e3a6fc55eb586.html"
+      ]
+    },
+    {
+      "id": "icnParisCroissant",
+      "name": "파리크라상",
+      "copyName": "파리크라상",
+      "copyAddress": "인천공항 제2여객터미널 1층 일반지역 중앙",
+      "menuOrCategory": "빵·간단한 아침",
+      "note": "와이파이 수령과 같은 1층, 보안검색 전. 공항 공식 목록 24시간.",
+      "sources": [
+        "https://www.airport.kr/ap_ko/1006/subview.do"
+      ]
+    },
+    {
+      "id": "icnLinas",
+      "name": "리나스",
+      "copyName": "리나스 인천공항 T2점",
+      "copyAddress": "인천공항 제2여객터미널 3층 면세지역 266번 게이트 부근",
+      "menuOrCategory": "샌드위치",
+      "note": "보안검색 후. 공항 공식 목록 24시간. 탑승구와 멀면 가기 전 가까운 곳부터 확인.",
+      "sources": [
+        "https://www.airport.kr/ap_ko/1006/subview.do"
+      ]
+    },
+    {
+      "id": "pvgGate16",
+      "name": "위안란즈 · 위즈란",
+      "copyName": "源兰制by玉芝兰",
+      "copyAddress": "上海浦东国际机场T1国际出发16号登机口附近1B-32",
+      "menuOrCategory": "공항 식사",
+      "note": "16번 게이트 부근. 개별 메뉴·가격은 현장 확인. 탑승권의 실제 게이트 우선.",
+      "sources": [
+        "https://www.avinex.com/pudong/List/info_itemid_8248.html"
+      ]
+    },
+    {
+      "id": "pvgGate21",
+      "name": "르상찬팅",
+      "copyName": "日上餐厅",
+      "copyAddress": "上海浦东国际机场T1国际出发21号登机口附近1B-7",
+      "menuOrCategory": "공항 식사",
+      "note": "21번 게이트 부근의 공항 식당 자료. 공항 목록에는 같은 점포 번호에 다른 명칭(利贞园餐厅)도 보여서 한 곳으로 세고 현장 간판·운영 확인.",
+      "sources": [
+        "https://www.shanghaiairport.com/pudongairport1019/info_itemid_4818.html",
+        "https://www.avinex.com/pudongairport1019/list.html?dType=5"
+      ]
+    }
+  ]
+}
