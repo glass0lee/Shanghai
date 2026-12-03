@@ -837,7 +837,7 @@ async function videoFlow(page, G) {
   await page.tap('[data-act=searchClear]'); await sleep(120);
   rec(G, '영상 7곳: 홈 검색 → 상세 → 보이는 중국어명·주소 → 복사값', Object.entries(PICKS).map(([id, v]) => `${id}: ${v[0]} / ${v[1]}`).join(' ; ') + ' — 일정 시각이나 시각 수정 칸이 붙지 않음', JSON.stringify(seen), allOk);
   /* ytMuseum은 별도 방문 후보로만 */
-  await tabTo(page, 'plan'); const inPlan = await page.evaluate(() => [...document.querySelectorAll('.plan-day .stop')].filter(r => /푸둥미술관|미니소|라오라오|다후춘|아마수작|강변성외|잡곡전병/.test(r.textContent)).length + '/' + document.querySelectorAll('.plan-day .stop').length);
+  await tabTo(page, 'plan'); const inPlan = await page.evaluate(() => [...document.querySelectorAll('.plan-day .stop')].filter(r => /푸둥미술관|미니소|라오라오|다후춘|아마수작|강변성외|잡곡전병/.test(r.textContent)).length + '/' + document.querySelectorAll('.plan-day .stop[data-act=stop]').length);
   await tabTo(page, 'guide'); if (await page.evaluate(() => scope) !== 'places') { await page.tap('.seg [data-id=places]'); await sleep(200); } await page.fill('#query', ''); await sleep(120);
   const inPlaces = await page.evaluate(() => [...document.querySelectorAll('.place-card')].filter(c => /푸둥미술관|浦东美术馆/.test(c.textContent)).length);
   const pinned = []; await tabTo(page, 'home'); for (let d = 0; d < 4; d++) { await page.tap(`#dates [data-id="${d}"]`); await sleep(150); pinned.push(await page.evaluate(() => [...document.querySelectorAll('#routeMap [data-id]')].filter(b => /^yt/.test(b.dataset.id) || /푸둥미술관/.test(b.textContent)).length)); }
