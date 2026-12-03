@@ -94,12 +94,10 @@ function dinner2HTML() {
 /* 조식: 지점은 끼니별 선택 순서대로, 책 문구(B12·B13)와 메뉴 한자·물어볼 말·배달 순서 */
 function breakfastHTML(id) {
   const ids = MEAL.groups[id] || ["ytPancake", "zhejiangBreakfast", "shen"];
-  const bd = V29.book.find(b => b.key === "bd-07");
   const menu = BREAKFAST_MENU.map(([cn, ko]) => '<button class="bf-item" data-act="bigCopy" data-id="' + H(cn) + '" aria-label="' + H(ko) + ' 한자 크게 보고 복사"><b lang="zh-CN">' + H(cn) + '</b><span>' + H(ko) + '</span></button>').join("");
   const order = "您好，我们想要：" + BREAKFAST_MENU.map(m => m[0]).join("、") + "。";
   const say = ([ko, cn]) => '<details class="phrase"><summary>' + H(ko) + '</summary><div class="phrase-cn" lang="zh-CN">' + H(cn) + '</div>' + speechControls(cn) + btn("copy", cn, "중국어 복사", "lite") + '</details>';
   return '<section class="breakfast" id="breakfastBox"><h3 class="section">아침 먹기</h3><p>따뜻한 두유(豆浆)에 유탸오(油条)를 곁들여요.</p>' +
-    (bd ? '<aside class="book-copy"><b class="book-tag">한국어 여행책</b><p data-book="' + bd.key + '"><b>' + H(bd.title) + '</b> ' + H(bd.adult) + '</p></aside>' : "") +
     '<h4>메뉴 이름 <small>누르면 크게 보고 복사</small></h4><div class="bf-menu">' + menu + '</div>' +
     '<details class="phrase"><summary>메뉴 여섯 가지를 한 번에 보여 주기</summary><div class="phrase-cn" lang="zh-CN">' + H(order) + '</div>' + speechControls(order) + btn("copy", order, "중국어 복사", "lite") + '</details>' +
     '<h4>가게에서 물어볼 말</h4>' + BREAKFAST_ASK.map(say).join("") +
@@ -138,7 +136,7 @@ function toZhengdaHTML() {
     (m ? '<p>' + H(moveText(m)) + '</p>' : "") +
     '<div class="btns">' + btn("copy", TO_ZHENGDA_ADDR, "택시 목적지 복사", "btn subbtn") + '</div>' +
     '<details class="phrase"><summary>유모차용 엘리베이터는 어디예요?</summary><div class="phrase-cn" lang="zh-CN">' + H(ask) + '</div>' + speechControls(ask) + btn("copy", ask, "중국어 복사", "lite") + '</details>' +
-    (bd ? '<aside class="book-copy"><b class="book-tag">한국어 여행책</b><p data-book="bd-26"><b>' + H(bd.title) + '</b> ' + H(bd.adult) + '</p></aside>' : "") +
+    (bd ? '<aside class="book-copy"><p data-book="bd-26"><b>' + H(bd.title) + '</b> ' + H(bd.adult) + ' <small>(한국어 여행책)</small></p></aside>' : "") +
     '<p class="muted">정대광장 운영사가 2번 출구를 안내해요. 그 출구의 계단 없는 길과 호텔 앞 보행 경로는 현장에서 확인해요.</p>' + sourceLinks([["정대광장 교통 안내", "https://www.superbrandmall.com/en/contact-us"]], "출처") + '</section>';
 }
 

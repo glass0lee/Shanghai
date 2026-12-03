@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-55b48f7936",
+ "version": "v2-3583687350",
  "files": [
   {
    "path": "index.html",
@@ -179,8 +179,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v29.js",
-   "size": 44582,
-   "sha256": "7ddb1cdc1c6c4d8fdf5084dbb0733ea86bf9a336a8ebde5d9ef59da4153c1b04"
+   "size": 44347,
+   "sha256": "9a602b7f58fbf50011d25c6c54fcd2d193873f921221d53b5e97f1503f39fe7c"
   },
   {
    "path": "js/video-picks.js",
