@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-b15409f3f0",
+ "version": "v2-15fbc86479",
  "files": [
   {
    "path": "index.html",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 56587,
-   "sha256": "7e9d9da37855425f2e71a03d3e8be7a3fa7021882e823500044f0b95ea187303"
+   "size": 56718,
+   "sha256": "ee71df271a1d5693713c600ea95e43cfda1182d81efdf92ae6798eb07990c64b"
   },
   {
    "path": "data/book-display.json",
