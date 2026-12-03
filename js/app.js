@@ -145,7 +145,7 @@ function openSheet(type,id,push=true,trigger){const st=curState(),open=st.sheets
   if(!open){try{history.replaceState({...st,y:window.scrollY,focus:f,q:homeQuery,scope,gq:{...guideQ}},"")}catch{}}else{try{history.replaceState({...st,focus:f},"")}catch{}}
   const base=curState();pushNav({sheets:[...base.sheets,[type,id]],y:open?base.y:window.scrollY,focus:null})}
  stack=curState().sheets.slice(0,-1);showSheet(type,id)}
-function showSheet(type,id){famRelease();stopReading();stopKidAudio();const modal=el("modal");sheet=[type,id];let title="",html="";
+function showSheet(type,id){famRelease();stopReading();stopKidAudio();const modal=el("modal");sheet=[type,id];let title="",html="";if(typeof disneyCopy==="function")disneyCopy();/* 12월 28일 문구를 채택 순서·당일 시각에 맞춰요 */
  if(type==="kid"){
  title="아이용 · "+(placeMedia[id]?.title||byId[id].name);html=kidSheet(id);
  }else if(type==="offline"){
