@@ -1745,7 +1745,7 @@ async function v211Flow(page, G, offline) {
   await page.tap('#nbSpread [data-act=stamp][data-id=pearl]'); await sleep(150);
   const st1 = await page.evaluate(() => ({ p: document.querySelector('#nbSpread [data-act=stamp][data-id=pearl]').getAttribute('aria-pressed'), ls: localStorage.getItem('shTripStamps') }));
   await page.reload(); await page.waitForSelector('#nbSpread'); await sleep(400);
-  const st2 = await page.evaluate(() => ({ day, p: document.querySelector('#nbSpread [data-act=stamp][data-id=pearl]').getAttribute('aria-pressed'), img: document.querySelector('#nbSpread [data-id=pearl] .nb-signed img').naturalWidth > 0 }));
+  const st2 = await page.evaluate(() => ({ day, p: document.querySelector('#nbSpread [data-act=stamp][data-id=pearl]').getAttribute('aria-pressed'), img: (() => { const b = document.querySelector('#nbSpread [data-act=stamp][data-id=pearl]'), art = b.querySelector('.nb-imp-art'); return /앱 방문 도장 · 찍었어요/.test(b.getAttribute('aria-label')) && !!art && /stamp|pearl/.test(art.style.maskImage || art.style.webkitMaskImage); })() /* v2.14: 그림 도장(모양 마스크) */ }));
   await page.locator('#nbSpread [data-act=stamp][data-id=pearl]').scrollIntoViewIfNeeded(); await shot(page, 'U6-stamp-after-reload' + sfx);
   /* 현장 도장 찾기: 종이 도장 장소·후기 링크와 앱 도장 모음을 구분 */
   await page.tap('[data-act=stampbook]'); await page.waitForSelector('#modal[open]'); await sleep(250);
