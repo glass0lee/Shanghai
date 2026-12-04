@@ -13,7 +13,7 @@
 </head>
 <body>
 <div id="app">
-<header><b><i>上海</i>상하이 여행수첩</b><button class="hotel" data-act="hotel">호텔 주소</button></header>
+<header class="bookhead"><b class="brandmark"><i lang="zh-CN">上海</i><span>가족 여행수첩</span></b><div class="mode-pair" role="group" aria-label="여행수첩 보기 선택"><button data-act="modePick" data-id="adult" aria-pressed="true">어른용</button><button data-act="modePick" data-id="kid" aria-pressed="false">아이용</button></div><button class="hotel hotel-shortcut" data-act="hotel" data-id="" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>호텔 주소</button></header>
 <div id="dates"></div>
 <main id="content" class="wrap"></main>
 <div class="bottomwrap" id="bottomwrap"><div class="statusline" id="status" role="group" aria-label="사용 모드와 오프라인 저장 상태"></div><nav class="bottom" id="nav" aria-label="메뉴"></nav></div>
@@ -43,6 +43,8 @@
 <script src="js/v29.js"></script>
 <script src="js/v210-data.js"></script>
 <script src="js/v210.js"></script>
+<script src="js/v211-data.js"></script>
+<script src="js/v211.js"></script>
 <script src="js/search.js"></script>
 <script src="js/offline.js"></script>
 <script src="js/app.js"></script>
