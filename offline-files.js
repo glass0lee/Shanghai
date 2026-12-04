@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-3e324e1078",
+ "version": "v2-b382a178b4",
  "files": [
   {
    "path": "index.html",
-   "size": 2380,
-   "sha256": "341be07a48b4c386e4be7b10a7310fd77cb57ac6cf89c3ef290bf2871d7e83a4"
+   "size": 3001,
+   "sha256": "50740533c73d808769f4cced89b7838497e585133393664fdb8da0cae9b00be2"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 60073,
-   "sha256": "c24dc3d439c6b78ba2f6a367b01f31a43cbe19e91d92b772865cb9167c10b6ad"
+   "size": 72981,
+   "sha256": "fabc9533b4f0bcd92f5bd01213dd952258727be57353089398824ce7dadbd515"
   },
   {
    "path": "data/book-display.json",
@@ -99,8 +99,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 61700,
-   "sha256": "75c672f863a8f3d0589839fd50d2e7a108093e81d646bed6511c726393548752"
+   "size": 62094,
+   "sha256": "754da98bddbff0df528e48f8895d941e235c419764b5fab62e4bdbbe5c9fa424"
   },
   {
    "path": "js/extras.js",
@@ -171,6 +171,16 @@ self.PRECACHE = {
    "path": "js/v210.js",
    "size": 46496,
    "sha256": "cdd6177c1ca28b4fd6936a0360bf8782da1e7eb97720a877d456fe11d82fd198"
+  },
+  {
+   "path": "js/v211-data.js",
+   "size": 12571,
+   "sha256": "6afae2989ec50a3bf70014ec63b28f72b973db895dbe0bfe16c5c553cf36af1e"
+  },
+  {
+   "path": "js/v211.js",
+   "size": 19043,
+   "sha256": "50d60f8c17ff1552ead090e798c36f95789f59e9f8d70161a8efac6ef7e0b0f9"
   },
   {
    "path": "js/v27.js",
@@ -566,6 +576,201 @@ self.PRECACHE = {
    "path": "media/maps/shanghai-disney-route.png",
    "size": 235489,
    "sha256": "2f4eca82b557f3b357bad6b97d4a9537bf6ab98257ab6647c22513da0eb663f0"
+  },
+  {
+   "path": "media/notebook/OFL-NanumPen.txt",
+   "size": 4534,
+   "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
+  },
+  {
+   "path": "media/notebook/audio-bag.mp3",
+   "size": 79244,
+   "sha256": "255eae292433ba6fb15819e58ef98b65d52a7a296e79ba37e7ea31b0a35c3ffe"
+  },
+  {
+   "path": "media/notebook/audio-boat.mp3",
+   "size": 69452,
+   "sha256": "04efee65d0843178bc23e1d706326e9ace3b9181c2dcb3ab04eeb3a1a6a2c789"
+  },
+  {
+   "path": "media/notebook/audio-garden.mp3",
+   "size": 74060,
+   "sha256": "2fc4373346d85fad251259800d0243ad61037ee3dfba6de354fc84232678184d"
+  },
+  {
+   "path": "media/notebook/audio-gov.mp3",
+   "size": 93644,
+   "sha256": "026a60a4cfcf3d2f366a9d754f2e0e6b872a0f3a00e7d13229d0020ad15f307a"
+  },
+  {
+   "path": "media/notebook/audio-lunch1.mp3",
+   "size": 61676,
+   "sha256": "64e6f00c887cc3a94d35caa4fd35cd45f2587a989f8e7976cc4921608a703bad"
+  },
+  {
+   "path": "media/notebook/audio-out.mp3",
+   "size": 74636,
+   "sha256": "dbaddcb7f8f1f266afefef4d5e419c09530709e19610ff677d95feb7639b6890"
+  },
+  {
+   "path": "media/notebook/audio-pearl.mp3",
+   "size": 72908,
+   "sha256": "19359b65a0791d96f392581c711400c3d4fbaf8ef1f257ee600360a43bd33ee2"
+  },
+  {
+   "path": "media/notebook/audio-tian.mp3",
+   "size": 77804,
+   "sha256": "187549d718eebc69f5d6a2b0b2925905a01ff5b9497268f666b0298aa2771ae3"
+  },
+  {
+   "path": "media/notebook/audio-walk4.mp3",
+   "size": 69164,
+   "sha256": "5b2f3febbc4960f4b0036fd51831f12b469de28972f5b9eb850295332f184163"
+  },
+  {
+   "path": "media/notebook/audio-yuyuan.mp3",
+   "size": 79532,
+   "sha256": "7d0eb02968d6a8ae3f3d425f6acb647606420a94f5742d0c20e6f81fc84fb242"
+  },
+  {
+   "path": "media/notebook/audio-zooland.mp3",
+   "size": 70892,
+   "sha256": "028cc176a0bef2f8756c58727a94d27290d7f6e636497a9284d6ae32bf067244"
+  },
+  {
+   "path": "media/notebook/lantern.webp",
+   "size": 23536,
+   "sha256": "22e061801bbf5a01553c2e445da5957da958b89323eb29fd510bf3ec7e2dc1dc"
+  },
+  {
+   "path": "media/notebook/photo-bag.webp",
+   "size": 59486,
+   "sha256": "f90f41cc0f2bd35eb13b3ee6078a120efd7eecf57e9df61690bfcd8e8ff5e9e1"
+  },
+  {
+   "path": "media/notebook/photo-boat.webp",
+   "size": 39252,
+   "sha256": "bdf79b9bd03207ff8a9eeee65fcfc6b1d5bec87764782d453400866dcb8d4823"
+  },
+  {
+   "path": "media/notebook/photo-garden.webp",
+   "size": 88216,
+   "sha256": "8cfd8878d0a6bd1a46aa74ca648d4f2cf751149f1b36971e3c90fa4aedaa41c1"
+  },
+  {
+   "path": "media/notebook/photo-gov.webp",
+   "size": 38214,
+   "sha256": "8146baf3f9836be10da1ad409311fd619828a02b23ebede3082c2b4c0aba03bd"
+  },
+  {
+   "path": "media/notebook/photo-lunch1.webp",
+   "size": 40876,
+   "sha256": "57285762c5df99933b3d356c0cbf9619fa477b93e016e379657068fcf2f9b098"
+  },
+  {
+   "path": "media/notebook/photo-out.webp",
+   "size": 57922,
+   "sha256": "37ee39e0de1182d5fc18ef56f2ff96a8cb7501bb0e96f63c7cbf9e512ec41535"
+  },
+  {
+   "path": "media/notebook/photo-pearl.webp",
+   "size": 19184,
+   "sha256": "b6bf8da2cdf77be9208a43ba24670b92af081e8cfe169e130979bc98e91ac675"
+  },
+  {
+   "path": "media/notebook/photo-tian.webp",
+   "size": 44532,
+   "sha256": "9f986716daed293f4da34d648e76439b825049af58bb869634bd6330dfb8c125"
+  },
+  {
+   "path": "media/notebook/photo-walk4.webp",
+   "size": 61546,
+   "sha256": "cf5cab5615439895acf09f8e7ee3da51f49a7de68dc0aac3f4f90741c2615a60"
+  },
+  {
+   "path": "media/notebook/photo-yuyuan.webp",
+   "size": 56398,
+   "sha256": "0884b1c85a9ef5505a8900bbaa7f27293e36e02de085682811ecb945ffbf03d1"
+  },
+  {
+   "path": "media/notebook/photo-zooland.webp",
+   "size": 33690,
+   "sha256": "9323fc269e8053cf6771e954ca6a639a38168784c903978e07be329cef1d2f50"
+  },
+  {
+   "path": "media/notebook/stamp-bag.webp",
+   "size": 147398,
+   "sha256": "139574b880378207c6b408940dbc6eb16f7af7979a7092da135a958c03d118b8"
+  },
+  {
+   "path": "media/notebook/stamp-lunch1.webp",
+   "size": 122162,
+   "sha256": "deb79ea3c3c4c5d5d7081c78bb1c41562a6bae70df9889e204908de04c27fb7c"
+  },
+  {
+   "path": "media/notebook/stamp-pearl.webp",
+   "size": 86254,
+   "sha256": "1acb8389fdce260b7767345fcc3d6915c4bc80b81bb1ea943a3b59c766d61d4f"
+  },
+  {
+   "path": "media/notebook/sticker-bag.webp",
+   "size": 22766,
+   "sha256": "6fc2f7b90e96b6d4b2e5f75a1da22b6453d0e6f436cee272888a9cb01c522ace"
+  },
+  {
+   "path": "media/notebook/sticker-boat.webp",
+   "size": 1894,
+   "sha256": "993d292d53988a52ef90ca7f377f985b750e80aae51922f8aee61c936a538224"
+  },
+  {
+   "path": "media/notebook/sticker-garden.webp",
+   "size": 6340,
+   "sha256": "7c9ff6f2ba141f42f40ab03c7ac58d02bf183efcdafdc8b0da23c71c9682d687"
+  },
+  {
+   "path": "media/notebook/sticker-gov.webp",
+   "size": 5766,
+   "sha256": "4abe30a0041ddfc9ff762455e88704e5110e9b4b3dacf21765ffd85ef3e6b203"
+  },
+  {
+   "path": "media/notebook/sticker-lunch1.webp",
+   "size": 22588,
+   "sha256": "e303b25d5f8ec1471130b2552745967efaedf750e41f780acfd0c4dcde7ea950"
+  },
+  {
+   "path": "media/notebook/sticker-out.webp",
+   "size": 15410,
+   "sha256": "43e8087ab78e4024a8d4400ac0b7cfb0999c8c163431e4eea9546fcaf9085875"
+  },
+  {
+   "path": "media/notebook/sticker-pearl.webp",
+   "size": 21930,
+   "sha256": "138d656f4b796b9d8284868be85c0a065f681b9f3af2245863647bd3ef328b5b"
+  },
+  {
+   "path": "media/notebook/sticker-tian.webp",
+   "size": 9528,
+   "sha256": "e522c47000fda745f4959ccc4a9592bc18da5aa7fdc00c54bf97e8e29a11e129"
+  },
+  {
+   "path": "media/notebook/sticker-walk4.webp",
+   "size": 6632,
+   "sha256": "8fef840eba4dae95dcd022adbbd356c545895db2ebc1808263a853441c0af238"
+  },
+  {
+   "path": "media/notebook/sticker-yuyuan.webp",
+   "size": 5340,
+   "sha256": "0942d88e27fe42a677ed8f602f69fd6aefc62b517a2e0a90275979b3110c0258"
+  },
+  {
+   "path": "media/notebook/sticker-zooland.webp",
+   "size": 3728,
+   "sha256": "4fff616eb782924d21c79cc226ea59ad2ef219d6d0c0cd2ff3aa1100726cede9"
+  },
+  {
+   "path": "media/notebook/trip-pen.woff",
+   "size": 137572,
+   "sha256": "24b2ca356c4339d02e30cfd7cc82650b3672360ed066cff71b88a768f7454a5a"
   },
   {
    "path": "media/photos/01-l39.webp",
