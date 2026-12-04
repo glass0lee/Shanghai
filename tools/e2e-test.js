@@ -2064,7 +2064,7 @@ async function scenarioBC() {
   rec(G, '정상 버전 사용 중 새 버전의 MP3가 200 HTML', `기존 버전 ${PRE.version} 사용 가능 표시, ${MP3} 지목`, `${p.title} · 사용 중 ${p.active} · ${p.bad.join('; ')}`, p.title.includes('기존 버전 사용 가능') && p.active === PRE.version && p.bad.some(b => b.includes(MP3)));
   const core = await coreWorks(page);
   rec(G, '업데이트 실패 뒤 기존 버전 동작', '지도 2장·그림 전부 열림', `${core.maps.join(', ')} · ${core.assets}`, core.maps.length === 2 && core.assets.split('/')[0] === core.assets.split('/')[1]);
-  faults = {}; await panel(page); await tapGet(page); await waitState(page, ['ready-reload', 'ready'], 40000);
+  faults = {}; await panel(page); await tapGet(page); await waitState(page, ['ready-reload'], 60000).catch(() => {});   // 현재 버전 점검(잠깐 ‘준비 완료’)을 지나 새 버전을 다 받을 때까지
   p = await panel(page);
   rec(G, "서버 정상화 후 '자료 내려받기'", `새 버전 ${PRE2.version} 검증 완료, 다시 열기 안내`, `${p.title} · 사용 중 ${p.active} · 다시 열기 버튼 ${await page.locator('#setOfflineBox [data-act=reload]').count()}`, p.active === PRE2.version && p.title.includes('준비 완료') && await page.locator('#setOfflineBox [data-act=reload]').count() === 1);
   await page.reload(); await page.waitForSelector('#nav button'); await waitState(page, ['ready']).catch(() => {}); await sleep(400);
