@@ -52,7 +52,7 @@ function render(){
 function renderHome(){
  /* v2.13: 날짜·검색은 머리말 바로 아래 한 줄(#dates), 여기엔 검색 결과와 그날 수첩만 */
  el("content").innerHTML='<div id="searchResults" aria-live="polite">'+searchResultsHTML(homeQuery)+'</div>'+
- nbHeadHTML(day)+nbSpreadHTML(day)+nbCreditsHTML(day);
+ nbMapLineHTML(day)+nbHeadHTML(day)+nbSpreadHTML(day);
 }
 /* 일정 = 4일 시간표 한 줄기. 지도·사진·추천 식당 카드는 펼치지 않아요. */
 function renderPlan(){
@@ -60,12 +60,12 @@ function renderPlan(){
  el("content").innerHTML='<span class="kicker">12.26 – 12.29 · 가족 7명</span><h1 class="headline">4일 시간표</h1><div class="plan-jump" role="group" aria-label="날짜로 바로 가기">'+days.map((d,i)=>'<button class="date" data-act="planDay" data-id="'+i+'">'+d.date+' <small>'+d.dow+'</small></button>').join("")+'</div>'+
  days.map((d,i)=>{/* 3일차 디즈니 구간은 홈 지도와 같은 방문 순서(v29.js visitOrder), 미키 만나기는 별도 활동 줄 */const sorted=typeof visitOrder==="function"?visitOrder(d,true):[...d.items].sort((a,b)=>getTime(a).localeCompare(getTime(b))),optional=sorted.filter(x=>typeof isOptionalShow==="function"?isOptionalShow(x):x.optional);
   return '<section class="plan-day" id="plan'+i+'" tabindex="-1" aria-labelledby="planH'+i+'"><h2 class="plan-h" id="planH'+i+'"><span>'+(i+1)+'일 차</span>12월 '+(26+i)+'일 '+d.dow+'요일</h2><p class="muted plan-sub">'+H(d.title)+'</p>'+sorted.filter(x=>!(typeof isOptionalShow==="function"?isOptionalShow(x):x.optional)).map(x=>timeRow(x)+(i===2&&typeof mickeyAfter==="function"&&mickeyAfter(x.id)?mickeyRowHTML():"")).join("")+(optional.length?'<details class="edit optional-shows"><summary>시간이 남으면 볼 '+(optional.some(x=>x.id==="familyrides")?"공연·놀이 ":"공연 ")+optional.length+'개</summary>'+optional.map(timeRow).join("")+'</details>':"")+'</section>'}).join("")+
- '<div class="btns">'+btn("precheck","","출발 전 확인할 것","btn subbtn")+'</div>';
+ '<div class="btns">'+btn("precheck","","출발 전 확인할 것","btn subbtn")+'</div>'+creditsSettingsHTML();
 }
 const shortName={dinner1:"양꼬치 저녁",pearl:"동방명주",tower:"52층 서점",bund:"와이탄",garden:"과식원",boat:"나룻배",bridge:"방생교",gov:"임시정부 청사",zooland:"주토피아",shop:"난징동루",out:"호텔",flyhome:"푸동공항"};
 /* 장소식당: 위쪽 ‘장소 / 식당’ 두 버튼. 두 목록의 검색어와 스크롤은 따로 기억해요. */
 function renderGuideTab(){
- el("content").innerHTML='<h1 class="headline">장소식당</h1><div class="seg" role="group" aria-label="목록 고르기"><button data-act="scope" data-id="places" aria-pressed="'+(scope==="places")+'">장소</button><button data-act="scope" data-id="food" aria-pressed="'+(scope==="food")+'">식당</button></div><input id="query" class="search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(scope==="food"?"식당·메뉴 이름 (예: 양꼬치, ㅍㅇㄷㅊ)":"장소 이름 (예: 방생, ㅂㅅㄱ, 豫园)")+'" aria-label="'+(scope==="food"?"여행 전체 식당 검색":"여행 전체 장소 검색")+'" value="'+H(guideQ[scope])+'"><div id="results"></div>';
+ el("content").innerHTML='<h1 class="headline">장소식당</h1>'+bookEntryHTML()+'<div class="seg" role="group" aria-label="목록 고르기"><button data-act="scope" data-id="places" aria-pressed="'+(scope==="places")+'">장소</button><button data-act="scope" data-id="food" aria-pressed="'+(scope==="food")+'">식당</button></div><input id="query" class="search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(scope==="food"?"식당·메뉴 이름 (예: 양꼬치, ㅍㅇㄷㅊ)":"장소 이름 (예: 방생, ㅂㅅㄱ, 豫园)")+'" aria-label="'+(scope==="food"?"여행 전체 식당 검색":"여행 전체 장소 검색")+'" value="'+H(guideQ[scope])+'"><div id="results"></div>';
  renderGuide();
 }
 let placeCardList=null,shopCardList=null;
@@ -104,11 +104,11 @@ function renderSettings(){
  const nameRow=(m,label)=>'<label class="set-label" for="name-'+m+'">'+label+' <small>선택</small></label><div class="name-row"><input id="name-'+m+'" class="search name-in" data-name="'+m+'" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+H(names[m])+'"><button class="lite" data-act="nameClear" data-id="'+m+'" aria-label="'+label+' 지우기">지우기</button></div>';
  const ch=changedTimes();
  el("content").innerHTML='<h1 class="headline">설정</h1>'+
- '<section class="set-sec" id="setMode" tabindex="-1" aria-labelledby="setModeH"><h2 id="setModeH">이름과 사용 모드</h2><div class="home-cards" role="group" aria-label="사용 모드">'+card("adult","어른용","길 찾기 · 주문")+card("kid","아이용","사진 · 색칠")+'</div>'+nameRow("adult","어른용에서 부를 이름")+nameRow("kid","아이용에서 부를 이름")+'<p class="greet-preview" id="greetPreview">'+H(greetPreview())+'</p><p class="muted">이름은 이 휴대폰에만 저장해요. 적지 않아도 바로 쓸 수 있어요.</p></section>'+
+ '<section class="set-sec" id="setMode" tabindex="-1" aria-labelledby="setModeH"><h2 id="setModeH">사용 모드</h2><div class="home-cards" role="group" aria-label="사용 모드">'+card("adult","어른용","길 찾기 · 주문")+card("kid","아이용","사진 · 색칠")+'</div></section>'+
  '<section class="set-sec" id="setExport" tabindex="-1" aria-labelledby="setExportH"><h2 id="setExportH">일정 변경 내보내기</h2><p id="exportCount"><b>'+(ch.length?"이 휴대폰에서 시각을 바꾼 일정 "+ch.length+"개":"아직 바꾼 일정이 없어요")+'</b></p>'+(ch.length?'<ul class="export-list">'+ch.map(c=>'<li>'+H(c.date.slice(5).replace("-","."))+' '+H(c.title)+' <span>'+H(c.original)+' → '+H(c.edited)+'</span></li>').join("")+'</ul>':"")+'<div class="btns"><button class="btn" id="exportBtn" data-act="exportTimes" data-id=""'+(ch.length?"":" disabled")+'>바꾼 일정 파일로 저장</button></div><p class="muted">일정 ID·날짜·제목·원래 시각·바꾼 시각만 담아요. 이름·주문·바우처는 넣지 않아요. 내보낸 뒤에도 바꾼 시각은 이 휴대폰에 남아요.</p></section>'+
  notesSettingsHTML()+famSettingsHTML()+
  '<section class="set-sec" id="setOffline" tabindex="-1" aria-labelledby="setOfflineH"><h2 id="setOfflineH">오프라인 저장</h2><div id="setOfflineBox">'+offlinePanel()+'</div></section>'+
- '<div class="btns">'+btn("precheck","","출발 전 확인할 것","btn subbtn")+'</div>';
+ '<div class="btns">'+btn("precheck","","출발 전 확인할 것","btn subbtn")+'</div>'+creditsSettingsHTML();
 }
 function exportTimes(){const changes=changedTimes();if(!changes.length){notify("아직 바꾼 일정이 없어요");return}
  const text=JSON.stringify({trip:"shanghai-family-2026-12-26",format:1,kind:"schedule-time-changes",changes},null,2);
@@ -239,7 +239,7 @@ function showSheet(type,id){famRelease();stopReading();stopKidAudio();const moda
  }
  /* 어른용 상세: 복사 카드 바로 아래에 작은 대표 사진, 그다음 밴·유모차 메모, 식사 기록 */
  if(["stop","food","near","ride"].includes(type)){const key=type==="ride"?"maglev":id,before=k=>{const i=html.lastIndexOf('<details class="edit"><summary>일정 시간 수정');const b=html.indexOf('<div class="order-bar"');const at=b>=0?b:i;html=at>=0?html.slice(0,at)+k+html.slice(at):html+k};
-  const strip=key==="maglev"?"":photoStrip(key)+(vanCards[id]&&type==="stop"?vanHTML(id):"");
+  const strip=["maglev","flightout","airport"].includes(key)?"":photoStrip(key)+(vanCards[id]&&type==="stop"?vanHTML(id):"");
   const extra=strip+v27AfterCopy(type,id);
   if(html.includes("<!--copy-end-->"))html=html.replace("<!--copy-end-->",extra);else if(extra)html=html.replace("</h2>","</h2>"+extra);
   if(type==="stop"||type==="ride")before(strollerHTML(key));

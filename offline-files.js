@@ -1,11 +1,11 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-535afb7cf2",
+ "version": "v2-d5f5732a7d",
  "files": [
   {
    "path": "index.html",
-   "size": 3001,
-   "sha256": "50740533c73d808769f4cced89b7838497e585133393664fdb8da0cae9b00be2"
+   "size": 3041,
+   "sha256": "965c19afe50ee4638044b4bb35831fe0f51f16661c852e927d0bbb14460ef857"
   },
   {
    "path": "manifest.webmanifest",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 83592,
-   "sha256": "831262771f19d44d1ffaa51c80b51d621bd795607488259fc486ce673bdc2897"
+   "size": 88977,
+   "sha256": "914b09990c87eb4bc86e85d4ff0bba272c925827e10882c660d895b538b1b698"
   },
   {
    "path": "data/book-display.json",
@@ -49,8 +49,8 @@ self.PRECACHE = {
   },
   {
    "path": "data/public-photos.json",
-   "size": 1810,
-   "sha256": "ca8798d9e21000a848728b12f570f3180446bfc4b9eb6b2a18d429dfa3160f04"
+   "size": 15849,
+   "sha256": "d0e7c9154af3bd5e04d30887344ee136a25eb7c94c690d787e16c57e73d7ac43"
   },
   {
    "path": "data/screen-copy.json",
@@ -99,8 +99,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 60426,
-   "sha256": "7a8623176418c135a0c2d49bd7eee1f403bbfcb3ab5d797795876ed1662ddc3f"
+   "size": 60237,
+   "sha256": "37259fc76c163dbd708c2b895a865a81fcb3872eff1c9b1422dffc9f45424ff0"
+  },
+  {
+   "path": "js/book-sync.js",
+   "size": 18922,
+   "sha256": "7cad5cdc6c8c187fc941a3cf9109719420d6f35bf3546eaf5061a52ea93aa26e"
   },
   {
    "path": "js/extras.js",
@@ -124,8 +129,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/photos.js",
-   "size": 34793,
-   "sha256": "8f2e86207606bcd7f90435c374243df99ec02e46273c3324aff42a2fb29363ea"
+   "size": 46427,
+   "sha256": "8822f9b099f433ab916852ba5b872ff95fbd4ed008a4f1cd8499e57a62cb4ac5"
   },
   {
    "path": "js/place-media.js",
@@ -144,8 +149,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/route-map.js",
-   "size": 11760,
-   "sha256": "f7e15aa8d445c18536d71ba2703e5f74372818f3851f737827e38595cfa8c51c"
+   "size": 11995,
+   "sha256": "e105feb76d6461959d59f1dde0458e3b2cbbc9deb6e87b2848a34e476853d9fb"
   },
   {
    "path": "js/search.js",
@@ -174,13 +179,13 @@ self.PRECACHE = {
   },
   {
    "path": "js/v211-data.js",
-   "size": 12571,
-   "sha256": "6afae2989ec50a3bf70014ec63b28f72b973db895dbe0bfe16c5c553cf36af1e"
+   "size": 13066,
+   "sha256": "e88beda4fe1f900df3f8b23043b03da334e6e2a7f97dae7e138f974b1fa8ccb4"
   },
   {
    "path": "js/v211.js",
-   "size": 27435,
-   "sha256": "a9bf1902673a1a3c359cdb28beb123f8bdae4699b4c2512e8b8961e20ffe28dd"
+   "size": 37025,
+   "sha256": "e498466408446b791c227fb4e98e4b27fcd6c149683d496a5f4df98a7cdea662"
   },
   {
    "path": "js/v27.js",
@@ -261,6 +266,16 @@ self.PRECACHE = {
    "path": "media/coloring/zootopia-patrol-car-coloring.png",
    "size": 44125,
    "sha256": "1a126f6e885c3ffc48e1924d5731a0e6af174089f626c511d4e28fdfce963f85"
+  },
+  {
+   "path": "media/fonts/LICENSE-NanumBarunpen.txt",
+   "size": 5110,
+   "sha256": "4690eaeb5c05f0bfdf584f9191bb67c55c3b7dc702c4c45d9b1936ee164f79b7"
+  },
+  {
+   "path": "media/fonts/NanumBarunpenR.woff2",
+   "size": 1194340,
+   "sha256": "8ff58fb3e87c38b5004f52cbde2435929e3253d2f1fa6990dc0f0c3d263439bb"
   },
   {
    "path": "media/icons/airliner-icon.webp",
@@ -578,11 +593,6 @@ self.PRECACHE = {
    "sha256": "2f4eca82b557f3b357bad6b97d4a9537bf6ab98257ab6647c22513da0eb663f0"
   },
   {
-   "path": "media/notebook/OFL-NanumPen.txt",
-   "size": 4534,
-   "sha256": "eeacf16032901d0ed0456876ec77b8f0fda6b3fecec7d972f8543eb602e6c30f"
-  },
-  {
    "path": "media/notebook/audio-bag.mp3",
    "size": 79244,
    "sha256": "255eae292433ba6fb15819e58ef98b65d52a7a296e79ba37e7ea31b0a35c3ffe"
@@ -684,8 +694,8 @@ self.PRECACHE = {
   },
   {
    "path": "media/notebook/photo-walk4.webp",
-   "size": 61546,
-   "sha256": "cf5cab5615439895acf09f8e7ee3da51f49a7de68dc0aac3f4f90741c2615a60"
+   "size": 92910,
+   "sha256": "f58abd224d1aa72d3873cf99e0b6ff5059ab8c80d258993da9be543731687ae1"
   },
   {
    "path": "media/notebook/photo-yuyuan.webp",
@@ -703,14 +713,54 @@ self.PRECACHE = {
    "sha256": "139574b880378207c6b408940dbc6eb16f7af7979a7092da135a958c03d118b8"
   },
   {
+   "path": "media/notebook/stamp-boat.webp",
+   "size": 77326,
+   "sha256": "2122f572f5c83fd764dc1adaf269cfcf871f77789693284d7a3890e36f2335e5"
+  },
+  {
+   "path": "media/notebook/stamp-garden.webp",
+   "size": 100970,
+   "sha256": "5fd225eb94437f9b355f2cccf6379abb67ee813354ea06b692bf9addbca4c00f"
+  },
+  {
+   "path": "media/notebook/stamp-gov.webp",
+   "size": 102346,
+   "sha256": "465c046f33b628cf22f654aac3cdeb23c9b4120445f8b649a40badff93bd0519"
+  },
+  {
    "path": "media/notebook/stamp-lunch1.webp",
    "size": 122162,
    "sha256": "deb79ea3c3c4c5d5d7081c78bb1c41562a6bae70df9889e204908de04c27fb7c"
   },
   {
+   "path": "media/notebook/stamp-out.webp",
+   "size": 69616,
+   "sha256": "e03f01d7af4d4de9a00391e6d6dcc5e9bb5f9647e24a923ae9d6f4454eaed529"
+  },
+  {
    "path": "media/notebook/stamp-pearl.webp",
    "size": 86254,
    "sha256": "1acb8389fdce260b7767345fcc3d6915c4bc80b81bb1ea943a3b59c766d61d4f"
+  },
+  {
+   "path": "media/notebook/stamp-tian.webp",
+   "size": 140816,
+   "sha256": "29a11b2ba9e3870605ebf539bde4b8787ff75adaca0120dc590d2e3b33e0552a"
+  },
+  {
+   "path": "media/notebook/stamp-walk4.webp",
+   "size": 143284,
+   "sha256": "953018d0e84fae7741a8d276180b212bac5c50e41f7eede5314d4c3c653de862"
+  },
+  {
+   "path": "media/notebook/stamp-yuyuan.webp",
+   "size": 164596,
+   "sha256": "aa9945ee3f3368373c62734803bfd9500fda31764e9a443e17879ab938fee329"
+  },
+  {
+   "path": "media/notebook/stamp-zooland.webp",
+   "size": 81002,
+   "sha256": "74673ebdc08e5520df66e4100a5ae747b529694d95f5400cb18640d4ec64505f"
   },
   {
    "path": "media/notebook/sticker-bag.webp",
@@ -766,11 +816,6 @@ self.PRECACHE = {
    "path": "media/notebook/sticker-zooland.webp",
    "size": 3728,
    "sha256": "4fff616eb782924d21c79cc226ea59ad2ef219d6d0c0cd2ff3aa1100726cede9"
-  },
-  {
-   "path": "media/notebook/trip-pen.woff",
-   "size": 137572,
-   "sha256": "24b2ca356c4339d02e30cfd7cc82650b3672360ed066cff71b88a768f7454a5a"
   },
   {
    "path": "media/photos/01-l39.webp",
@@ -858,9 +903,24 @@ self.PRECACHE = {
    "sha256": "2b83519baa53e01beb6f6c8fdb6c392ddbb744e128feabe9329de0fe1d2e31ed"
   },
   {
+   "path": "media/photos/barbossa.webp",
+   "size": 169620,
+   "sha256": "dec70a0860389f48d7a40aefab55b9ee33bd7c0bdcc72d0d4ecef34b135de222"
+  },
+  {
+   "path": "media/photos/bfc-area.webp",
+   "size": 335922,
+   "sha256": "80e970dec124ee5b6e392fa2098675b4b89ac7d3e60137f433f6229837eea6e4"
+  },
+  {
    "path": "media/photos/bund.webp",
    "size": 177548,
    "sha256": "131d46d1b3c05f1c1999cdef780be929959a505555b1692bdf3252e5c65a775e"
+  },
+  {
+   "path": "media/photos/castle-night-show.webp",
+   "size": 33142,
+   "sha256": "d1ea6fbdc282a861a9187532d3de87ba765366aaaa5badb330ede797010cbd03"
   },
   {
    "path": "media/photos/donald.webp",
@@ -876,6 +936,16 @@ self.PRECACHE = {
    "path": "media/photos/fangsheng-bridge.webp",
    "size": 137548,
    "sha256": "a9d0081be16f5dbda3445b59271c275e295a6a9504f2ca33f76e5b840f1a9213"
+  },
+  {
+   "path": "media/photos/first-foodhall.webp",
+   "size": 172854,
+   "sha256": "bc1a36eee6db3e3f450f8baebfd9ce590d731d8653cc7ddeb81648449cea1556"
+  },
+  {
+   "path": "media/photos/fosun-art-center.webp",
+   "size": 215466,
+   "sha256": "fda31aa1afb3e938fed14a37868639cca0d5e5a01f336b2aceb34443a4f053f4"
   },
   {
    "path": "media/photos/hot-pursuit.webp",
@@ -908,6 +978,11 @@ self.PRECACHE = {
    "sha256": "f7994c7bfc8e41490f63e7e6bfd2761a4262c5528d857059885636373d47a71b"
   },
   {
+   "path": "media/photos/maglev-front.webp",
+   "size": 102802,
+   "sha256": "953f4b4e83d559a383c090804d0341f284663289545a1eb066bd0fe034bec0ba"
+  },
+  {
    "path": "media/photos/maglev-pvg.webp",
    "size": 119744,
    "sha256": "b8149e393b169cc27fc4e28b537676ddb65a1b28cd88bc89a15ca4548a877720"
@@ -933,6 +1008,16 @@ self.PRECACHE = {
    "sha256": "fb87b1ea1f82c804e8040d5acd71af062d7f4860bff3c45d8de5ad786f144439"
   },
   {
+   "path": "media/photos/nanjing-morning.webp",
+   "size": 279596,
+   "sha256": "8fe5ac1379d462ed4e10a97b127a0fee5dd6a9b27c9493f0aebbdcbcce21b315"
+  },
+  {
+   "path": "media/photos/nanxiang-yuyuan.webp",
+   "size": 56822,
+   "sha256": "214cd02e6eeefb37c7c161670b7f7f6e0aeeef80a179220a1f2d7c766d08518c"
+  },
+  {
    "path": "media/photos/nick-judy.webp",
    "size": 102008,
    "sha256": "313b51b57b2bc18335f7b5dadd59895656f2d269ef803ef343a609aa4a82aa7d"
@@ -941,6 +1026,11 @@ self.PRECACHE = {
    "path": "media/photos/oriental-pearl.webp",
    "size": 55442,
    "sha256": "674709991804e79e5528694a989bcaa8892ba6a2d1be08460e01e758261bacc0"
+  },
+  {
+   "path": "media/photos/parade-rapunzel.webp",
+   "size": 96846,
+   "sha256": "70a6443f2597de4743022ad2d3fd3b0edac862fbc5d48f254052ee768c6d8912"
   },
   {
    "path": "media/photos/provisional-entry.webp",
@@ -953,14 +1043,39 @@ self.PRECACHE = {
    "sha256": "ffbfe97e93d8cd53aa238c2bbf24f8d2f96c45d70e1110055ecb2ca483fad9a4"
   },
   {
+   "path": "media/photos/pvg-t1-arrive.webp",
+   "size": 157760,
+   "sha256": "7d0fd51b5215f1b6ecac9a3fa1ecb115db7ee1076651285cd341082865bf0c4a"
+  },
+  {
+   "path": "media/photos/pvg-t1-depart.webp",
+   "size": 248990,
+   "sha256": "dedf7138f117bf48e9e8a11385924549e512767c7e1f23a65512f441fd74566e"
+  },
+  {
+   "path": "media/photos/shanghai-tower.webp",
+   "size": 127024,
+   "sha256": "84ad605ebfa559960db3dd509f541e000bc891c0001900873830531997d30d6e"
+  },
+  {
    "path": "media/photos/tianzifang.webp",
    "size": 150534,
    "sha256": "637c1dff6b452c261584c09d8a009f044d7b3ff3e0c6a7e4c32818d9431c502e"
   },
   {
+   "path": "media/photos/tunnel-car.webp",
+   "size": 153874,
+   "sha256": "63e186a6a79035ba9976fab24ca7093d904312c1e65d1c2c284bfc58c9cef3fc"
+  },
+  {
    "path": "media/photos/xintiandi.webp",
    "size": 174652,
    "sha256": "44ab3b8679a89ab86d981abc3821b277e25207bb118a4d953cb2799607fbf1c2"
+  },
+  {
+   "path": "media/photos/yuyuan-bazaar-night.webp",
+   "size": 214666,
+   "sha256": "2c559f464bd70c1737694d22944e85f7e68a2d8be748eea714cd0dc813736dfc"
   },
   {
    "path": "media/photos/zhujiajiao-boats.webp",

@@ -10,6 +10,7 @@ const NB_DIR = "media/notebook/";
 const nbIcon = {
   stamp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5h14l1 3H4l1-3Zm1 5h12M8 15.5c.1-2.3 2.4-3.9 2.4-6.2 0-1.5-1.7-2.5-1.7-4.1 0-1.9 1.6-3 3.3-3s3.3 1.1 3.3 3c0 1.6-1.7 2.6-1.7 4.1 0 2.3 2.3 3.9 2.4 6.2"/></svg>',
   speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 6.5 5-2 7 2.5 5-2v13l-5 2-7-2.5-5 2z"/><path d="M8.5 4.5v13M15.5 7v13"/></svg>',
   pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></svg>'
 };
 
@@ -31,13 +32,15 @@ function nbStampPaint() {
   document.querySelectorAll('[data-act="stamp"]').forEach(b => {
     const on = s.has(b.dataset.id);
     b.setAttribute("aria-pressed", String(on));
-    b.setAttribute("aria-label", nbName(b.dataset.id) + (on ? " 앱 방문 도장 취소" : " 앱 방문 도장 찍기"));
+    b.setAttribute("aria-label", nbStampLabel(b.dataset.id, on));
+    const cap = b.querySelector(".nb-stamp-cap"); if (cap) cap.textContent = on ? "찍었어요" : "방문 도장";
   });
   document.querySelectorAll(".nb-tally").forEach(t => { t.textContent = "앱 도장 " + s.size + "/" + nbAllIds().length; });
   document.querySelectorAll("[data-collect]").forEach(c => {
     const on = s.has(c.dataset.collect);
     c.classList.toggle("nb-off", !on);
     const st = c.querySelector(".nb-col-state"); if (st) st.textContent = on ? "찍었어요" : "아직 빈칸";
+    c.setAttribute("aria-label", nbName(c.dataset.collect) + " 앱 방문 도장 · " + (on ? "찍었어요" : "아직 빈칸"));
   });
 }
 const nbName = id => (mode === "kid" ? NB.cards[id].kidName : NB.cards[id].name) || byId[id]?.name || id;
@@ -48,18 +51,42 @@ const nbName = id => (mode === "kid" ? NB.cards[id].kidName : NB.cards[id].name)
    - 이동 일정(나룻배처럼 사진이 있는 것은 카드): 짧은 이동표 한 장(누르면 기존 이동 안내)
    - 그 장소로 걸어가는 구간은 그 카드 바로 위 이동표로 한 번만
    - 미키 만나기는 지금 순서 자리에, 선택 공연·이번 선택에서 빠진 일정은 작은 줄로 */
-const NB_TEA = { tea: "firstTea" };
-/* 홈에는 장소 실사진만: 표지판·안내판 사진과 같은 날 이미 나온 사진은 상세(현장 안내)에서만 */
-const NB_NOPHOTO = new Set(["maglev", "tea", "break3", "familyrides"]);
+/* v2.14 일정별 홈 대표사진 한 장(나머지 사진은 장소 상세, 여행책 67장 전체는 ‘여행책 사진첩’).
+   - 이 휴대폰에 여행책 사진이 저장돼 있으면 일정과 더 잘 맞는 책 사진을 먼저(서점 창가·퍼레이드·예원 식당)
+   - 식당을 고르는 일정은 고른 지점 사진 → 그 권역 사진(캡션에 촬영 장소). 맞는 사진이 없으면 사진 없이 한 줄
+   - 표지판·안내판·같은 날 이미 나온 사진은 홈에 두지 않아요(familyrides: 만남·놀이기구를 현장에서 골라 고정 사진이 없어요) */
+const NB_NOPHOTO = new Set(["familyrides"]);
+const NB_PICK = {
+  flightout: ["pvg-t1-arrive"], airport: ["pvg-t1-depart"], maglev: ["maglev-front"], tunnel: ["tunnel-car"],
+  tower: ["book:b09-duoyun-window", "shanghai-tower"], parade: ["book:b36-disney-parade", "parade-rapunzel"], castle: ["castle-night-show"],
+  break3: ["15-signal"], riverlunch: ["08-t11"], bfcview: ["fosun-art-center"], shop: ["first-foodhall"]
+};
+/* 고른 식당별(지점 사진이 없으면 권역 사진) */
+const NB_SHOP_PICK = {
+  firstTea: ["10-t10"], apoTea: [],
+  nanxiang: ["book:b58-nanxiang-shop", "nanxiang-yuyuan"], songhelouYuyuan: ["book:yu-book-noodleshop", "yuyuan-bazaar-night"], yulan: ["yuyuan-bazaar-night"],
+  laoji: ["bfc-area"], tangBfc: ["bfc-area"], pvk: [], bbq: ["barbossa"]
+};
+/* 같은 원본을 홈에서 다르게 부를 때(사진 속 대상이 바뀌지 않는 범위) */
+const NB_LABEL = { "08-t11": "주가각 강변", "10-t10": "강남제일다루의 금목서 아이스티" };
+function nbBook(id) {
+  if (typeof famBlobs === "undefined" || !famBlobs.has(id)) return null;
+  const r = [...famTable, ...famExtra].find(r => r.id === id); if (!r) return null;
+  return { file: famUrl(id), w: r.width, h: r.height, label: r.caption.split(" · ")[0], alt: r.caption + " · 가족 여행책 사진", book: true };
+}
+function nbPickOf(keys) {
+  for (const k of keys || []) {
+    if (k.startsWith("book:")) { const b = nbBook(k.slice(5)); if (b) return { key: k, p: b }; }
+    else if (photoBank[k]) { const p = photoBank[k]; return { key: k, p: NB_LABEL[k] ? { ...p, label: NB_LABEL[k] } : p }; }
+  }
+  return null;
+}
 function nbPhotoOf(id) {
   if (NB.cards[id] || NB_NOPHOTO.has(id)) return null;
-  let keys = placePhotos[id];
-  if (!keys) {
-    const shop = id === "dinner1" ? DIN1() : id === "bfc" ? (din2Get() || {}).shop : id === "dinner3" ? DIN3() : NB_TEA[id];
-    keys = shop && placePhotos[shop];
-  }
-  const k = keys && keys.find(k => photoBank[k]);
-  return k ? { key: k, p: photoBank[k] } : null;
+  const shop = id === "dinner1" ? DIN1() : id === "bfc" ? (din2Get() || {}).shop : id === "dinner3" ? DIN3() : id === "tea" ? "firstTea" : null;   // 찻집은 기본 동선(강남제일다루)
+  if (id === "bfc" && !shop) return nbPickOf(["yuyuan-bazaar-night"]);   // 식당을 고르기 전: 저녁 동선의 예원 상가(구곡교와 다른 장면)
+  if (shop) return nbPickOf(NB_SHOP_PICK[shop] || placePhotos[shop]);
+  return nbPickOf(NB_PICK[id] || placePhotos[id]);
 }
 function nbDayPlan(d) {
   const stops = mapStops(d), legs = legsFor(d, stops).flat(), order = visitOrder(days[d], true);
@@ -114,18 +141,34 @@ function nbSlip(l) {
   return '<div class="nb-link">' + nbSlipBtn(l, "", t + H(nbShort(l)), mapIcons[l.icon] || mapIcons.walk) + '</div>';
 }
 const nbMain = legs => [...legs].reverse().find(l => l.icon !== "walk") || legs.find(l => l.time) || legs[legs.length - 1];
+/* v2.14 앱 방문 도장 11곳: 장소 그림 도장을 찍기 전엔 연하게, 찍으면 같은 그림이 선명한 인주색으로(홈·도장 모음·어른용·아이용 같은 그림).
+   그림 모양(투명도)만 써서 한 가지 색으로 칠하니 기존 3개와 새 8개의 농도·틀이 같아요. */
+function nbImprint(id) {
+  const c = NB.cards[id], u = NB_DIR + "stamp-" + id + ".webp";
+  return '<span class="nb-imp" data-stamp="' + id + '"><span class="nb-imp-art" style="-webkit-mask-image:url(' + u + ');mask-image:url(' + u + ')"></span><span class="nb-imp-zh" lang="zh-CN">' + H(c.zh || "") + '</span></span>';
+}
+const nbStampLabel = (id, on) => nbName(id) + " 앱 방문 도장 · " + (on ? "찍었어요 · 누르면 취소" : "아직 안 찍었어요 · 누르면 찍기");
 function nbStampButton(id) {
-  const c = NB.cards[id], on = nbStamps().has(id);
-  const signed = c.imprint
-    ? '<span class="nb-imprint nb-ink-' + id + '"><img src="' + NB_DIR + 'stamp-' + id + '.webp" alt=""><span class="nb-imprint-zh" lang="zh-CN">' + H(c.zh) + '</span></span>'
-    : '<span class="nb-ink">' + H(c.name) + '</span>';
-  return '<button class="nb-stamp" data-act="stamp" data-id="' + id + '" aria-pressed="' + on + '" aria-label="' + H(nbName(id)) + (on ? " 앱 방문 도장 취소" : " 앱 방문 도장 찍기") + '"><span class="nb-blank">' + nbIcon.stamp + '<span>방문 도장</span></span><span class="nb-signed" aria-hidden="true">' + signed + '</span></button>';
+  const on = nbStamps().has(id);
+  return '<button class="nb-stamp" data-act="stamp" data-id="' + id + '" aria-pressed="' + on + '" aria-label="' + H(nbStampLabel(id, on)) + '">' + nbImprint(id) + '<span class="nb-stamp-cap" aria-hidden="true">' + (on ? "찍었어요" : "방문 도장") + '</span></button>';
 }
 /* 카드에 보이는 시각·이름: 지도 핀과 같은 값(정대광장 ‘13시 무렵(계획)’, 바꾼 저녁 식당 이름) */
 function nbWhen(e) { return e.s && e.s.when ? e.s.when : timeLabel(e.x); }
 /* 메모 한 줄: 수첩 손글씨 메모 → 고른 식당·장소 메모. 후보 수 같은 배지는 상세에서 */
 const nbMemoOk = m => m && !/후보|\d곳/.test(m) ? m : "";   // 후보 수 배지는 홈에 두지 않아요
+/* v2.14 공항 두 장면: 출발·도착 시각을 나눠 적고, 사진·제목은 공항 안내(도착/출국)를 먼저 여는 상세로 */
+const NB_PVG = new Set(["flightout", "airport"]);
+function nbAirTitle(e) {
+  const kid = mode === "kid";
+  if (e.id === "flightout") {
+    const l = e.legs.find(l => l.item === "flightout"), arr = (((l && l.sub) || "").match(/(\d{1,2}:\d\d) 도착/) || [])[1];
+    return kid ? { name: "상하이에 도착했어요", memo: "", clock: arr ? arr + " 도착" : "" } : { name: "푸동공항 T1 도착", memo: "인천 T2 " + timeLabel(e.x) + " 출발 · KE881", clock: arr ? arr + " 도착" : "" };
+  }
+  const fly = byId.flyhome, no = (fly.name.match(/[A-Z]{2}\d+/) || [""])[0];
+  return kid ? { name: "집에 가는 비행기를 타러 가요", memo: "", clock: nbWhen(e) + " 도착" } : { name: e.x.name, memo: "귀국편 " + no + " " + timeLabel(fly) + " 출발", clock: nbWhen(e) + " 도착 목표" };
+}
 function nbTitle(e) {
+  if (NB_PVG.has(e.id)) return nbAirTitle(e);
   const x = e.x, s = e.s;
   if (mode === "kid") return { name: NB.cards[e.id] ? NB.cards[e.id].kidName : NB_KIDNAME[e.id] || nbKidName(e.id, x), memo: "" };
   const swapped = s && s.note && ((e.id === "dinner1" && DIN1() !== "lamb") || (e.id === "bfc" && s.label === "예원 저녁"));
@@ -135,18 +178,19 @@ function nbTitle(e) {
 function nbCard(d, e, k) {
   const id = e.id, x = e.x, kid = mode === "kid", c = NB.cards[id], ph = nbPhotoOf(id), t = nbTitle(e);
   const main = e.kind === "move" ? nbMain(e.legs) : null, before = e.legs.filter(l => l !== main);
-  const open = c ? 'data-act="nbOpen" data-id="' + id + '"' : 'data-act="stop" data-id="' + id + '"';
+  const open = c ? 'data-act="nbOpen" data-id="' + id + '"' : NB_PVG.has(id) ? 'data-act="pvg" data-id="' + id + '"' : 'data-act="stop" data-id="' + id + '"';
   let pic = "";
   if (c) pic = '<button class="nb-photo" ' + open + ' aria-label="' + H(t.name) + ' 사진과 장소 안내"><span class="nb-print"><img class="nb-scene nb-scene-' + id + '" src="' + NB_DIR + 'photo-' + id + '.webp" alt="' + H(c.alt) + '" width="590" height="392" decoding="async"><span class="nb-foot">' + H(c.label) + '</span><img class="nb-sticker" src="' + NB_DIR + 'sticker-' + id + '.webp" alt="" width="72" height="72"></span></button>';
   else if (ph) pic = '<button class="nb-photo" ' + open + ' aria-label="' + H(t.name) + ' 사진과 장소 안내"><span class="nb-print"><img class="nb-scene" src="' + H(ph.p.file) + '" alt="' + H(ph.p.alt || ph.p.label) + '" width="' + ph.p.w + '" height="' + ph.p.h + '" decoding="async"><span class="nb-foot">' + H(ph.p.label) + '</span></span></button>';
   const star = kid && hasKidStuff(id) ? '<span class="kidstar" aria-label="아이용 자료 있음">★</span>' : "";
-  const note = '<button class="nb-title" ' + open + '><time class="nb-clock">' + H(nbWhen(e)) + '</time><strong>' + star + H(t.name) + '</strong>' + (t.memo ? '<span class="nb-memo">' + H(t.memo) + '</span>' : "") + '</button>' +
+  const note = '<button class="nb-title" ' + open + '><time class="nb-clock">' + H(t.clock || nbWhen(e)) + '</time><strong>' + star + H(t.name) + '</strong>' + (t.memo ? '<span class="nb-memo">' + H(t.memo) + '</span>' : "") + '</button>' +
     (kid ? "" : noteBadge(id)) +
     (kid && c ? '<p class="nb-prompt">' + H(c.prompt) + '</p><button class="nb-listen" data-act="nbListen" data-id="' + id + '" aria-pressed="false" aria-label="' + H(c.kidName) + ' 이야기 듣기">' + nbIcon.speak + '<span>듣기</span></button>' : "") +
     (c ? nbStampButton(id) : "") + nbActs(e);
   /* 이동이 일정인 사진 카드(자기부상열차·나룻배·체크아웃): 타는 곳 사진 다음에 그 이동표 */
-  const after = main ? '<div class="nb-link">' + nbSlipBtn(main, "", H(nbShort(main)), mapIcons[main.icon] || mapIcons.walk) + '</div>' : "";
-  return before.map(l => nbSlip(l)).join("") +
+  const slip = main ? '<div class="nb-link">' + nbSlipBtn(main, "", (id === "flightout" ? '<time>' + H(timeLabel(x)) + ' 출발</time> ' : "") + H(nbShort(main)), mapIcons[main.icon] || mapIcons.walk) + '</div>' : "";
+  const first = id === "flightout" ? slip : "", after = id === "flightout" ? "" : slip;   // 비행은 도착 사진 앞에
+  return before.map(l => nbSlip(l)).join("") + first +
     '<article class="nb-entry' + (pic ? " nb-e" + (k % 2) : " nb-plain") + '" id="nb-' + id + '" tabindex="-1" data-item="' + id + '">' + pic + '<div class="nb-note">' + note + '</div></article>' + after;
 }
 /* 사진 없는 이동 일정: 시간까지 적은 작은 이동표 한 장(누르면 기존 이동 안내). 접근 도보는 그 위 작은 표 */
@@ -166,7 +210,7 @@ function nbMini(e) {
 function nbSpreadHTML(d) {
   let k = 0;
   const html = nbDayPlan(d).map(e => e.kind === "mickey" ? nbMickeyCard(e) : e.kind === "optional" || e.kind === "skip" ? nbMini(e) : e.kind === "move" && !NB.cards[e.id] && !nbPhotoOf(e.id) && e.legs.length ? nbMoveCard(e) : (NB.cards[e.id] || nbPhotoOf(e.id) ? nbCard(d, e, k++) : nbCard(d, e, 0))).join("");
-  return '<section class="nb-spread" id="nbSpread" aria-label="' + kidDayNames[d] + ' 전체 일정 수첩">' + html + '<p class="nb-end" aria-hidden="true">— ' + H(days[d].date) + ' 끝 —</p>' + nbToolsHTML(d) + '</section>';
+  return '<section class="nb-spread" id="nbSpread" aria-label="' + kidDayNames[d] + ' 전체 일정 수첩">' + html + '<p class="nb-end" id="nbEnd">' + H(days[d].date) + ' 끝</p></section>';
 }
 function nbHeadHTML(d) {
   const dd = days[d], n = nbStamps().size;
@@ -174,18 +218,19 @@ function nbHeadHTML(d) {
     '<div class="nb-bar"><span class="nb-date">' + H(kidDayNames[d] + " · " + NB_ROUTE[d]) + '</span><button class="nb-album" data-act="stampbook" data-id="">' + nbIcon.stamp + '현장 도장 찾기<span class="nb-arr" aria-hidden="true"> ›</span></button></div>' +
     '<p class="nb-tally" aria-live="polite">앱 도장 ' + n + '/' + nbAllIds().length + '</p></section>';
 }
-/* 그날 요약·그날 그림·계획표 동선 지도는 맨 위 대신 그날 마지막 일정 뒤에 */
-function nbToolsHTML(d) {
-  const dd = days[d], cover = artBank["cover" + d], kid = mode === "kid";
-  return '<div class="nb-tools"><p class="greeting nb-greet" id="greeting">' + H(greetingText(mode, d, names)) + '</p>' + (kid ? "" : '<details class="nb-brief"><summary>' + H(dd.cue) + '</summary><p>' + H(dd.brief) + '</p></details>') +
-    '<div class="nb-tool-btns"><button class="nb-cover" data-act="art" data-id="cover' + d + '" aria-label="' + H(cover.title) + ' 크게 보기"><img src="' + H(cover.file) + '" alt="" width="40" height="' + Math.round(40 * cover.h / cover.w) + '"><span>그날 그림</span></button>' +
-    (kid ? "" : btn("maps", "", "계획표 동선 지도 " + dd.maps.length + "장", "nb-act nb-maps")) + '</div></div>';
+/* v2.14: 날짜 선택 바로 아래 작은 ‘동선지도 보기’ 하나(누르면 그날 계획표 지도·확대 화면). 홈에는 지도를 펼쳐 두지 않아요. */
+function nbMapLineHTML(d) {
+  const n = days[d].maps.length;
+  return '<div class="nb-mapline" id="nbMapLine"><button class="nb-mapbtn" data-act="maps" data-id="" aria-label="' + H(days[d].date + " " + kidDayNames[d] + " 동선지도 보기 · 지도 " + n + "장") + '">' + nbIcon.map + '<span>동선지도 보기</span><small>' + n + '장</small></button></div>';
 }
-function nbCreditsHTML(d) {
-  const plan = nbDayPlan(d), ids = plan.filter(e => NB.cards[e.id]).map(e => e.id);
-  const ph = [...new Set(plan.map(e => e.x && nbPhotoOf(e.id)).filter(Boolean).map(p => p.key))].map(k => photoBank[k]);
-  const li = (label, a, lic, url, src) => '<li>' + H(label) + ' · ' + H(a) + ' · <a href="' + H(url) + '" target="_blank" rel="noopener">' + H(lic) + '</a> · <a href="' + H(src) + '" target="_blank" rel="noopener">원본</a></li>';
-  return '<details class="nb-credits"><summary>사진·그림 출처</summary><p>' + H(NB.artNote) + '</p><ul>' + ids.map(id => { const c = NB.cards[id], r = c.credit; return li(c.label, r.author, r.license, r.licenseUrl, r.source); }).join("") + ph.map(p => li(p.label, p.author, p.license, p.licenseUrl, p.source)).join("") + '</ul>' + (ph.length ? '<p class="muted">' + H(photoRightsNote) + '</p>' : "") + '<p><a href="media/notebook/OFL-NanumPen.txt" target="_blank" rel="noopener">나눔손글씨 펜 글꼴 라이선스</a></p></details>';
+/* v2.14: 사진·그림·글꼴 출처는 홈 대신 설정 맨 아래(상세의 사진 캡션에도 촬영자·이용 조건) */
+function creditsSettingsHTML() {
+  const li = (label, a, lic, url, src) => '<li>' + H(label) + ' · ' + H(a) + ' · <a href="' + H(url) + '" target="_blank" rel="noopener">' + H(lic) + '</a>' + (src ? ' · <a href="' + H(src) + '" target="_blank" rel="noopener">원본</a>' : "") + '</li>';
+  const cards = Object.values(NB.cards).map(c => li(c.label, c.credit.author, c.credit.license, c.credit.licenseUrl, c.credit.source));
+  const photos = Object.values(photoBank).map(p => li(p.label, p.author, p.license, p.licenseUrl, p.source));
+  return '<section class="set-sec" id="setCredits" tabindex="-1" aria-labelledby="setCreditsH"><h2 id="setCreditsH">사진·그림·글꼴 출처</h2><details class="nb-credits"><summary>사진 ' + (cards.length + photos.length) + '장의 촬영자와 이용 조건</summary><p>' + H(NB.artNote) + '</p><ul>' + cards.join("") + photos.join("") + '</ul><p class="muted">' + H(photoRightsNote) + '</p></details>' +
+    '<p class="muted">손글씨 글꼴: 나눔바른펜 Regular(네이버 나눔글꼴, SIL Open Font License 1.1) · <a href="media/fonts/LICENSE-NanumBarunpen.txt" target="_blank" rel="noopener">글꼴 라이선스</a> · <a href="https://hangeul.naver.com/font" target="_blank" rel="noopener">네이버 글꼴 소개</a></p>' +
+    '<p class="muted">여행책 사진 67장은 가족이 가진 한국어 여행책을 찍은 사진이라 가족 링크로 연 휴대폰에만 저장되고, 공개 출처 목록에는 싣지 않아요.</p></section>';
 }
 
 /* ── 듣기: 수첩 이야기 음성(media/notebook/audio-<id>.mp3, 오프라인 저장) ── */
@@ -241,6 +286,47 @@ v29Sheet = function (type, id, html) {
   return html;
 };
 
+/* ── v2.14 푸동공항 안내: 한 페이지를 두 날짜에서 다른 문맥으로(첫날=상하이 도착, 마지막 날=상하이 출국) ──
+   기존 상세(항공편·바우처·동선·게이트 식당)는 그대로 아래에 두고, 위에 공항 머리말과 그날 안내 순서를 붙여요. */
+const PVG = { ko: "상하이 푸동국제공항", zh: "上海浦东国际机场", code: "PVG", t1: "上海浦东国际机场1号航站楼" };
+const PVG_STEPS = {
+  arrive: { title: "상하이 도착 · 12.26", steps: [
+    ["입국 심사", "入境 · 入境检查", "入境 표지를 따라가 입국 심사를 받아요. 가족 여권 일곱 개는 한 사람이 모아 들고 가면 빨라요."],
+    ["짐 찾기", "行李提取", "KE881 짐이 나오는 벨트 번호는 도착 후 전광판에서 확인해요. 유모차 받는 곳은 탑승 전에 대한항공 직원에게 물어 둔 대로 가요."],
+    ["세관 지나 도착 홀로", "海关 · 到达", "신고할 물건이 없으면 녹색 통로로 나가요. 관광안내대는 도착 출구 쪽에 있어요."],
+    ["자기부상열차 타러 가기", "磁浮 · Maglev", "도착 홀에서 磁浮 표지를 따라가요. 표 사는 곳·롱양루 환승·호텔까지는 아래 열차 안내에 있어요."]], go: ["stop", "maglev", "자기부상열차 발권·환승 안내"] },
+  depart: { title: "상하이 출국 · 12.29", steps: [
+    ["체크인", "值机 · 大韩航空", "출발층 전광판에서 KE888·大韩航空 카운터 줄을 찾아 여권을 내고 캐리어를 부쳐요."],
+    ["유모차 위탁 확인", "婴儿车托运", "유모차 두 대를 탑승구까지 쓸 수 있는지, 인천 어디에서 돌려받는지 카운터에서 확인해요."],
+    ["출국 심사·보안검색", "出境 · 安检", "国际出发 표지를 따라 출국 심사와 보안검색을 지나요."],
+    ["탑승구 찾기", "登机口", "게이트는 탑승권과 전광판으로 확인해요. 아직 배정 전이거나 바뀌면 전광판을 다시 봐요. 근처 식당은 아래 ‘탑승구 근처 식당’에 있어요."]] }
+};
+function pvgHead(ctx) {
+  const p = photoBank[ctx === "arrive" ? "pvg-t1-arrive" : "pvg-t1-depart"];
+  return '<section class="pvg-head" id="pvgHead" data-ctx="' + ctx + '"><figure class="pvg-fig"><img src="' + H(p.file) + '" alt="' + H(p.alt || p.label) + '" width="' + p.w + '" height="' + p.h + '"><figcaption>' + H(p.label) + ' · ' + H(p.author) + ' · <a href="' + H(p.licenseUrl) + '" target="_blank" rel="noopener">' + H(p.license) + '</a> · <a href="' + H(p.source) + '" target="_blank" rel="noopener">원본</a>' + (p.changes ? ' · ' + H(p.changes) : "") + '</figcaption></figure>' +
+    '<h2 class="pvg-name">' + H(PVG.ko) + '</h2><p class="pvg-zh"><span lang="zh-CN">' + H(PVG.zh) + '</span> <b class="pvg-code">' + PVG.code + '</b></p>' +
+    '<div class="btns">' + btn("copy", PVG.t1, "T1 중국어 목적지 복사", "btn subbtn") + '</div></section>';
+}
+function pvgGuide(ctx) {
+  const g = PVG_STEPS[ctx];
+  return '<section class="pvg-guide" id="pvgGuide-' + ctx + '"><h3 class="section">' + H(g.title) + '</h3><ol class="pvg-steps">' + g.steps.map(([t, zh, d]) => '<li><b>' + H(t) + '</b> <span lang="zh-CN">' + H(zh) + '</span><p>' + H(d) + '</p></li>').join("") + '</ol>' +
+    (g.go ? '<div class="btns">' + btn(g.go[0], g.go[1], g.go[2] + " ›", "btn") + '</div>' : "") +
+    '<p class="muted">공항 운영사 안내: <a href="https://www.shanghaiairport.com/enpd/jichang1/index.html" target="_blank" rel="noopener">도착 ↗</a> · <a href="https://www.shanghaiairport.com/enpd/jichangchufa/index.html" target="_blank" rel="noopener">출발 ↗</a> · 게이트·수하물 벨트는 당일 전광판이 기준이에요.</p></section>';
+}
+function pvgOther(ctx) {
+  return ctx === "arrive" ? '<details class="pvg-other"><summary>마지막 날 출국 안내</summary><div class="btns">' + btn("stop", "airport", "12.29 푸동공항 출국 안내 열기", "btn subbtn") + '</div></details>'
+    : '<details class="pvg-other"><summary>첫날 도착 안내</summary><div class="btns">' + btn("stop", "flightout", "12.26 푸동공항 도착 안내 열기", "btn subbtn") + '</div></details>';
+}
+const _v29SheetPvg = v29Sheet;
+v29Sheet = function (type, id, html) {
+  html = _v29SheetPvg(type, id, html);
+  if (type !== "stop") return html;
+  if (id === "flightout") return pvgHead("arrive") + pvgGuide("arrive") + html + pvgOther("arrive");
+  if (id === "airport") return pvgHead("depart") + pvgGuide("depart") + html + pvgOther("depart");
+  if (id === "flyhome") return pvgHead("depart") + '<div class="btns">' + btn("stop", "airport", "푸동공항 출국 안내(체크인·유모차·탑승구)", "btn subbtn") + '</div>' + html;
+  return html;
+};
+
 /* ── 새 화면 종류: 현장 도장 찾기 ── */
 function nbStampbook() {
   const s = nbStamps(), copyBtn = v => '<button class="btn subbtn copy-btn" data-act="copyAddr" data-id="' + H(v) + '">주소 복사</button>';
@@ -251,12 +337,12 @@ function nbStampbook() {
   const nearby = '<details class="nb-field"><summary><strong>' + H(nb.title) + '</strong><small>12.26 첫째 날 · 공식 안내</small></summary>' + nb.places.map(([k, zh, a]) => '<p><b>' + H(k) + '</b>' + (zh ? '<br><span lang="zh-CN">' + H(zh) + '</span>' : "") + '<br><span lang="zh-CN">' + H(a) + '</span></p>').join("") + '<p class="muted">' + H(nb.note) + '</p><div class="nb-links"><a href="' + H(nb.link[1]) + '" target="_blank" rel="noopener">' + H(nb.link[0]) + ' ↗</a></div></details>';
   const ask = '<div class="nb-ask"><b>직원에게 보여주세요</b><p lang="zh-CN">' + H(NB.ask.zh).replace(/\n/g, "<br>") + '</p><small>' + H(NB.ask.ko) + '</small>' + btn("copy", NB.ask.zh.replace(/\n/g, " "), "중국어 복사", "lite") + '</div>';
   const app = NB.spreads.map((ids, d) => '<div class="nb-col-day"><b>' + days[d].date + ' ' + kidDayNames[d] + '</b><span>' + ids.filter(i => s.has(i)).length + '/' + ids.length + '</span></div><div class="nb-collection">' + ids.map(id => { const c = NB.cards[id], on = s.has(id);
-    return '<div class="nb-col' + (on ? "" : " nb-off") + '" data-collect="' + id + '"><span class="nb-col-mark" aria-hidden="true">' + (c.imprint ? '<span class="nb-imprint nb-ink-' + id + '"><img src="' + NB_DIR + 'stamp-' + id + '.webp" alt=""><span class="nb-imprint-zh" lang="zh-CN">' + H(c.zh) + '</span></span>' : '<span class="nb-ink">' + H(c.name) + '</span>') + '</span><b>' + H(nbName(id)) + '</b><small class="nb-col-state">' + (on ? "찍었어요" : "아직 빈칸") + '</small></div>'; }).join("") + '</div>').join("");
+    return '<div class="nb-col' + (on ? "" : " nb-off") + '" data-collect="' + id + '" role="img" aria-label="' + H(nbName(id) + " 앱 방문 도장 · " + (on ? "찍었어요" : "아직 빈칸")) + '"><span class="nb-col-mark" aria-hidden="true">' + nbImprint(id) + '</span><b>' + H(nbName(id)) + '</b><small class="nb-col-state">' + (on ? "찍었어요" : "아직 빈칸") + '</small></div>'; }).join("") + '</div>').join("");
   return ["현장 도장 찾기", '<h2>종이 도장 찾으러</h2>' +
     '<div class="nb-kinds"><p><b class="nb-k-paper">종이 도장</b> 현장 안내소·우체국·파크 기계에서 가져간 수첩이나 엽서에 직접 찍어요.</p><p><b class="nb-k-app">앱 도장</b> 홈 사진 수첩의 ‘앱 방문 도장’ 버튼으로 이 휴대폰에만 기록해요.</p></div>' +
     '<h3 class="section">현장에서 종이 도장 찍는 곳</h3>' + field + nearby + ask +
     '<h3 class="section">앱 방문 도장 모음 <span class="nb-tally">앱 도장 ' + s.size + '/' + nbAllIds().length + '</span></h3><p class="muted">사진 수첩에서 누른 도장이에요. 다시 누르면 취소돼요.</p>' + app +
-    '<details class="nb-credits"><summary>도장 사진과 디자인 출처</summary><p>2019년 상하이에서 찍은 난징루 건물 도장과 상하이시의 푸둥 도장 소개 자료를 참고해, 가족 여행용 도안 세 가지를 새로 그렸어요.</p><p><a href="https://www.chuor.org/zh/page/上海旅游咨询服务中心" target="_blank" rel="noopener">수집가가 올린 상하이 도장 사진 ↗</a></p></details>'];
+    '<details class="nb-credits"><summary>도장 사진과 디자인 출처</summary><p>2019년 상하이에서 찍은 난징루 건물 도장과 상하이시의 푸둥 도장 소개 자료를 참고해 가족 여행용 도안 세 가지를 새로 그렸고, 나머지 여덟 곳은 같은 판화 느낌으로 새로 그린 그림이에요. 앱에서는 모두 같은 인주색으로 찍혀요.</p><p><a href="https://www.chuor.org/zh/page/上海旅游咨询服务中心" target="_blank" rel="noopener">수집가가 올린 상하이 도장 사진 ↗</a></p></details>'];
 }
 const _v29SheetFor211 = v29SheetFor;
 v29SheetFor = function (type, id) {
@@ -289,6 +375,7 @@ v29Act = function (a, id, t) {
   if (a === "nbListen") { nbListen(id); return true; }
   if (a === "nbOpen") { saveQuery(); openSheet(mode === "kid" ? "kid" : "stop", id, true, t); return true; }
   if (a === "toRow") { nbGoRow(id); return true; }
+  if (a === "pvg") { if (!el("modal").open) { saveQuery(); openSheet("stop", id, true, t); } return true; }   // 공항 사진·제목: 어른용·아이용 모두 공항 안내
   if (a === "modePick") {
     if (el("modal").open) return true;
     nbStop(); const y = window.scrollY; pickMode(id); window.scrollTo(0, Math.min(y, document.body.scrollHeight));

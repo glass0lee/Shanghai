@@ -1,7 +1,13 @@
-Copyright (c) 2010, NHN Corporation (http://www.nhncorp.com),
-with Reserved Font Name Nanum, Naver Nanum, NanumGothic, Naver 
-NanumGothic, NanumMyeongjo, Naver NanumMyeongjo, NanumBrush, Naver
-NanumBrush, NanumPen, Naver NanumPen.
+나눔바른펜 Regular (NanumBarunpenR.woff2)
+- 글꼴: 네이버 나눔글꼴 · 나눔바른펜 Regular (Version 1.000; Build 20140922, NHN Corporation)
+- 받은 곳: npm 패키지 @kfonts/nanum-barun-pen 0.2.0의 NanumBarunpenR.woff2(원본 TTF를 웹 글꼴로 바꾼 파일, 앱에서는 그대로 사용)
+- 글자 범위: 현대 한글 11,172자 전체 · 한글 자모 · 영문·숫자·기본 문장부호
+- 소개: https://hangeul.naver.com/font
+- 라이선스 안내: https://help.naver.com/service/30016/contents/18088?lang=ko&osType=PC
+- 이용 조건: SIL Open Font License 1.1 (아래 전문). 글꼴 자체를 단독으로 판매하지 않아요.
+
+Copyright (c) 2014, NHN Corporation (http://www.nhncorp.com),
+with Reserved Font Name Nanum, Naver Nanum, NanumBarunpen, Naver NanumBarunpen.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

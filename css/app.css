@@ -561,7 +561,8 @@ p.leg-h{font-size:18px}
 .st-top .st-row{padding:6px}
 .kid-open{border-color:#e08a00}
 /* ═════════ v2.11 종이 여행수첩(시안 1안) ═════════ */
-@font-face{font-family:TripPen;src:url(../media/notebook/trip-pen.woff) format("woff");font-display:swap}
+/* v2.14 손글씨: 나눔바른펜 Regular(현대 한글 11,172자 전체) — 한 글꼴로만 보이도록 글꼴을 받을 때까지 기다려요(오프라인 저장 목록에 포함) */
+@font-face{font-family:TripPen;src:url(../media/fonts/NanumBarunpenR.woff2) format("woff2");font-display:block}
 header.bookhead{position:sticky;top:0;z-index:5;background:#fff7e6;padding:4px 10px 4px 14px;gap:3px;min-height:54px;border-bottom:1px solid #a3907190;box-shadow:0 1px 0 #fff7e6}
 header .brandmark{display:inline-flex;align-items:center;gap:6px;margin-right:auto;white-space:nowrap;font:650 13px/1.3 var(--serif);letter-spacing:.03em;color:#443b31}
 header .brandmark i{font:750 14px/1.1 var(--serif);color:#fff0d9;background:#a2392b;border-radius:3px;padding:3px 4px 2px;transform:rotate(-4deg);margin:0;box-shadow:inset 0 0 0 1px #fbf1dd}
@@ -815,3 +816,61 @@ body.kid-ui .nb-print .nb-sticker,body.kid-ui .nb-e1 .nb-print .nb-sticker{width
 .nb-memo{font-size:clamp(16px,4.6vw,19px)}
 .nb-scene{height:clamp(120px,34vw,144px)}
 body[data-tab=home] #app{overflow-x:clip}
+
+/* ═════ v2.14 상단 지도 · 끝 표시 · 손글씨 크기 · 그림 도장 11곳 · 공항 안내 ═════ */
+.nb-mapline{display:flex;justify-content:flex-start;margin:2px 0 0}
+.nb-mapbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid #b9ab8f;border-radius:999px;background:#fffaf0;color:#2c4a43;font-size:14.5px;font-weight:750}
+.nb-mapbtn svg{width:19px;height:19px}.nb-mapbtn small{font-size:12px;font-weight:600;color:#6d6656}
+.nb-h{font-size:clamp(27px,8vw,35px);line-height:1.18}
+.nb-foot{font-size:15px;line-height:22px}
+.nb-memo{font-size:16px;line-height:1.25}
+body.kid-ui .nb-prompt{font-size:18px;line-height:1.3}
+.nb-end{font:700 15px/1.3 var(--serif);letter-spacing:.5px;color:#8a7058;margin:18px 0 6px}
+/* 그림 도장: 그림의 모양만 써서 한 색으로(찍기 전 연하게 · 찍은 뒤 인주색) */
+.nb-stamp{display:inline-grid;justify-items:center;gap:1px;min-width:0;min-height:48px;padding:2px 4px;color:#9d8b72;background:none;border:0}
+.nb-imp{position:relative;display:block;width:84px;height:58px;color:inherit;transform:rotate(-6deg)}
+.nb-imp::before{content:"";position:absolute;inset:0;border:2px solid currentColor;border-radius:5px 14px 5px 13px;opacity:.55}
+.nb-imp-art{position:absolute;left:5px;top:4px;width:56px;height:50px;background:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+.nb-imp-zh{position:absolute;right:3px;top:4px;bottom:4px;width:15px;display:grid;place-items:center;writing-mode:vertical-rl;font:800 9.5px/1 var(--serif);letter-spacing:0;border-left:1px solid currentColor;overflow:hidden;white-space:nowrap}
+.nb-stamp[aria-pressed=false] .nb-imp{opacity:.42}
+.nb-stamp[aria-pressed=true]{color:#c2321f}
+.nb-stamp[aria-pressed=true] .nb-imp{opacity:.93;animation:nbland .22s ease-out}
+.nb-stamp[aria-pressed=true] .nb-imp::before{opacity:1}
+.nb-stamp-cap{font-size:11.5px;font-weight:750;color:#6e5040;line-height:1.2}
+.nb-stamp[aria-pressed=true] .nb-stamp-cap{color:#a8301f}
+@media(prefers-reduced-motion:reduce){.nb-stamp[aria-pressed=true] .nb-imp{animation:none}}
+body.kid-ui .nb-stamp{position:static;grid-column:1/-1;justify-self:end;margin-top:2px;z-index:auto}
+body.kid-ui .nb-note{padding-right:0}
+.nb-col-mark .nb-imp{color:#c2321f;transform:rotate(-5deg) scale(.9)}
+.nb-col.nb-off .nb-col-mark{filter:none;opacity:1}
+.nb-col.nb-off .nb-col-mark .nb-imp{color:#9d8b72;opacity:.4}
+/* 푸동공항 안내 머리말 */
+.pvg-head{margin:0 0 12px}
+.pvg-fig{margin:0 0 8px}.pvg-fig img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:10px}
+.pvg-fig figcaption{font-size:12px;color:#5d5a4f;margin-top:4px}
+.pvg-name{margin:4px 0 0}.pvg-zh{margin:2px 0 6px;font-size:17px}.pvg-code{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid #2c4a43;border-radius:6px;font-size:13px;letter-spacing:1px}
+.pvg-steps{margin:6px 0 8px;padding-left:22px}.pvg-steps li{margin:6px 0}.pvg-steps p{margin:2px 0 0;font-size:14.5px}
+.pvg-other{margin:12px 0}
+/* v2.14 여행책 사진첩 */
+.book-entry{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin:0 0 10px;padding:8px 14px;border:1px solid #b9ab8f;border-radius:12px;background:#fffaf0;color:#2c4a43;font-size:16px;font-weight:750;text-align:left}
+.book-entry small{font-size:13px;color:#6d6656;font-weight:650}
+.book-sync{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0;padding:8px 12px;border-radius:10px;background:#f3ecdc;color:#4a4436;font-size:14px;font-weight:650}
+.book-sync.book-done{background:#e5efe7;color:#22513c}.book-sync.book-err{background:#fbe8e2;color:#8a2a17}
+.book-sync[hidden]{display:none}
+.book-retry{min-height:40px}
+.book-seg{flex-wrap:wrap}
+.book-grid{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.book-tile{display:grid;gap:4px;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit}
+.book-ph{display:block;width:100%;border-radius:8px;overflow:hidden;background:#efe7d6}
+.book-ph img{display:block;width:100%;height:100%;object-fit:contain}
+.book-grid .book-ph{aspect-ratio:4/3!important}.book-grid .book-ph img{object-fit:cover}
+.book-wait{background:repeating-linear-gradient(45deg,#efe7d6 0 10px,#e7dcc6 10px 20px)}
+.book-grid .book-wait::after{content:"준비 중";display:grid;place-items:center;height:100%;font-size:13px;color:#7a6f59}
+.book-cap{font-size:13.5px;line-height:1.3}.book-cap small{color:#8a7058;font-weight:700}
+.book-view figure{display:grid;align-content:start;gap:6px}
+.book-zoom{max-height:62vh;overflow:auto;touch-action:pan-x pan-y;border-radius:8px;background:#f6f1e6;overscroll-behavior:contain}
+.book-zoom .book-ph{margin:0 auto;background:none}.book-zoom img{max-height:62vh;width:100%;object-fit:contain}
+.book-zoom.zoomed img{max-height:none}
+.book-zoom .book-wait{display:grid;place-items:center;min-height:200px}
+.book-zoombar{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.book-links{display:flex;flex-wrap:wrap;gap:6px;margin:0}
