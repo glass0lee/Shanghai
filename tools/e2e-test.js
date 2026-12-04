@@ -2090,7 +2090,7 @@ async function scenarioUpgrade(fromDir, label, faultFile, marker = 'V28') {
   const snap = () => page.evaluate(async () => { await readFiles(); const out = []; for (const f of files) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await f.blob.arrayBuffer())); out.push(f.slot + ':' + f.type.split('/')[1] + ':' + f.blob.size + ':' + [...d].slice(0, 6).map(b => b.toString(16).padStart(2, '0')).join('')); } return out.sort().join(',') + ' · ' + localStorage.getItem('shTripTimes') + ' · ' + localStorage.getItem('shTripNotes') + ' · ' + localStorage.getItem('shTripDisneyDay') + ' · ' + localStorage.getItem('shMealDraft:weishui') + ' · ' + localStorage.getItem('shTripAte') + ' · ' + localStorage.getItem('shTripNames'); });
   const before = await snap();
   root = APP; faults = { [faultFile]: 'html200' }; await page.reload(); await sleep(2500);
-  const mid = await page.evaluate(m => ({ state: offlineState(), active: offline.active && offline.active.version, isNew: (m === 'DROUTES' ? typeof mapStops === 'function' : typeof V28 !== 'undefined') }), marker); const midSnap = await snap();
+  const mid = await page.evaluate(m => ({ state: offlineState(), active: offline.active && offline.active.version, isNew: (m === 'NB' ? typeof NB !== 'undefined' : m === 'DROUTES' ? typeof mapStops === 'function' : typeof V28 !== 'undefined') }), marker); const midSnap = await snap();
   rec(G, `새 버전을 받는 중 ${faultFile} 대신 오류 페이지(HTTP 200 HTML)`, `기존 버전 ${OLD.version}이 계속 사용 가능, 저장 자료 그대로`, `${JSON.stringify(mid)} · ${midSnap === before ? '저장 자료 동일' : '저장 자료 다름'}`, mid.active === OLD.version && mid.state.startsWith('ready') && !mid.isNew && midSnap === before);
   faults = {}; await page.reload();
   for (const t0 = Date.now(); Date.now() - t0 < 40000;) { if (await page.evaluate(async ([v, o]) => { const r = await navigator.serviceWorker.getRegistration(), k = await caches.keys(); return k.includes('sh-trip-' + v) && !k.includes('sh-trip-' + o) && !!r.active && !r.installing && !r.waiting; }, [PRE.version, OLD.version]).catch(() => false)) break; await sleep(300); }
@@ -2173,7 +2173,7 @@ async function scenarioD() {
     await scenarioA();
     if (ONLY) return;
     await scenarioBC();
-    await scenarioUpgrade(V29, 'v2.9', 'js/v29.js', 'DROUTES');
+    await scenarioUpgrade(V29, 'v2.9.1', 'js/v211.js', 'NB');   // v2.11: 지금 배포본(v2.9.1·v2.10 계열)에는 mapStops가 이미 있어, v2.11에만 있는 NB(사진 수첩 자료)로 새 코드 섞임을 판정
     await scenarioUpgrade(V27, 'v2.7', 'js/v28.js');
     await scenarioUpgrade(V26, 'v2.6', 'js/v27.js');
     await scenarioUpgrade(V25, 'v2.5', 'js/kid.js');
