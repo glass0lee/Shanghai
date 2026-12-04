@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-6119b2348d",
+ "version": "v2-5fceaf75ec",
  "files": [
   {
    "path": "index.html",
@@ -14,8 +14,8 @@ self.PRECACHE = {
   },
   {
    "path": "css/app.css",
-   "size": 72981,
-   "sha256": "fabc9533b4f0bcd92f5bd01213dd952258727be57353089398824ce7dadbd515"
+   "size": 76163,
+   "sha256": "a3d0bb1c3bcd06437f809bf1e427e5443e9139b36e7d1fc243d9ee77a12dfb28"
   },
   {
    "path": "data/book-display.json",
@@ -99,8 +99,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/app.js",
-   "size": 62094,
-   "sha256": "754da98bddbff0df528e48f8895d941e235c419764b5fab62e4bdbbe5c9fa424"
+   "size": 60130,
+   "sha256": "00991bfe5c05afd41e510b501aeef36b21339a5d8a336a59d1656dddc5144741"
   },
   {
    "path": "js/extras.js",
@@ -179,8 +179,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/v211.js",
-   "size": 19533,
-   "sha256": "de6235785aeb3cd7e5ebc6bc38881810a76470b767abf483ec0056a38ecd8087"
+   "size": 27465,
+   "sha256": "0deab810bc15b55b083089b1c056a4f59937ef839987b20d4d698124dc3606af"
   },
   {
    "path": "js/v27.js",

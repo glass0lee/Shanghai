@@ -587,7 +587,6 @@ body[data-tab=home] #app{background-color:#fff7e6;background-image:linear-gradie
 .nb-lantern{position:absolute;right:0;top:-4px;width:64px;height:62px;object-fit:contain;transform:rotate(6deg);filter:drop-shadow(1px 2px 1px #735c4635);pointer-events:none}
 .nb-bar{display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px solid #d3bda2;margin-top:4px}
 .nb-bar button{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:13px;font-weight:700;padding:0 2px}
-.nb-jump{color:#4f5b49}
 .nb-album{color:#8b3428}.nb-album svg{width:16px;height:16px}
 .nb-tally{font-size:12px;color:#7a6a55;text-align:right;margin:2px 0 0}
 .nb-head .nb-tally{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -652,13 +651,6 @@ body.kid-ui .nb-signed{transform:scale(.72);transform-origin:right top}
 .nb-listen svg{width:20px;height:20px}
 .nb-listen[aria-pressed=true]{background:#32644e;color:#fff}
 /* 그날 전체 시간표 */
-.nb-timebook{margin:16px 0 6px;padding-top:12px;border-top:3px double #b9a47f}
-.nb-tb-h{font:700 22px/1.3 var(--serif);letter-spacing:-.05em;margin:0 0 4px;scroll-margin-top:70px}
-.nb-row{scroll-margin-top:80px}
-.nb-row.nb-hit{background:#f6e2b5;box-shadow:inset 4px 0 0 #a23b29;transition:background .3s}
-.nb-route{margin-top:18px;padding-top:12px;border-top:3px double #b9a47f}
-.nb-route .day-head{margin-bottom:6px}
-.nb-route-h{font:700 22px/1.3 var(--serif);letter-spacing:-.05em;margin:2px 0}
 .nb-credits{margin:14px 0 4px;font-size:13px;color:#5d5b4e}
 .nb-credits summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .nb-credits ul{padding-left:18px;margin:6px 0}.nb-credits li{margin:4px 0;overflow-wrap:anywhere}
@@ -691,3 +683,44 @@ body.kid-ui .nb-signed{transform:scale(.72);transform-origin:right top}
 .nb-col-mark{display:grid;place-items:center;min-height:58px}
 .nb-col .nb-imprint{transform:scale(.82) rotate(-5deg)}
 .nb-col.nb-off .nb-col-mark{filter:grayscale(1);opacity:.25}
+
+/* v2.12 하루 전체 수첩: 사진 없는 일정 카드 · 이동표 · 작은 줄 · 조작 버튼 */
+.nb-date{font-size:13px;font-weight:700;color:#4f5b49;padding:0 2px}
+.nb-entry{scroll-margin-top:150px}
+.nb-entry:focus{outline:none}.nb-entry:focus-visible{outline:2px solid #a23b29;outline-offset:2px}
+.nb-entry.nb-hit{background:#f6e2b5;box-shadow:inset 4px 0 0 #a23b29;transition:background .3s}
+.nb-entry.nb-plain,.nb-entry.nb-plain.nb-e1{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 0 8px}
+.nb-entry.nb-plain .nb-tile,.nb-entry.nb-plain.nb-e1 .nb-tile{grid-column:1;grid-row:1}
+.nb-entry.nb-plain .nb-note,.nb-entry.nb-plain.nb-e1 .nb-note{grid-column:2;grid-row:1;padding-left:0}
+.nb-tile{display:grid;place-items:center;width:64px;height:64px;padding:0;background:#fffcf4;border:1px solid #d8ceb9;box-shadow:1px 2px 2px #59463140;transform:rotate(-3deg)}
+.nb-e1 .nb-tile{transform:rotate(3deg)}
+.nb-tile-ico{display:grid;place-items:center;width:48px;height:48px;color:#5a4636}
+.nb-tile-ico svg{width:30px;height:30px}.nb-tile-ico img{width:48px;height:48px;object-fit:contain}
+.nb-note .tag{font-size:11px}
+.nb-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.nb-act{min-height:44px;padding:4px 10px;font-size:13px;font-weight:750;color:#244938;background:#f3ecd8;border:1px solid #b6a27f;border-radius:10px 3px 10px 3px;text-align:left}
+.nb-act-move{color:#315a4c;background:#e4e6ce;border-color:#9faa83}
+.nb-entry.nb-move{display:block;padding:4px 0 6px}
+.nb-entry.nb-move::before{content:"";display:block;width:2px;height:10px;margin:0 auto 4px;border-left:1.5px dashed #aa8164}
+.nb-slip-main{max-width:100%;width:100%;transform:rotate(-.6deg)}
+.nb-slip-main .nb-slip-ico{width:32px;height:32px}.nb-slip-main .nb-slip-ico svg{width:22px;height:22px}.nb-slip-main .nb-slip-ico img{width:30px;height:30px;object-fit:contain}
+.nb-slip-main time{color:#923827;font-variant-numeric:tabular-nums}
+.nb-move .nb-acts{justify-content:center;margin-top:6px}
+.nb-entry.nb-mini{display:block;padding:2px 0}
+.nb-mini-btn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;width:100%;min-height:48px;padding:6px 10px;text-align:left;border:1.4px dashed #b49a7c;border-radius:6px;color:#5d4a3a;background:#fbf4e2}
+.nb-mini-btn time{grid-row:1/3;align-self:center;font-weight:700;font-size:13px;color:#7d5a3f}
+.nb-mini-btn b{font-size:14px}.nb-mini-btn small{font-size:12px;color:#7a6a55}
+.nb-end{text-align:center;font:20px/1.2 TripPen,var(--serif);color:#8a7058;margin:14px 0 4px}
+body.kid-ui .nb-entry.nb-plain,body.kid-ui .nb-entry.nb-plain.nb-e1{grid-template-columns:64px minmax(0,1fr);gap:12px}
+body.kid-ui .nb-entry.nb-plain .nb-tile{grid-column:1;grid-row:1}
+body.kid-ui .nb-entry.nb-plain .nb-note{grid-column:2;grid-row:1;display:flex;padding-right:0}
+body.kid-ui .nb-entry.nb-plain .nb-title strong{font-size:21px}
+.nb-tools{margin:6px 0 2px}
+.nb-brief{font-size:14px;color:#4d4a3e}.nb-brief summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}.nb-brief p{margin:0 0 6px}
+.nb-tool-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nb-cover{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:2px 10px 2px 4px;font-size:13px;font-weight:750;color:#244938;background:#fffcf4;border:1px solid #d8ceb9;border-radius:8px}
+.nb-cover img{width:40px;height:auto;max-height:40px;object-fit:cover;border-radius:4px}
+.nb-brief summary::after{content:"▾";margin-left:6px;color:#7a6a55}.nb-brief[open] summary::after{content:"▴"}
+body.kid-ui .nb-note .nb-title{grid-column:1}
+body.kid-ui .nb-note .nb-acts{grid-column:1/-1}
+body.kid-ui .nb-entry:not(:has(.nb-stamp)) .nb-note{padding-right:0}
