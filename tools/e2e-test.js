@@ -2147,12 +2147,12 @@ async function scenarioD() {
   for (const t0 = Date.now(); Date.now() - t0 < 40000;) { if (await page.evaluate(async v => { const r = await navigator.serviceWorker.getRegistration(); const k = await caches.keys(); return k.includes('sh-trip-' + v) && k.every(x => x === 'sh-trip-' + v) && !!r.active && !r.installing && !r.waiting && r.active.state === 'activated'; }, PRE.version).catch(() => false)) break; await sleep(300); }
   await sleep(500);
   for (let i = 0; i < 6; i++) { await page.reload(); await sleep(700); if (await page.locator('#status').count()) break; await sleep(1500); }
-  await page.waitForSelector('#status'); await waitState(page, ['ready']);
+  await page.waitForSelector('#status', { state: 'attached' });   /* v2.13: 준비 완료면 상태 줄이 접혀요 */ await waitState(page, ['ready']);
   const p = await panel(page); ps = await personal();
   rec(G, '서버 정상화 후 다시 열기', `새 홈 지도, 준비 완료 ${N} / ${N}, 버전 ${PRE.version}, 개인 자료 그대로`, `${p.title} · ${p.count} · ${p.active} · ${JSON.stringify(ps)}`, p.title === '오프라인 준비 완료' && p.active === PRE.version && p.count === `${N} / ${N}` && same(ps));
   await quit(ctx, page, profile); await stopServer();
   ({ ctx, page } = await launch(profile, true));
-  await page.goto(URL0); await page.waitForSelector('#status'); await waitState(page, ['ready', 'missing', 'failed']).catch(() => {});
+  await page.goto(URL0); await page.waitForSelector('#status', { state: 'attached' });   /* v2.13: 준비 완료면 상태 줄이 접혀요 */ await waitState(page, ['ready', 'missing', 'failed']).catch(() => {});
   const hash1 = await hashes(); ps = await personal();
   await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(200);
   const label = await page.textContent('#nb-pearl .nb-clock');
