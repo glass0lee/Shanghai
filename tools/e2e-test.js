@@ -2096,7 +2096,7 @@ async function scenarioUpgrade(fromDir, label, faultFile, marker = 'V28') {
   await tabTo(page, 'wallet'); await page.tap('.listing[data-act=voucher][data-id=hotel]'); await page.waitForSelector('#hotelTotal'); await sleep(200);
   await page.tap('.room-card[data-room=A] [data-key=zhA]'); await page.waitForSelector('#fileOpen'); await sleep(150);
   const zh = await page.evaluate(async () => { const b = await (await fetch(document.getElementById('fileOpen').href)).blob(); return document.querySelector('#body h2').textContent + ':' + await sha256Hex(b); });
-  rec(G, '서버·브라우저 종료 후 오프라인 재실행', '준비 완료, 시각 14:27·웨이수이위안 수량(새우 2·흰밥 1)·실사진 39장(v2.8), 호텔 PDF 4개와 이전 파일의 해시 동일, 객실 1 중국어 원본이 열림', `${JSON.stringify(off)} · 해시 ${JSON.stringify(offHash) === JSON.stringify(afterImport) ? '동일(' + offHash.length + '개)' : '다름'} · ${zh.slice(0, 30)}`, off.pill === '오프라인 준비 완료' && off.time === '14:27' && off.draft.replace(/0/g, '') === '21' && off.photos === 39 && JSON.stringify(offHash) === JSON.stringify(afterImport) && zh === '1-1CN.pdf:' + HOTEL_HASH['1-1CN.pdf']);
+  rec(G, '서버·브라우저 종료 후 오프라인 재실행', '준비 완료, 시각 14:27·웨이수이위안 수량(새우 2·흰밥 1)·실사진 53장(v2.14), 호텔 PDF 4개와 이전 파일의 해시 동일, 객실 1 중국어 원본이 열림', `${JSON.stringify(off)} · 해시 ${JSON.stringify(offHash) === JSON.stringify(afterImport) ? '동일(' + offHash.length + '개)' : '다름'} · ${zh.slice(0, 30)}`, off.pill === '오프라인 준비 완료' && off.time === '14:27' && off.draft.replace(/0/g, '') === '21' && off.photos === 53 && JSON.stringify(offHash) === JSON.stringify(afterImport) && zh === '1-1CN.pdf:' + HOTEL_HASH['1-1CN.pdf']);
   await ctx.close();
 }
 
