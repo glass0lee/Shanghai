@@ -28,7 +28,8 @@ function getTime(x){return timeEdits[x.id]||x.time}
 const homeArt={adult:'<img class="home-pic" src="media/icons/home-adult-notebook.webp" alt="" width="64" height="64">',kid:'<img class="home-pic" src="media/icons/home-kids-sketchbook.webp" alt="" width="64" height="64">'};
 const modeLabel=()=>mode==="kid"?"아이용":"어른용";
 /* 하단 탭 바로 위 한 줄: ‘어른용 · 오프라인 준비 완료’. 모드를 누르면 설정의 모드 선택, 저장 상태를 누르면 오프라인 저장으로 가요. */
-function statusLine(){return '<button class="modechip" id="modeName" data-act="setMode" data-id="" aria-label="지금 '+modeLabel()+' · 설정에서 바꾸기">'+modeLabel()+'</button><span class="status-dot" aria-hidden="true">·</span><button class="offpill" id="offlinePill" data-act="setOffline" data-id="" data-state="checking">'+H(offlineLabel())+'</button>'}
+/* v2.13: 모드는 머리말에 있으니 아래 줄엔 오프라인 저장 상태만. 준비 완료면 줄을 접고, 확인 중·실패면 보여요 */
+function statusLine(){return '<button class="offpill" id="offlinePill" data-act="setOffline" data-id="" data-state="checking">'+H(offlineLabel())+'</button>'}
 function renderSearch(){const box=el("searchResults");if(!box)return;box.innerHTML=searchResultsHTML(homeQuery);const x=document.querySelector(".search-x");if(x)x.hidden=!homeQuery}
 let queryTimer=0;
 function saveQuery(){clearTimeout(queryTimer);const st=curState();if(tab==="home"&&!st.sheets.length&&st.q!==homeQuery){try{history.replaceState({...st,q:homeQuery},"")}catch{}}}
@@ -37,7 +38,9 @@ function render(){
  document.body.dataset.tab=tab;document.body.classList.toggle("kid-ui",mode==="kid");
  el("status").innerHTML=statusLine();
  el("nav").innerHTML=navItems.map(([key,name])=>'<button data-act="tab" data-id="'+key+'" class="nav-'+key+'"'+(tab===key?' aria-current="page"':"")+'>'+navIcons[key]+'<span>'+name+'</span></button>').join("");
- el("dates").innerHTML=tab==="home"?'<div class="tabs day-switch" role="group" aria-label="여행 날짜">'+days.map((d,i)=>'<button data-act="day" data-id="'+i+'" class="date" aria-pressed="'+(day===i)+'">'+'<b>'+d.date+' '+d.dow+'</b> <small>'+kidDayNames[i]+'</small></button>').join("")+'</div>':"";
+ el("dates").innerHTML=tab==="home"?'<div class="day-row'+(homeQuery?" has-q":"")+'"><div class="tabs day-switch" role="group" aria-label="여행 날짜">'+days.map((d,i)=>'<button data-act="day" data-id="'+i+'" class="date" aria-pressed="'+(day===i)+'" aria-label="'+d.date+' '+d.dow+' '+kidDayNames[i]+'"><b>'+d.date+' '+d.dow+'</b></button>').join("")+'</div>'+
+  /* 검색: 돋보기 칸을 누르면 한 줄로 펼쳐져요 */
+  '<div class="home-search finder" role="search"><input id="placeQuery" class="search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="장소·식당 찾기 (웨, ㅂㅅㄱ, 渭水园)" aria-label="4일 전체 장소와 식당 검색" value="'+H(homeQuery)+'"><button class="search-x" data-act="searchClear" data-id="" aria-label="검색어 지우기"'+(homeQuery?"":" hidden")+'>×</button></div></div>':"";
  if(typeof nbPaintHeader==="function")nbPaintHeader();/* v2.11 머리말 어른용/아이용 */
  ({home:renderHome,plan:renderPlan,guide:renderGuideTab,wallet:renderWallet,settings:renderSettings})[tab]();
  if(typeof routeMapLayout==="function")routeMapLayout();/* v2.10 홈 지도: 실제 높이로 다시 배치 */
@@ -47,8 +50,8 @@ function render(){
 /* 홈 = 종이 여행수첩(v2.12). 날짜 버튼 아래 인사 · 4일 통합 검색 · 그날 제목과 현장 도장 · 그날 첫 일정부터 마지막 일정까지 한 줄기의 수첩.
    별도 텍스트 시간표와 세로 동선 지도는 홈에 그리지 않아요(4일 시간표는 아래 ‘일정’ 탭). */
 function renderHome(){
- el("content").innerHTML='<p class="greeting" id="greeting">'+H(greetingText(mode,day,names))+'</p>'+
- '<div class="home-search finder" role="search"><input id="placeQuery" class="search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="장소·식당 찾기 (웨, ㅂㅅㄱ, 渭水园)" aria-label="4일 전체 장소와 식당 검색" value="'+H(homeQuery)+'"><button class="search-x" data-act="searchClear" data-id="" aria-label="검색어 지우기"'+(homeQuery?"":" hidden")+'>×</button></div><div id="searchResults" aria-live="polite">'+searchResultsHTML(homeQuery)+'</div>'+
+ /* v2.13: 날짜·검색은 머리말 바로 아래 한 줄(#dates), 여기엔 검색 결과와 그날 수첩만 */
+ el("content").innerHTML='<div id="searchResults" aria-live="polite">'+searchResultsHTML(homeQuery)+'</div>'+
  nbHeadHTML(day)+nbSpreadHTML(day)+nbCreditsHTML(day);
 }
 /* 일정 = 4일 시간표 한 줄기. 지도·사진·추천 식당 카드는 펼치지 않아요. */
@@ -317,7 +320,7 @@ const modal=el("modal");modal.addEventListener("cancel",e=>{e.preventDefault();d
 el("noteFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let text="";try{text=await f.text()}catch{}noteImportState=noteImportRead(text);openSheet("noteImport","")});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.bought!==undefined){const b=boughtMap();if(e.target.checked)b[e.target.dataset.bought]=1;else delete b[e.target.dataset.bought];try{localStorage.setItem("shTripBought",JSON.stringify(b))}catch{notify("저장하지 못했어요");e.target.checked=!e.target.checked}return}
  if(e.target.dataset&&e.target.dataset.ate!==undefined){ateToggle(e.target);const y=el("modal").scrollTop;ateRefresh();el("modal").scrollTop=y}});
-document.addEventListener("input",e=>{if(e.target.id==="query"){guideQ[scope]=e.target.value;renderGuide()}else if(e.target.id==="placeQuery"){homeQuery=e.target.value;renderSearch();saveQuery()}
+document.addEventListener("input",e=>{if(e.target.id==="query"){guideQ[scope]=e.target.value;renderGuide()}else if(e.target.id==="placeQuery"){homeQuery=e.target.value;const r=document.querySelector(".day-row");if(r)r.classList.toggle("has-q",!!homeQuery);renderSearch();saveQuery()}
  else if(e.target.dataset&&e.target.dataset.name){names[e.target.dataset.name]=e.target.value.slice(0,12);saveNames(names);const p=el("greetPreview");if(p)p.textContent=greetPreview()}});
 document.addEventListener("click",e=>{const trigger=e.target.closest("[data-act]");if(!trigger)return;const a=trigger.dataset.act,id=trigger.dataset.id;
  if(trigger.disabled)return;
@@ -330,7 +333,7 @@ document.addEventListener("click",e=>{const trigger=e.target.closest("[data-act]
  else if(a==="exportTimes")exportTimes();else if(a==="nameClear"){names[id]="";saveNames(names);const i=el("name-"+id);if(i){i.value="";i.focus()}const p=el("greetPreview");if(p)p.textContent=greetPreview()}
  else if(a==="hotelImport")el("hotelFiles").click();else if(a==="setRoom")setFileMeta("room",id);else if(a==="setLang")setFileMeta("lang",id)
  else if(a==="kidPlayMode")kidSetPlay(id)
- else if(a==="searchClear"){homeQuery="";const i=el("placeQuery");if(i){i.value="";i.focus()}renderSearch();saveQuery()}
+ else if(a==="searchClear"){homeQuery="";const qr=document.querySelector(".day-row");if(qr)qr.classList.remove("has-q");const i=el("placeQuery");if(i){i.value="";i.focus()}renderSearch();saveQuery()}
  else if(a==="copyName")copy(id,"장소명을");else if(a==="copyAddr")copy(id,"주소를")
  else if(a==="stop"&&mode==="kid"&&!el("modal").open){saveQuery();openSheet("kid",id,true,trigger)}
  else if(a==="adult")openSheet("stop",id)

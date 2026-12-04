@@ -171,7 +171,7 @@ async function setMode(page, m) { if (await page.evaluate(() => mode) === m) ret
 /* 설정 → 오프라인 저장 패널 읽기 */
 async function panel(page) {
   await closeSheet(page);
-  if (await curTab(page) !== 'settings') { await page.tap('#offlinePill'); await page.waitForFunction(() => tab === 'settings'); }
+  if (await curTab(page) !== 'settings') { await page.evaluate(() => document.getElementById('offlinePill').click()); /* v2.13: 준비 완료면 상태 줄이 접혀 있어요 */ await page.waitForFunction(() => tab === 'settings'); }
   await page.waitForSelector('#setOfflineBox #offlineTitle');
   return page.evaluate(() => ({ title: document.getElementById('offlineTitle').textContent, count: document.getElementById('offlineCount').textContent, active: document.getElementById('offlineActive').textContent, bad: [...document.querySelectorAll('#offlineBad li')].map(l => l.textContent), error: (document.getElementById('offlineError') || {}).textContent || '' }));
 }
@@ -189,15 +189,16 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
 async function tabsFlow(page, G, freshLaunch) {
   if (!freshLaunch) { await setMode(page, 'adult'); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(200); }
   let s = await page.evaluate(() => ({ tab, map: !!document.getElementById('nbSpread'), who: document.body.textContent.includes('누가 볼까요'), mode, greet: (document.getElementById('greeting') || {}).textContent, search: !!document.getElementById('placeQuery'), dates: document.querySelectorAll('#dates .date').length, idx: history.state.idx }));
-  rec(G, freshLaunch ? '새로 열기(처음 쓰는 기기)' : '홈', "‘누가 볼까요?’ 없이 바로 홈 지도, 어른용, 날짜 버튼 4개, 인사 한 번, 통합 검색", JSON.stringify(s), s.tab === 'home' && s.map && !s.who && s.mode === 'adult' && s.dates === 4 && !!s.greet && s.search && s.idx === 0);
+  rec(G, freshLaunch ? '새로 열기(처음 쓰는 기기)' : '홈', "‘누가 볼까요?’ 없이 바로 홈 수첩, 어른용, 날짜 버튼 4개, 인사 한 번(수첩 끝), 통합 검색", JSON.stringify(s), s.tab === 'home' && s.map && !s.who && s.mode === 'adult' && s.dates === 4 && !!s.greet && s.search && s.idx === 0);
   const nav = await page.evaluate(() => [...document.querySelectorAll('#nav button')].map(b => { const r = b.getBoundingClientRect(); return { id: b.dataset.id, name: b.textContent.trim(), x: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), cur: b.getAttribute('aria-current'), bg: getComputedStyle(b).backgroundColor, color: getComputedStyle(b).color }; }));
   const cols = await page.evaluate(() => getComputedStyle(document.getElementById('nav')).gridTemplateColumns.split(' ').map(parseFloat));
   rec(G, '하단 버튼 순서와 이름', TABS.map(t => t[1]).join(' / '), nav.map(n => n.name).join(' / '), nav.map(n => n.id + n.name).join() === TABS.map(t => t.join('')).join());
   rec(G, '360px에서 다섯 칸 폭·터치 영역', '다섯 칸 같은 폭, 각 버튼 48×48 이상, 서로 겹치지 않음', `칸 ${cols.map(c => c.toFixed(1)).join('/')} · 버튼 ${nav.map(n => n.w + '×' + n.h).join(', ')}`, cols.length === 5 && Math.max(...cols) - Math.min(...cols) < 0.6 && nav.every(n => n.w >= 48 && n.h >= 48) && nav.every((n, i) => !i || n.x >= nav[i - 1].x + nav[i - 1].w));
   const home = nav[2];
   rec(G, '가운데 집 표시', '진한 청록 바탕(rgb 14,90,85)에 흰 글자, 현재 탭은 aria-current=page', `${home.bg} · ${home.color} · current=${home.cur}`, home.bg === 'rgb(14, 90, 85)' && home.color === 'rgb(255, 255, 255)' && home.cur === 'page');
-  const st = await page.evaluate(() => ({ line: document.getElementById('status').textContent, mode: document.getElementById('modeName').textContent, pill: document.getElementById('offlinePill').textContent, state: offlineState(), top: !!document.querySelector('.modebar'), statusBottom: document.getElementById('status').getBoundingClientRect().bottom <= document.getElementById('nav').getBoundingClientRect().top + 1 }));
-  rec(G, '하단 상태 한 줄', "탭 바로 위에 ‘어른용 · (저장 상태)’, 상단 ‘홈/어른용/오프라인’ 줄 없음, 상태 글자가 실제 판정과 일치", JSON.stringify(st), st.mode === '어른용' && st.statusBottom && !st.top && (st.state !== 'ready' || st.pill === '오프라인 준비 완료'));
+  const st = await page.evaluate(() => ({ line: document.getElementById('status').textContent, modeBtn: !!document.getElementById('modeName'), headMode: (document.querySelector('header .mode-pair [aria-pressed=true]') || {}).textContent, pill: document.getElementById('offlinePill').textContent, pillState: document.getElementById('offlinePill').dataset.state, state: offlineState(), shown: document.getElementById('status').getBoundingClientRect().height > 0, top: !!document.querySelector('.modebar') }));
+  /* v2.13: 모드는 머리말에만. 아래 줄은 저장 상태만 — 준비 완료면 접히고, 확인 중·실패면 보여요 */
+  rec(G, '하단 상태 한 줄', "모드는 머리말(어른용 선택)에만, 아래 줄엔 저장 상태만. ‘준비 완료’면 줄을 접고, 새 버전 안내·실패·확인 중이면 보임, 상태 글자가 실제 판정과 일치", JSON.stringify(st), st.headMode === '어른용' && !st.modeBtn && !st.top && (st.pillState === 'ready' ? !st.shown : st.shown) && (st.state !== 'ready' || st.pill === '오프라인 준비 완료'));
 
   // 홈 3일차를 보다가 다른 탭 → 가운데 집
   await page.tap('#dates [data-id="2"]'); await sleep(250);
@@ -230,11 +231,10 @@ async function tabsFlow(page, G, freshLaunch) {
 
   // 상태 한 줄에서 설정으로
   await tabTo(page, 'home');
-  await page.tap('#modeName'); await page.waitForFunction(() => tab === 'settings'); await sleep(250);
-  const f1 = await page.evaluate(() => ({ focus: document.activeElement.id, top: Math.round(document.getElementById('setMode').getBoundingClientRect().top) }));
-  await tabTo(page, 'home'); await page.tap('#offlinePill'); await page.waitForFunction(() => tab === 'settings'); await sleep(250);
+  /* 상태 줄은 준비 완료면 접혀 있어서, 실패·확인 중일 때 보이는 버튼과 같은 동작을 직접 눌러 봐요 */
+  await page.evaluate(() => document.getElementById('offlinePill').click()); await page.waitForFunction(() => tab === 'settings'); await sleep(250);
   const f2 = await page.evaluate(() => ({ focus: document.activeElement.id, top: Math.round(document.getElementById('setOffline').getBoundingClientRect().top), secs: [...document.querySelectorAll('.set-sec > h2')].map(h => h.textContent), cards: document.querySelectorAll('.set-sec .home-card').length }));
-  rec(G, '상태 줄의 모드 / 저장 상태 누르기', "모드 → 설정의 ‘이름과 사용 모드’, 저장 상태 → ‘오프라인 저장’으로 이동", `${JSON.stringify(f1)} · ${JSON.stringify(f2)}`, f1.focus === 'setMode' && f2.focus === 'setOffline' && f2.top < 300);
+  rec(G, '상태 줄의 저장 상태 누르기', "저장 상태 → 설정의 ‘오프라인 저장’으로 이동", JSON.stringify(f2), f2.focus === 'setOffline' && f2.top < 300);
   rec(G, '설정 탭 구성', '이름과 사용 모드 / 일정 변경 내보내기 / 일정 메모 내보내기·가져오기 / 가족 책 사진 / 앱으로 지도·주문 쓰기(책 도움말) / 디즈니 공식 지도 PDF / 오프라인 저장, 모드 버튼 2개', f2.secs.join(' / ') + ' · 모드 버튼 ' + f2.cards, f2.secs.join() === '이름과 사용 모드,일정 변경 내보내기,일정 메모 내보내기 / 가져오기,가족 책 사진,앱으로 지도·주문 쓰기 한국어 여행책,디즈니 공식 지도 PDF,오프라인 저장' && f2.cards === 2);
 
   // 홈 2일차 → 방생교 → 뒤로 / 앞으로 / 새로고침
@@ -316,21 +316,22 @@ async function artFlow(page, G) {
   const tiles = [], neutral = [], olds = [];
   for (let d = 0; d < 4; d++) {
     await page.tap(`#dates [data-id="${d}"]`); await sleep(250);
-    const r = await page.evaluate(async meals => { const a = [...document.querySelectorAll('#nbSpread .nb-tile-ico img')]; await Promise.all(a.map(i => i.decode().catch(() => {})));
-      const noPic = [...document.querySelectorAll('#nbSpread .nb-entry.nb-plain')].filter(e => !e.querySelector('.nb-tile')).length;
-      return { art: a.map(i => i.getAttribute('src').split('/').pop().replace('.webp', '') + (i.naturalWidth > 0 ? '' : '(깨짐)')), noPic, neutral: meals.map(id => { const e = document.getElementById('nb-' + id); return id + ':' + (!e ? '없음' : e.querySelector('.nb-print img') ? '사진' : e.querySelector('.nb-tile-ico img') ? '그림' : e.querySelector('.nb-tile-ico svg') ? '기호' : '없음'); }), old: !!document.querySelector('.cover-btn, #routeMap, .route-map, .rm-art, #timebook, .nb-route') }; }, NEUTRAL_MEALS[d]);
+    /* v2.13: 사진 없는 일정은 시간과 할 일 한 줄(큰 아이콘·빈 사진틀 없음). 이동이 일정이면 이동표의 작은 아이콘이 지도 핀과 같은 그림(iconFor) */
+    const r = await page.evaluate(async meals => { const a = [...document.querySelectorAll('#nbSpread .nb-slip-main .nb-slip-ico img')]; await Promise.all(a.map(i => i.decode().catch(() => {})));
+      const noPic = [...document.querySelectorAll('#nbSpread .nb-entry.nb-plain')].filter(e => e.querySelector('.nb-tile, .nb-photo, img, .nb-note > svg')).length + document.querySelectorAll('#nbSpread .nb-tile').length;
+      return { art: a.map(i => i.getAttribute('src').split('/').pop().replace('.webp', '') + (i.naturalWidth > 0 ? '' : '(깨짐)')), noPic, neutral: meals.map(id => { const e = document.getElementById('nb-' + id); return id + ':' + (!e ? '없음' : e.querySelector('.nb-print img') ? '사진' : e.classList.contains('nb-plain') && !e.querySelector('img, .nb-tile') ? '한 줄' : '다른 모양'); }), old: !!document.querySelector('.cover-btn, #routeMap, .route-map, .rm-art, #timebook, .nb-route') }; }, NEUTRAL_MEALS[d]);
     tiles.push(r.art.join()); neutral.push(...r.neutral); olds.push(r.old || r.noPic > 0 || r.art.some(x => x.includes('깨짐')));
   }
-  rec(G, '사진 없는 일정 카드의 아이콘(1~4일차)', '지도 핀과 같은 그림 연결표(iconFor)를 쓰고, 깨진 그림 없음', tiles.join(' | '), olds.every(x => !x) && tiles.join().includes('hotel-icon') && tiles.join().includes('airliner-icon'));
-  rec(G, "‘어디서 먹을까’ 끼니 카드", '정대광장 점심은 수첩 사진, 첫날 저녁은 고른 식당(양꼬치)의 기존 사진, 강변 점심·2일 저녁·파크 저녁은 중립 식사 기호(svg:meal)', neutral.join(', '), neutral.join(', ') === 'lunch1:사진, dinner1:사진, riverlunch:기호, bfc:기호, dinner3:기호');
+  rec(G, '사진 없는 일정(1~4일차)', '시간과 할 일 한 줄, 큰 아이콘 타일·빈 사진틀 없음. 이동 일정 이동표의 작은 그림은 지도 핀과 같은 연결표(iconFor), 깨진 그림 없음', tiles.join(' | '), olds.every(x => !x) && tiles.join().includes('airliner-icon'));
+  rec(G, "‘어디서 먹을까’ 끼니 카드", '정대광장 점심은 수첩 사진, 첫날 저녁은 고른 식당(양꼬치)의 기존 사진, 강변 점심·2일 저녁·파크 저녁은 사진 없이 한 줄(식기 아이콘 없음)', neutral.join(', '), neutral.join(', ') === 'lunch1:사진, dinner1:사진, riverlunch:한 줄, bfc:한 줄, dinner3:한 줄');
   rec(G, '홈의 구버전 표지·세로 지도·텍스트 시간표(v2.12)', '네 날짜 모두 홈 DOM에 없음(4일 시간표는 아래 ‘일정’ 탭)', olds.map((o, i) => (i + 1) + '일 ' + (o ? '남아 있음' : '없음')).join(', '), olds.every(x => !x));
   /* 지도 구역에 있던 지도 아닌 기능은 수첩 제목 아래로: 그날 요약 안내·표지 그림·계획표 동선 지도 */
   const tools = [];
-  for (let d = 0; d < 4; d++) { await page.tap(`#dates [data-id="${d}"]`); await sleep(200); tools.push(await page.evaluate(async () => { const i = document.querySelector('.nb-head .nb-cover img'); if (i) await i.decode().catch(() => {}); return { cover: i ? i.getAttribute('src').split('/').pop() + ':' + i.naturalWidth : '없음', brief: !!document.querySelector('.nb-head .nb-brief summary'), maps: (document.querySelector('.nb-head [data-act=maps]') || {}).textContent || '' }; })); }
-  await page.tap('#dates [data-id="1"]'); await sleep(200); await page.tap('.nb-head .nb-cover'); await page.waitForSelector('#artImage'); await sleep(200);
+  for (let d = 0; d < 4; d++) { await page.tap(`#dates [data-id="${d}"]`); await sleep(200); tools.push(await page.evaluate(async () => { const i = document.querySelector('#nbSpread .nb-cover img'); if (i) await i.decode().catch(() => {}); return { cover: i ? i.getAttribute('src').split('/').pop() + ':' + i.naturalWidth : '없음', brief: !!document.querySelector('#nbSpread .nb-brief summary'), maps: (document.querySelector('#nbSpread [data-act=maps]') || {}).textContent || '' }; })); }
+  await page.tap('#dates [data-id="1"]'); await sleep(200); await page.tap('#nbSpread .nb-cover'); await page.waitForSelector('#artImage'); await sleep(200);
   const cv = await page.evaluate(async () => { const i = document.getElementById('artImage'); await i.decode(); return { title: document.querySelector('#body h2').textContent, src: i.getAttribute('src').split('/').pop(), w: i.naturalWidth }; });
   await closeSheet(page); await sleep(150); const stay = await page.evaluate(() => day);
-  await page.tap('.nb-head [data-act=maps]'); await page.waitForSelector('#modal[open]'); await sleep(150); const mp = await page.evaluate(() => document.querySelectorAll('#body .panelmap').length); await closeSheet(page);
+  await page.tap('#nbSpread [data-act=maps]'); await page.waitForSelector('#modal[open]'); await sleep(150); const mp = await page.evaluate(() => document.querySelectorAll('#body .panelmap').length); await closeSheet(page);
   rec(G, '그날 요약·표지 그림·계획표 동선 지도(수첩 제목 아래)', '네 날짜 모두 요약 안내와 표지 그림(' + COVERS.join(', ') + ', 640px)·동선 지도 버튼. 2일차 그림을 누르면 주가각 그림이 크게, 닫으면 2일차 그대로. 동선 지도 버튼은 계획표 지도 화면', JSON.stringify({ tools, cv, stay, mp }), tools.every((t, i) => t.cover === COVERS[i] + ':640' && t.brief && /계획표 동선 지도 \d+장/.test(t.maps)) && cv.src === COVERS[1] && cv.w === 640 && /주가각/.test(cv.title) && stay === 1 && mp > 0);
   await page.tap('#dates [data-id="0"]'); await sleep(200); await shot(page, 'I0-home-adult-day1'); await shot(page, 'I0-home-adult-day1-full', true);
 
@@ -375,10 +376,10 @@ async function artFlow(page, G) {
   await page.tap('#dates [data-id="2"]'); await sleep(200);
   await page.locator('#nb-hotpot .nb-title').scrollIntoViewIfNeeded(); await sleep(100); await shot(page, 'I2-day3-hotpot-pin');
   await page.tap('#nb-hotpot .nb-title'); await page.waitForSelector('#modal[open]'); await sleep(200);
-  const hpPin = await page.evaluate(() => { const i = document.querySelector('#nb-hotpot .nb-tile-ico img'); return i ? i.getAttribute('src').split('/').pop().replace('.webp', '') : '없음'; });
+  const hpPin = await page.evaluate(() => { const e = document.getElementById('nb-hotpot'); return e.classList.contains('nb-plain') && !e.querySelector('img') ? '한 줄' : '다른 모양'; });
   const hp = await page.evaluate(() => [...document.querySelectorAll('#body .shop-card[data-id=hotpot] img.shop-ico')].map(i => i.getAttribute('src').split('/').pop()).join());
   await closeSheet(page); await page.tap('#dates [data-id="0"]'); await sleep(150);
-  rec(G, '3일차 좌정우원', '수첩 카드 아이콘·일정 상세의 지점 줄 모두 훠궈 냄비', '카드 ' + hpPin + ' · 지점 줄 ' + hp, hpPin === 'food-hotpot' && hp.includes('food-hotpot.webp'));
+  rec(G, '3일차 좌정우원', '홈은 시간·이름 한 줄(식기 아이콘 없음), 누르면 일정 상세의 지점 줄에 훠궈 냄비', '카드 ' + hpPin + ' · 지점 줄 ' + hp, hpPin === '한 줄' && hp.includes('food-hotpot.webp'));
 
   // 설정의 모드 그림
   await tabTo(page, 'settings');
@@ -393,8 +394,8 @@ async function artFlow(page, G) {
 async function kidFlow(page, G) {
   await setMode(page, 'kid'); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(200);
   const before = await page.evaluate(() => JSON.stringify([localStorage.getItem('shMealDraft:lamb'), localStorage.getItem('shTripAte'), localStorage.getItem('shTripTimes')]));
-  const hm = await page.evaluate(() => ({ dates: [...document.querySelectorAll('#dates .date')].map(b => b.textContent.replace(/\s+/g, ' ').trim()), status: document.getElementById('modeName').textContent, map: !!document.getElementById('nbSpread'), shortcuts: document.querySelectorAll('#content .nb-act:not(.nb-act-move), .field-shortcut').length, label: document.querySelector('#nb-maglev .nb-title strong').textContent, ox: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
-  rec(G, '아이용 홈', "v2.11 시안: 날짜 버튼에 날짜·요일과 쉬운 이름(12.26 토 첫째 날 …), 하루 전체 수첩(v2.12), 하단에 ‘아이용’, 어른용 주문·표 바로가기·긴 설명 없음", JSON.stringify(hm), hm.dates[0] === '12.26 토 첫째 날' && hm.dates[3] === '12.29 화 넷째 날' && hm.status === '아이용' && hm.map && hm.shortcuts === 0 && hm.ox <= 0);
+  const hm = await page.evaluate(() => ({ dates: [...document.querySelectorAll('#dates .date')].map(b => b.textContent.replace(/\s+/g, ' ').trim() + '/' + b.getAttribute('aria-label')), status: document.querySelector('header .mode-pair [aria-pressed=true]').textContent, map: !!document.getElementById('nbSpread'), shortcuts: document.querySelectorAll('#content .nb-act:not(.nb-act-move), .field-shortcut').length, label: document.getElementById('nb-maglev').textContent.trim(),   /* v2.13: 자기부상열차는 시간까지 적은 이동표 한 장 */ ox: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+  rec(G, '아이용 홈', "v2.13: 날짜 버튼은 ‘12.26 토’ 한 줄(읽어 주는 이름에 ‘첫째 날’), 하루 전체 수첩, 머리말에 ‘아이용’ 선택, 어른용 주문·표 바로가기·긴 설명 없음", JSON.stringify(hm), hm.dates[0] === '12.26 토/12.26 토 첫째 날' && hm.dates[3] === '12.29 화/12.29 화 넷째 날' && hm.status === '아이용' && hm.map && hm.shortcuts === 0 && hm.ox <= 0);
   await shot(page, 'K0-home-kid-day1'); await shot(page, 'K0-home-kid-day1-full', true);
 
   // 검색 → 양꼬치 사진 3장
@@ -412,7 +413,7 @@ async function kidFlow(page, G) {
   rec(G, '양꼬치 둘째 사진의 배치(0-2절 3)', "설명(‘테이블 가운데 불판을 찾아봐!’) 바로 아래(간격 16px 이하)에 ‘이전 · 2 / 3 · 다음’, ‘다음’이 스크롤 없이 화면 안(아래 끝 ≤ 740), 버튼 48×48 이상, 사진 카드 높이 460px 이하(빈 칸 없음), 출처는 접힌 ‘사진 출처’ 안에 유지", JSON.stringify(lay2), lay2.cap.includes('테이블 가운데 불판을 찾아봐!') && lay2.gap >= 0 && lay2.gap <= 16 && lay2.nextBottom <= 740 && lay2.next.split('×').every(v => Number(v) >= 48) && lay2.prev.split('×').every(v => Number(v) >= 48) && lay2.card <= 460 && !lay2.creditOpen && lay2.credit.includes('스윗드림') && lay2.nextName === '다음 사진');
   rec(G, '양꼬치 사진 넘기기', '다음 → 2 / 3 → 다음 → 3 / 3(셋째 사진 위치) → 이전 → 2 / 3', `${c2} → ${JSON.stringify(c3)} → ${await page.textContent('#kidPhotoCount')}`, c2 === '2 / 3' && c3.count === '3 / 3' && c3.left === 2 && await page.textContent('#kidPhotoCount') === '2 / 3');
   await page.tap('#body [data-act=food][data-id=lamb]'); await page.waitForSelector('#body .dish'); await sleep(250);
-  const ad = await page.evaluate(() => ({ title: document.getElementById('sheetTitle').textContent, photos: (document.querySelector('#body .photo-strip, #body [data-act=photos]') || {}).textContent || '', copy: document.querySelectorAll('#body .copy-btn').length, dishes: document.querySelectorAll('#body .dish').length, mode, name: document.getElementById('modeName').textContent }));
+  const ad = await page.evaluate(() => ({ title: document.getElementById('sheetTitle').textContent, photos: (document.querySelector('#body .photo-strip, #body [data-act=photos]') || {}).textContent || '', copy: document.querySelectorAll('#body .copy-btn').length, dishes: document.querySelectorAll('#body .dish').length, mode, name: document.querySelector('header .mode-pair [aria-pressed=true]').textContent }));
   await page.tap('#modal [data-act=back]'); await page.waitForSelector('#kidPhotos'); await sleep(500);
   const bk = await page.evaluate(() => ({ count: document.getElementById('kidPhotoCount').textContent, left: Math.round(document.getElementById('kidPhotos').scrollLeft / document.getElementById('kidPhotos').clientWidth), focus: document.activeElement.textContent }));
   await closeSheet(page); await sleep(250);
@@ -938,7 +939,7 @@ async function restoreFlow(page, G) {
     return { ids: es.filter(e => !e.dataset.state && e.id !== 'nb-mickey').map(e => e.dataset.item), opt: es.filter(e => e.dataset.state).map(e => e.dataset.item + ':' + e.dataset.state), mickey: document.querySelectorAll('#nb-mickey').length, legs: want.length, legMiss: want.filter(k => !got.includes(k)).length, legDup: got.length - new Set(got).size, legExtra: got.filter(k => !want.includes(k)).length,
       small: Object.fromEntries(['lunch1', 'dinner1', 'riverlunch', 'bfc', 'hotpot', 'dinner3'].filter(id => document.getElementById('nb-' + id)).map(id => [id, (document.querySelector('#nb-' + id + ' .nb-memo') || {}).textContent || ''])), over: [...document.querySelectorAll('#nbSpread button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > document.documentElement.clientWidth + 1); }).length, old: !!document.querySelector('#routeMap, #timebook') }; }); maps.push(r); Object.assign(meals, r.small); }
   rec(G, '홈 수첩의 일정·이동(1~4일차)', '날짜마다 기본 일정 ID가 시간표와 같은 순서로 한 번씩(총 51개), 3일차에만 미키 만나기 1개·선택 공연(트리·카발케이드) 작은 줄, 그날 이동 구간은 빠짐·중복 없이 한 번씩, 화면 밖 버튼·구버전 지도/시간표 없음', maps.map((m, i) => m.ids.length + '개/미키 ' + m.mickey + '/선택 ' + (m.opt.join(',') || '없음') + '/이동 ' + m.legs + '(빠짐 ' + m.legMiss + '·중복 ' + m.legDup + '·다른 ' + m.legExtra + ')/밖 ' + m.over + '/순서 ' + (m.ids.join() === EXPECT_BASIC[i].join() ? '같음' : m.ids.join('>'))).join(' | '), maps.every((m, i) => m.ids.join() === EXPECT_BASIC[i].join() && m.over === 0 && !m.old && !m.legMiss && !m.legDup && !m.legExtra && m.legs > 0) && maps.reduce((a, m) => a + m.ids.length, 0) === 51 && maps.map(m => m.mickey).join() === '0,0,1,0' && maps[2].opt.join() === 'tree:optional,caval:optional' && maps.filter((m, i) => i !== 2).every(m => !m.opt.length));
-  rec(G, "수첩 끼니 카드의 ‘식당 후보 n곳’", '정대광장 2 · 첫날 저녁은 양꼬치집 위치(v2.8) · 강변 2 · 2일 저녁 예원 3곳·BFC 2곳 · 좌정우원 2 · 파크 저녁은 ‘피노키오 키친 우선’(v2.9.1 디즈니 동선)', JSON.stringify(meals), meals.lunch1 === '식당 후보 2곳' && meals.dinner1 === '난징동루 제일백화점 B관 6층' && meals.riverlunch === '식당 후보 2곳' && meals.bfc === '예원 3곳 · BFC 2곳' && meals.hotpot === '식당 후보 2곳' && meals.dinner3 === '피노키오 키친 우선');
+  rec(G, "수첩 끼니 일정의 메모 한 줄(v2.13: 후보 수 배지 없음)", '정대광장은 수첩 손글씨 메모 ‘점심은 6층에서!’ · 첫날 저녁은 양꼬치집 위치 · 강변·2일 저녁·좌정우원은 메모 없이(식당 비교는 누르면 상세) · 파크 저녁은 ‘피노키오 키친 우선’', JSON.stringify(meals), meals.lunch1 === '점심은 6층에서!' && meals.dinner1 === '난징동루 제일백화점 B관 6층' && meals.riverlunch === '' && meals.bfc === '' && meals.hotpot === '' && meals.dinner3 === '피노키오 키친 우선');
   await page.tap('#dates [data-id="0"]'); await sleep(150);
   const found = {}; let sOk = true;
   for (const [q, want] of Object.entries(SEARCHES)) { await page.fill('#placeQuery', ''); await page.focus('#placeQuery'); await page.keyboard.insertText(q); await sleep(160); const keys = await page.evaluate(() => [...document.querySelectorAll('#searchResults .search-hit')].map(h => h.dataset.key)); const pos = keys.indexOf(want), dup = keys.filter(k => k === want).length; found[q] = `${want} ${pos + 1}번째/${keys.length}건${dup !== 1 ? ' 중복 ' + dup : ''}`; if (!(dup === 1 && (pos === 0 || (q.length === 1 && pos >= 0) || (want.startsWith('stop:') && pos >= 0 && pos <= 1)))) sOk = false; }
@@ -1094,7 +1095,7 @@ async function mapArtFlow(page, G) {
         const lum = c => { const v = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
         const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
         const bgOf = e => { for (let n = e; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (!/rgba\(.*,\s*0\)$/.test(b) && b !== 'transparent') return b; } return 'rgb(255,255,255)'; };
-        let minC = 99; for (const t of sp.querySelectorAll('.nb-clock, .nb-title strong, .nb-slip-t b, .nb-slip-t small, .nb-act, .nb-mini-btn b')) minC = Math.min(minC, ratio(getComputedStyle(t).color, bgOf(t)));
+        let minC = 99; for (const t of sp.querySelectorAll('.nb-clock, .nb-title strong, .nb-slip-t, .nb-act, .nb-mini-btn b')) minC = Math.min(minC, ratio(getComputedStyle(t).color, bgOf(t)));
         const W = document.documentElement.clientWidth, outside = [...sp.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > W + 1); }).length;
         const small = [...sp.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(); return r.width && r.height < 43.5; }).map(b => b.className).slice(0, 3);
         return { entries: sp.querySelectorAll('.nb-entry').length, broken: imgs.filter(i => !(i.naturalWidth > 0)).length, minC: Math.round(minC * 10) / 10, outside, small, ox: document.documentElement.scrollWidth - W, old: !!document.querySelector('#routeMap, #rmArt, #timebook') };
@@ -1309,7 +1310,7 @@ async function fixFlow(page, G, offline) {
   await page.evaluate(() => { localStorage.removeItem('shTripNotes'); for (const k of Object.keys(noteDrafts)) delete noteDrafts[k]; noteDraftKeep(); render(); });
   const form = () => page.evaluate(() => { const t = document.getElementById('noteText'); return t ? [t.value, document.getElementById('noteShop').value, document.getElementById('noteAddr').value].join(' / ') : '(입력칸 없음)'; });
   const badgeOf = () => page.evaluate(() => [...document.querySelectorAll('.stop[data-id=lunch1] .memo-badge')].map(b => b.textContent).join() || '0');
-  const viaMap = async () => { await closeSheet(page); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150); await page.locator('.nb-act[data-id=lunch1]').scrollIntoViewIfNeeded(); await page.tap('.nb-act[data-id=lunch1]'); await page.waitForSelector('#myNotes'); await sleep(150); };
+  const viaMap = async () => { await closeSheet(page); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(150); await page.locator('#nb-lunch1 .nb-title').scrollIntoViewIfNeeded(); await page.tap('#nb-lunch1 .nb-title'); await page.waitForSelector('#myNotes'); await sleep(150); };
   const viaPlan = async () => { await closeSheet(page); await tabTo(page, 'plan'); await page.locator('.stop[data-id=lunch1]').scrollIntoViewIfNeeded(); await page.tap('.stop[data-id=lunch1]'); await page.waitForSelector('#myNotes'); await sleep(150); };
   const toShop = async () => { await page.evaluate(() => { const d = document.querySelector('#body .near-shop[data-key=holiZhengda]'); d.open = true; }); const b = page.locator('#body .near-shop[data-key=holiZhengda] [data-act=near]').first(); await b.scrollIntoViewIfNeeded(); await b.tap(); await page.waitForFunction(() => sheet && sheet[0] === 'near' && sheet[1] === 'holiZhengda'); await sleep(200); };
   const backTo = async how => { if (how === 'app') await page.tap('#modal [data-act=back]'); else await page.goBack(); await page.waitForFunction(() => sheet && sheet[0] === 'stop' && sheet[1] === 'lunch1'); await sleep(250); };
@@ -1459,8 +1460,8 @@ async function v29Flow(page, G, offline) {
   }, ICONS);
   rec(G, '1 · 수첩 아이콘·상세 머리·식당 줄·검색에서 같은 그림', '연결표의 장소 34곳(호텔 제외 33곳)은 홈 수첩에서 사진이 없는 카드·이동표의 그림과 상세 머리의 그림이 표와 같고(svg는 기존 기호), 식당 42행은 식당 줄 그림이 표와 같음, 검색 결과도 같은 그림', `지도 어긋남 ${res2(same.map)} · 상세 어긋남 ${res2(same.detail)} · 식당 어긋남 ${res2(same.shops)} · 검색 어긋남 ${res2(same.search)}`, !same.map.length && !same.detail.length && !same.shops.length && !same.search.length);
   await tabTo(page, 'home'); await page.tap('#dates [data-id="2"]'); await sleep(200); await page.locator('#nbSpread [data-act=move][data-item=meet3], #nb-meet3 .nb-title').first().scrollIntoViewIfNeeded(); await shot(page, 'V1-map-day3-svg-icons' + sfx);
-  const svg5 = await page.evaluate(() => ['van', 'meet3', 'sub', 'walk3'].map(id => { const d = routeMaps.findIndex(m => m.stops.some(s => s.id === id || (s.via || []).includes(id))); if (d < 0) return id + ':지도 없음'; day = d; render(); const b = document.querySelector('#nb-' + id + ' .nb-slip-main .nb-slip-ico'); return id + ':' + (b ? (b.querySelector('img') ? 'img' : b.querySelector('svg') ? 'svg' : 'none') : '없음'); }).join(' ') + ' · tree:' + (() => { day = 2; render(); return document.querySelector('#nb-tree[data-state=optional]') ? '선택 줄' : '없음'; })() + ' · familyrides:' + (document.querySelector('#nb-familyrides .nb-print img') ? '사진' : '없음')); await page.evaluate(() => { day = 0; render(); });
-  rec(G, '1 · 아직 그림이 없는 5종(트리·가족 놀이·밴·지하철·도보)', '밴·집합·지하철·도보 이동표는 지정된 기존 기호(car·meet·metro·walk), 트리는 ‘시간이 남으면’ 작은 줄, 가족 놀이는 기존 장소 사진(v2.12 수첩). 새 파일 요청·빈 그림·404 없음', `${svg5} · 오류 응답 ${bad.length ? bad.join(', ') : 0}`, !/img|none|없음/.test(svg5.replace(/지도 없음/g, '')) && bad.length === 0);
+  const svg5 = await page.evaluate(() => ['van', 'meet3', 'sub', 'walk3'].map(id => { const d = routeMaps.findIndex(m => m.stops.some(s => s.id === id || (s.via || []).includes(id))); if (d < 0) return id + ':지도 없음'; day = d; render(); const b = document.querySelector('#nb-' + id + ' .nb-slip-main .nb-slip-ico'); return id + ':' + (b ? (b.querySelector('img') ? 'img' : b.querySelector('svg') ? 'svg' : 'none') : '없음'); }).join(' ') + ' · tree:' + (() => { day = 2; render(); return document.querySelector('#nb-tree[data-state=optional]') ? '선택 줄' : '없음'; })() + ' · familyrides:' + (document.querySelector('#nb-familyrides.nb-plain .nb-title') && !document.querySelector('#nb-familyrides img') ? '한 줄' : '다른 모양')); await page.evaluate(() => { day = 0; render(); });
+  rec(G, '1 · 아직 그림이 없는 5종(트리·가족 놀이·밴·지하철·도보)', '밴·집합·지하철·도보 이동표는 지정된 기존 기호(car·meet·metro·walk), 트리는 ‘시간이 남으면’ 작은 줄, 가족 놀이는 같은 날 디즈니 입구 사진과 겹쳐서 시간·이름 한 줄(v2.13). 새 파일 요청·빈 그림·404 없음', `${svg5} · 오류 응답 ${bad.length ? bad.join(', ') : 0}`, !/img|none|없음|다른 모양/.test(svg5.replace(/지도 없음/g, '')) && bad.length === 0);
   /* 2. 끼니별 실제 식당 */
   const meals = await page.evaluate(M => { const out = {}; const show = (stop) => { showSheet('stop', stop); const b = document.getElementById('body'); const box = document.getElementById('mealGroup') || document.getElementById('din2') || document.getElementById('bfShops') || document.getElementById('altShops') || b; return [...box.querySelectorAll('.shop-card[data-id], .listing[data-id]')].map(x => x.dataset.id).filter(x => x); };
     for (const [g, ids] of Object.entries(M.groups)) { const want = Array.isArray(ids) ? ids : [...ids['예원'], ...ids['BFC']]; const got = show(g); out[g] = { want: want.length, have: want.filter(w => got.includes(w) || (g === 'dinner1' && w === 'lamb')).length, dup: got.length - new Set(got).size }; }
@@ -1594,7 +1595,7 @@ async function v210Flow(page, G, offline) {
   await setMode(page, 'adult'); await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(250);
   /* 12/26 ‘지하철 2호선 · 정대광장으로’ 한 번 탭 → 첫 화면 */
   const zdSel = '#nbSpread [data-leg="0:bag>lunch1:0"]';
-  const chipTxt = await page.evaluate(q => document.querySelector(q).textContent, zdSel);
+  const chipTxt = await page.evaluate(q => document.querySelector(q).textContent.trim() + ' / 읽기: ' + document.querySelector(q).getAttribute('aria-label'), zdSel);   // v2.13: 보이는 글은 짧게, 자세한 길은 읽어 주는 이름과 이동 안내에
   await page.evaluate(q => document.querySelector(q).scrollIntoView({ block: 'center' }), zdSel); await sleep(150); const zy = await page.evaluate(() => Math.round(scrollY));
   await page.tap(zdSel); await page.waitForSelector('#modal[open] #legCard'); await sleep(250);
   const first = await page.evaluate(() => { const inView = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }; const b = document.getElementById('body'); const on = b.querySelector('.st-top .st-on'), off = b.querySelector('.st-top .st-off'), ex = b.querySelector('.leg-exit'), cp = b.querySelector('.st-top .st-copy'); return { scroll: document.getElementById('modal').scrollTop, h: (b.querySelector('.leg-h') || {}).textContent, on: on && on.textContent, off: off && off.textContent, exit: ex && ex.textContent, vis: [b.querySelector('.leg-h'), on, off, ex, cp].map(inView).join(','), order: on && off && on.compareDocumentPosition(off) === 4 }; });
@@ -1602,7 +1603,7 @@ async function v210Flow(page, G, offline) {
   await shot(page, 'J2-day1-hotel-to-zhengda-first-screen' + sfx);
   await page.goBack(); await page.waitForFunction(() => !document.getElementById('modal').open); await sleep(250);
   const zb = await page.evaluate(() => ({ day, y: Math.round(scrollY), f: document.activeElement && document.activeElement.dataset.leg }));
-  rec(G, `12/26 홈 → ‘지하철 2호선 · 정대광장으로’ 한 번 탭${offline ? '(비행기 모드)' : ''}`, "홈 버튼에 ‘12:00 출발’·‘역까지 도보 약 3~8분 · 1정거장’. 스크롤 없이 제목 ‘호텔 → 정대광장’, 타는 곳 난징동루역(난징둥루)/East Nanjing Road · 南京东路 → 내리는 곳 루자주이역(루자쭈이)/Lujiazui · 陆家嘴 · 1정거장, ‘2번 출구(Exit 2 · 2号口)’, 한자 복사 버튼이 첫 화면에 보임. 복사값은 陆家嘴만. 뒤로 → 같은 날짜·위치·버튼", `버튼 ${chipTxt} · 첫 화면 ${first.h} / ${first.on} / ${first.off} / ${first.exit} · 화면 안 ${first.vis} · 복사 ${clip} · 뒤로 ${JSON.stringify(zb)}`, /12:00 출발/.test(chipTxt) && /역까지 도보 약 3~8분 · 1정거장/.test(chipTxt) && first.scroll === 0 && first.h === '호텔 → 정대광장' && /^타는 곳난징동루역\(난징둥루\)East Nanjing Road · 南京东路/.test(first.on) && /^내리는 곳 · 1정거장루자주이역\(루자쭈이\)Lujiazui · 陆家嘴/.test(first.off) && first.exit === '한 정거장 뒤 내려 2번 출구(Exit 2 · 2号口)로 가세요.' && first.vis === 'true,true,true,true,true' && first.order && clip === '陆家嘴' && zb.day === 0 && Math.abs(zb.y - zy) <= 4 && zb.f === '0:bag>lunch1:0');
+  rec(G, `12/26 홈 → ‘지하철 2호선 · 정대광장으로’ 한 번 탭${offline ? '(비행기 모드)' : ''}`, "홈 이동표에 ‘12:00 출발 지하철 2호선 · 1정거장’(읽어 주는 이름에 ‘역까지 도보 약 3~8분’). 스크롤 없이 제목 ‘호텔 → 정대광장’, 타는 곳 난징동루역(난징둥루)/East Nanjing Road · 南京东路 → 내리는 곳 루자주이역(루자쭈이)/Lujiazui · 陆家嘴 · 1정거장, ‘2번 출구(Exit 2 · 2号口)’, 한자 복사 버튼이 첫 화면에 보임. 복사값은 陆家嘴만. 뒤로 → 같은 날짜·위치·버튼", `버튼 ${chipTxt} · 첫 화면 ${first.h} / ${first.on} / ${first.off} / ${first.exit} · 화면 안 ${first.vis} · 복사 ${clip} · 뒤로 ${JSON.stringify(zb)}`, /^12:00 출발 지하철 2호선 · 1정거장 \//.test(chipTxt) && /역까지 도보 약 3~8분 · 1정거장/.test(chipTxt) && first.scroll === 0 && first.h === '호텔 → 정대광장' && /^타는 곳난징동루역\(난징둥루\)East Nanjing Road · 南京东路/.test(first.on) && /^내리는 곳 · 1정거장루자주이역\(루자쭈이\)Lujiazui · 陆家嘴/.test(first.off) && first.exit === '한 정거장 뒤 내려 2번 출구(Exit 2 · 2号口)로 가세요.' && first.vis === 'true,true,true,true,true' && first.order && clip === '陆家嘴' && zb.day === 0 && Math.abs(zb.y - zy) <= 4 && zb.f === '0:bag>lunch1:0');
   const pin = await page.evaluate(() => document.querySelector('#nb-lunch1 .nb-title').textContent);
   rec(G, '정대광장 카드와 출발 이동표의 시각 구분', "수첩 카드는 ‘13시 무렵(계획) 루자주이 · 정대광장’, 바로 위 이동표는 ‘12:00 출발’(고친 시각이 있으면 그 시각 출발)", pin + ' · ' + chipTxt, /^13시 무렵\(계획\)루자주이 · 정대광장/.test(pin) && /^12:00 출발/.test(chipTxt));
   /* 관광터널도 같은 방식 */
@@ -1664,6 +1665,7 @@ async function v210Flow(page, G, offline) {
 const U_CARDS = [['bag', 'lunch1', 'pearl'], ['garden', 'boat', 'yuyuan'], ['gov', 'tian', 'zooland'], ['walk4', 'out']];
 const U_ADULT = ['푸동에서 와이탄까지', '물길 따라 주가각', '신천지에서 주토피아로', '난징동루의 마지막 아침'];
 const U_KID = ['상하이야, 안녕!', '물길 위의 작은 배', '주디와 닉을 만나요', '다시 집으로'];
+/* v2.13: 버튼 글자는 ‘12.26 토’, 읽어 주는 이름(aria-label)에 ‘첫째 날’ */
 const U_DATES = ['12.26 토 첫째 날', '12.27 일 둘째 날', '12.28 월 셋째 날', '12.29 화 넷째 날'];
 async function v211Flow(page, G, offline) {
   const sfx = offline ? '-offline' : '';
@@ -1678,7 +1680,7 @@ async function v211Flow(page, G, offline) {
       const o = await page.evaluate(async () => {
         const imgs = [...document.querySelectorAll('#nbSpread img')]; await Promise.all(imgs.map(i => i.decode().catch(() => {})));
         const hb = document.querySelector('header .mode-pair').getBoundingClientRect(), ht = document.querySelector('header [data-act=hotel]').getBoundingClientRect();
-        return { pressed: [...document.querySelectorAll('#dates [aria-pressed=true]')].map(b => b.textContent.replace(/\s+/g, ' ').trim()), dates: [...document.querySelectorAll('#dates .date')].map(b => b.textContent.replace(/\s+/g, ' ').trim()),
+        return { pressed: [...document.querySelectorAll('#dates [aria-pressed=true]')].map(b => b.getAttribute('aria-label')), dates: [...document.querySelectorAll('#dates .date')].map(b => b.getAttribute('aria-label')),
           greet: document.getElementById('greeting').textContent, h: document.getElementById('nbH').textContent, cards: [...document.querySelectorAll('#nbSpread .nb-entry')].map(a => a.dataset.item), nb: [...document.querySelectorAll('#nbSpread [data-act=stamp]')].map(b => b.dataset.id),
           imgs: imgs.length, broken: imgs.filter(i => !(i.naturalWidth > 0)).map(i => i.getAttribute('src')), old: !!document.querySelector('#timebook, #routeMap, .nb-route, [data-act=nbJump]'), end: (document.querySelector('#nbSpread .nb-end') || {}).textContent,
           listen: document.querySelectorAll('#nbSpread [data-act=nbListen]').length, stamp: document.querySelectorAll('#nbSpread [data-act=stamp]').length, slips: document.querySelectorAll('#nbSpread .nb-slip').length,
@@ -2145,12 +2147,12 @@ async function scenarioD() {
   for (const t0 = Date.now(); Date.now() - t0 < 40000;) { if (await page.evaluate(async v => { const r = await navigator.serviceWorker.getRegistration(); const k = await caches.keys(); return k.includes('sh-trip-' + v) && k.every(x => x === 'sh-trip-' + v) && !!r.active && !r.installing && !r.waiting && r.active.state === 'activated'; }, PRE.version).catch(() => false)) break; await sleep(300); }
   await sleep(500);
   for (let i = 0; i < 6; i++) { await page.reload(); await sleep(700); if (await page.locator('#status').count()) break; await sleep(1500); }
-  await page.waitForSelector('#status'); await waitState(page, ['ready']);
+  await page.waitForSelector('#status', { state: 'attached' });   /* v2.13: 준비 완료면 상태 줄이 접혀요 */ await waitState(page, ['ready']);
   const p = await panel(page); ps = await personal();
   rec(G, '서버 정상화 후 다시 열기', `새 홈 지도, 준비 완료 ${N} / ${N}, 버전 ${PRE.version}, 개인 자료 그대로`, `${p.title} · ${p.count} · ${p.active} · ${JSON.stringify(ps)}`, p.title === '오프라인 준비 완료' && p.active === PRE.version && p.count === `${N} / ${N}` && same(ps));
   await quit(ctx, page, profile); await stopServer();
   ({ ctx, page } = await launch(profile, true));
-  await page.goto(URL0); await page.waitForSelector('#status'); await waitState(page, ['ready', 'missing', 'failed']).catch(() => {});
+  await page.goto(URL0); await page.waitForSelector('#status', { state: 'attached' });   /* v2.13: 준비 완료면 상태 줄이 접혀요 */ await waitState(page, ['ready', 'missing', 'failed']).catch(() => {});
   const hash1 = await hashes(); ps = await personal();
   await tabTo(page, 'home'); await page.tap('#dates [data-id="0"]'); await sleep(200);
   const label = await page.textContent('#nb-pearl .nb-clock');
@@ -2166,7 +2168,7 @@ async function scenarioD() {
 (async () => {
   try {
     await scenarioA();
-    if (ONLY) return;
+    if (ONLY) { if (ONLY.includes('BC')) await scenarioBC(); return; }   // 개발용: SH_ONLY=D,BC 로 오프라인 고장 시나리오만
     await scenarioBC();
     await scenarioUpgrade(V29, 'v2.9.1', 'js/v211.js', 'NB');   // v2.11: 지금 배포본(v2.9.1·v2.10 계열)에는 mapStops가 이미 있어, v2.11에만 있는 NB(사진 수첩 자료)로 새 코드 섞임을 판정
     await scenarioUpgrade(V27, 'v2.7', 'js/v28.js');
