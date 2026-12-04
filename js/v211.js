@@ -145,7 +145,9 @@ v29Sheet = function (type, id, html) {
     const fig = NB.cards[id] && !html.includes('class="nb-fig"') ? nbFigure(id, type === "kid") : "";
     const to = html.includes('data-act="toRow"') ? "" : nbToRowBtn(id);
     if (type === "stop") {   // 제목 바로 아래 복사 카드는 그대로 두고, 그 다음에 ‘시간표에서 보기’와 수첩 사진
-      const c = html.indexOf("<!--copy-end-->"), i = c >= 0 ? c + 15 : (html.indexOf("</h2>") >= 0 ? html.indexOf("</h2>") + 5 : 0);
+      /* app.js가 이 단계 전에 <!--copy-end--> 표시를 지워서, 복사 카드(place-copy)의 마지막 줄(copy-btns) 끝을 직접 찾아요 */
+      const pc = html.indexOf('class="address place-copy"'), cb = pc >= 0 ? html.indexOf('class="copy-btns"', pc) : -1, ce = cb >= 0 ? html.indexOf("</div></div>", cb) : -1;
+      const i = ce >= 0 ? ce + 12 : (html.indexOf("</h2>") >= 0 ? html.indexOf("</h2>") + 5 : 0);
       html = html.slice(0, i) + to + fig + html.slice(i);
     }
     else html = hasKidStuff(id) ? html + fig + to : fig + html + to;   // 아이용 첫 화면(사진·이야기 듣기)은 그대로 두고 수첩 사진은 아래에
