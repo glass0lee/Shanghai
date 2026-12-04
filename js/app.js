@@ -44,15 +44,12 @@ function render(){
  offlineUI();
  if(pendingAnchor){const a=el(pendingAnchor);pendingAnchor=null;if(a){a.scrollIntoView({block:"start"});a.focus({preventScroll:true})}}
 }
-/* 홈 = 종이 여행수첩(v2.11). 날짜 버튼 아래 인사 · 4일 통합 검색 · 그날 제목과 현장 도장 · 사진 수첩 · 그날 전체 시간표 · 기존 세로 동선과 이동 안내. */
-function renderHome(){const d=days[day],cover=artBank["cover"+day];
+/* 홈 = 종이 여행수첩(v2.12). 날짜 버튼 아래 인사 · 4일 통합 검색 · 그날 제목과 현장 도장 · 그날 첫 일정부터 마지막 일정까지 한 줄기의 수첩.
+   별도 텍스트 시간표와 세로 동선 지도는 홈에 그리지 않아요(4일 시간표는 아래 ‘일정’ 탭). */
+function renderHome(){
  el("content").innerHTML='<p class="greeting" id="greeting">'+H(greetingText(mode,day,names))+'</p>'+
  '<div class="home-search finder" role="search"><input id="placeQuery" class="search" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="장소·식당 찾기 (웨, ㅂㅅㄱ, 渭水园)" aria-label="4일 전체 장소와 식당 검색" value="'+H(homeQuery)+'"><button class="search-x" data-act="searchClear" data-id="" aria-label="검색어 지우기"'+(homeQuery?"":" hidden")+'>×</button></div><div id="searchResults" aria-live="polite">'+searchResultsHTML(homeQuery)+'</div>'+
- nbHeadHTML(day)+nbSpreadHTML(day)+nbTimebookHTML(day)+
- '<section class="nb-route" aria-labelledby="routeH"><div class="day-head"><button class="cover-btn" data-act="art" data-id="cover'+day+'" aria-label="'+H(cover.title)+' 크게 보기"><img src="'+H(cover.file)+'" alt="" width="56" height="'+Math.round(56*cover.h/cover.w)+'"></button><div class="day-text"><span class="kicker">'+(day+1)+'일 차 · 12월 '+(26+day)+'일 '+d.dow+'요일</span><h2 class="nb-route-h" id="routeH">'+(mode==="kid"?"오늘 갈 곳 · 가는 길":"동선과 이동 안내")+'</h2><p class="muted">'+H(d.sub)+'</p></div></div>'+
- (mode==="kid"?"":'<div class="route-bar"><details><summary>'+H(d.cue)+'</summary><p>'+H(d.brief)+'</p></details>'+btn("tab","plan","4일 시간표","lite")+'</div>'+(day===0?'<div class="field-shortcuts">'+btn('stop','maglev','공항 → 호텔 가는 길','field-shortcut')+btn('stop','lunch1','점심 주문하기','field-shortcut')+'</div>':day===1?'<div class="field-shortcuts">'+btn('stop','boat','나룻배 표 사기','field-shortcut')+btn('stop','riverlunch','강변 점심 주문','field-shortcut')+'</div>':day===2?'<div class="field-shortcuts park-shortcuts">'+btn('stop','zooland','주토피아 바로가기','field-shortcut')+btn('rides3','allThree','키별 놀이기구','field-shortcut')+btn('friends3','','미키와 친구들 만나기','field-shortcut classic-shortcut')+btn('stop','hotpot','점심 주문하기','field-shortcut')+btn('stop','leave3','저녁 밴 타는 곳','field-shortcut')+'</div>':'<div class="field-shortcuts">'+btn('delivery4','','호텔 배달 메뉴','field-shortcut')+btn('stop','out','호텔 → 푸동공항','field-shortcut')+'</div>'))+
- '<div class="map-caption"><strong>'+(mode==="kid"?"오늘 갈 곳":"오늘의 동선")+'</strong><span class="muted">'+(mode==="kid"?"그림을 눌러요":"눌러서 상세 보기")+'</span></div>'+routeMapHTML(day)+(mode==="kid"?"":'<div class="btns map-more">'+btn("maps","","계획표 동선 지도 "+d.maps.length+"장","lite")+'</div>')+'</section>'+
- nbCreditsHTML(nbCardsFor(day));
+ nbHeadHTML(day)+nbSpreadHTML(day)+nbCreditsHTML(day);
 }
 /* 일정 = 4일 시간표 한 줄기. 지도·사진·추천 식당 카드는 펼치지 않아요. */
 function renderPlan(){

@@ -1,6 +1,6 @@
 /* v2.11 종이 여행수첩 홈 — 「어른용과 아이용 전환 시안」을 기존 앱에 연결해요.
    1) 머리말: 어른용/아이용 전환 · 호텔 주소(어느 날짜·모드에서든 기존 호텔 상세, 맨 위 이름·주소 복사)
-   2) 날짜 아래: 그날의 인사 · 4일 전체 검색(기존 search.js) · 사진 수첩 · 그날 전체 시간표 · 기존 세로 동선
+   2) 날짜 아래: 그날의 인사 · 4일 전체 검색(기존 search.js) · 그날 첫 일정부터 마지막 일정까지 한 줄기의 사진 수첩(v2.12)
    3) 사진 수첩: 장소 실사진 + 스티커 + 앱 방문 도장(이 기기 저장) · 아이용은 큰 사진·쉬운 이름·듣기
    4) 현장 도장 찾기: 종이 수첩에 찍는 현장 도장(실제 장소·후기 링크)과 앱 도장을 따로 보여 줘요
    일정 순서·시각·이름은 앱 자료(visitOrder·timeLabel·mapStops)를 따르고, 시안의 값을 그대로 쓰지 않아요. */
@@ -42,25 +42,63 @@ function nbStampPaint() {
 }
 const nbName = id => (mode === "kid" ? NB.cards[id].kidName : NB.cards[id].name) || byId[id]?.name || id;
 
-/* ── 날짜별 카드: 그날 실제 동선(분기 반영)에 있는 곳만, 앱의 방문 순서대로 ── */
-function nbCardsFor(d) {
-  const stops = mapStops(d), flat = legsFor(d, stops).flat();
-  const order = visitOrder(days[d], true).map(x => x.id);
-  return (NB.spreads[d] || []).filter(id => byId[id] && days[d].items.includes(byId[id]) && (stops.some(s => s.id === id) || flat.some(l => l.item === id)))
-    .sort((a, b) => order.indexOf(a) - order.indexOf(b));
+/* ── v2.12 하루 전체 수첩: 그날 첫 일정부터 마지막 일정까지 한 줄기로, 일정마다 한 번씩 ──
+   순서는 visitOrder(디즈니 순서·가족이 고친 시각 반영), 이동 구간은 legsFor(이동수단·식당 선택 반영)를 그대로 써요.
+   - 장소·식사·체험(핀): 수첩 카드. 사진은 수첩 사진(NB.cards) → 기존 장소 사진(placePhotos) 순서, 없으면 기존 아이콘
+   - 이동 일정(나룻배처럼 사진이 있는 것은 카드): 짧은 이동표 한 장(누르면 기존 이동 안내)
+   - 그 장소로 걸어가는 구간은 그 카드 바로 위 이동표로 한 번만
+   - 미키 만나기는 지금 순서 자리에, 선택 공연·이번 선택에서 빠진 일정은 작은 줄로 */
+const NB_TEA = { tea: "firstTea" };
+function nbPhotoOf(id) {
+  if (NB.cards[id]) return null;
+  let keys = placePhotos[id];
+  if (!keys) {
+    const shop = id === "dinner1" ? DIN1() : id === "bfc" ? (din2Get() || {}).shop : id === "dinner3" ? DIN3() : NB_TEA[id];
+    keys = shop && placePhotos[shop];
+  }
+  const k = keys && keys.find(k => photoBank[k]);
+  return k ? { key: k, p: photoBank[k] } : null;
 }
-/* 카드 아래 이동 정보: 핀이면 다음 장소로 가는 첫 구간, 이동 일정(나룻배·체크아웃)이면 그 구간 */
-function nbLegFor(d, id) {
-  const stops = mapStops(d), legs = legsFor(d, stops), si = stops.findIndex(s => s.id === id);
-  if (si >= 0) return legs[si + 1] && legs[si + 1][0] ? legs[si + 1][0] : null;
-  const own = legs.flat().filter(l => l.item === id);
-  return own.find(l => l.icon !== "walk") || own[0] || null;
+function nbDayPlan(d) {
+  const stops = mapStops(d), legs = legsFor(d, stops).flat(), order = visitOrder(days[d], true);
+  const stopOf = id => stops.find(s => !s.act && s.id === id);
+  const inRoute = id => !!stopOf(id) || legs.some(l => l.item === id);
+  const out = [], used = new Set();
+  const take = f => { const r = legs.filter(l => !used.has(l.key) && f(l)); r.forEach(l => used.add(l.key)); return r; };
+  for (const x of order) {
+    const s = stopOf(x.id);
+    if (isOptionalShow(x)) out.push({ id: x.id, x, kind: "optional", legs: [] });
+    else if (!inRoute(x.id)) out.push({ id: x.id, x, kind: "skip", legs: [] });
+    else out.push({ id: x.id, x, s, kind: s ? "stop" : "move", legs: take(l => l.item === x.id) });
+    if (d === 2 && mickeyAfter(x.id)) out.push({ id: "mickey", kind: "mickey", s: stops.find(s => s.act === "friends3"), legs: take(l => l.item === "friends3" || l.act === "friends3") });
+  }
+  /* 어느 일정에도 묶이지 않은 구간은 도착하는 핀의 카드 위에 */
+  legs.filter(l => !used.has(l.key)).forEach(l => {
+    const st = stops[l.si], e = out.find(e => st && (st.act === "friends3" ? e.kind === "mickey" : e.id === st.id));
+    if (e) { e.legs.push(l); used.add(l.key); }
+  });
+  return out;
 }
-function nbSlip(l) {
+const nbCardsFor = d => nbDayPlan(d).filter(e => NB.cards[e.id] && (e.kind === "stop" || e.kind === "move")).map(e => e.id);
+const nbKidName = (id, x) => (placeMedia[id] && placeMedia[id].title) || shortName[id] || x.name;
+/* 일정별로 기존 지도·바로가기에 있던 조작(주문·표·놀이기구·승차 지점·배달) */
+const NB_ACTIONS = {
+  lunch1: [["stop", "lunch1", "메뉴·수량·주문"]], dinner1: [["stop", "dinner1", "식당 고르기·주문"]],
+  boat: [["stop", "boat", "나룻배 표 사기"]], riverlunch: [["stop", "riverlunch", "식당·메뉴·주문"]], bfc: [["stop", "bfc", "식당 고르기·주문"]],
+  hotpot: [["stop", "hotpot", "식당·메뉴·주문"]], zooland: [["rides3", "allThree", "키별 놀이기구"]], dinner3: [["stop", "dinner3", "식당·주문"]],
+  leave3: [["stop", "leave3", "저녁 밴 타는 곳"]], pack: [["delivery4", "", "호텔 배달 메뉴"]], out: [["stop", "out", "호텔 → 푸동공항"]], maglev: [["stop", "maglev", "공항 → 호텔 가는 길"]]
+};
+function nbActs(e, mainLeg) {
+  const a = (mode === "kid" ? [] : NB_ACTIONS[e.id] || []).map(([act, id, t]) => btn(act, id, t, "nb-act"));
+  if (mainLeg) a.push('<button class="nb-act nb-act-move" data-act="move" data-id="' + H(mainLeg.key) + '" data-leg="' + H(mainLeg.key) + '" data-item="' + H(mainLeg.item) + '">' + H((mainLeg.time ? mainLeg.time + " " : "") + mainLeg.label) + ' ›</button>');
+  return a.length ? '<div class="nb-acts">' + a.join("") + '</div>' : "";
+}
+function nbSlip(l, item) {
   if (!l) return "";
   const words = [l.time, l.label].filter(Boolean).join(" · ");
-  return '<div class="nb-link"><button class="nb-slip" data-act="move" data-id="' + H(l.key) + '" data-leg="' + H(l.key) + '" aria-label="' + H(words + (l.sub ? " " + l.sub : "")) + ' · 이동 안내"><span class="nb-slip-ico">' + (mapIcons[l.icon] || mapIcons.walk) + '</span><span class="nb-slip-t"><b>' + H(words) + '</b>' + (l.sub ? '<small>' + H(l.sub) + '</small>' : "") + '</span><span class="nb-arr" aria-hidden="true">›</span></button></div>';
+  return '<div class="nb-link"><button class="nb-slip" data-act="move" data-id="' + H(l.key) + '" data-leg="' + H(l.key) + '" data-item="' + H(l.item) + '" aria-label="' + H(words + (l.sub ? " " + l.sub : "")) + ' · 이동 안내"><span class="nb-slip-ico">' + (mapIcons[l.icon] || mapIcons.walk) + '</span><span class="nb-slip-t"><b>' + H(words) + '</b>' + (l.sub ? '<small>' + H(l.sub) + '</small>' : "") + '</span><span class="nb-arr" aria-hidden="true">›</span></button></div>';
 }
+const nbMain = legs => [...legs].reverse().find(l => l.icon !== "walk") || legs.find(l => l.time) || legs[legs.length - 1];
 function nbStampButton(id) {
   const c = NB.cards[id], on = nbStamps().has(id);
   const signed = c.imprint
@@ -68,38 +106,71 @@ function nbStampButton(id) {
     : '<span class="nb-ink">' + H(c.name) + '</span>';
   return '<button class="nb-stamp" data-act="stamp" data-id="' + id + '" aria-pressed="' + on + '" aria-label="' + H(nbName(id)) + (on ? " 앱 방문 도장 취소" : " 앱 방문 도장 찍기") + '"><span class="nb-blank">' + nbIcon.stamp + '<span>앱 방문 도장</span></span><span class="nb-signed" aria-hidden="true">' + signed + '</span></button>';
 }
-function nbCard(d, id, k) {
-  const c = NB.cards[id], x = byId[id], kid = mode === "kid", tm = timeLabel(x);
-  const photo = '<button class="nb-photo" data-act="nbOpen" data-id="' + id + '" aria-label="' + H(kid ? c.kidName : x.name) + ' 사진과 장소 안내"><span class="nb-print"><img class="nb-scene nb-scene-' + id + '" src="' + NB_DIR + 'photo-' + id + '.webp" alt="' + H(c.alt) + '" width="590" height="392" decoding="async"><span class="nb-foot">' + H(c.label) + '</span></span></button>';
-  const sticker = '<img class="nb-sticker" src="' + NB_DIR + 'sticker-' + id + '.webp" alt="" width="72" height="72">';
-  const note = kid
-    ? '<button class="nb-title" data-act="nbOpen" data-id="' + id + '"><strong>' + H(c.kidName) + '</strong></button><p class="nb-prompt">' + H(c.prompt) + '</p>' +
-      '<button class="nb-listen" data-act="nbListen" data-id="' + id + '" aria-pressed="false" aria-label="' + H(c.kidName) + ' 이야기 듣기">' + nbIcon.speak + '<span>듣기</span></button>'
-    : '<button class="nb-title" data-act="nbOpen" data-id="' + id + '"><time class="nb-clock">' + H(tm) + '</time><strong>' + H(x.name) + '</strong>' + (c.memo ? '<span class="nb-memo">' + H(c.memo) + '</span>' : "") + '</button>';
-  return '<article class="nb-entry nb-e' + (k % 2) + '" id="nb-' + id + '">' + photo + sticker + '<div class="nb-note">' + note + nbStampButton(id) + '</div></article>' + nbSlip(nbLegFor(d, id));
+/* 카드에 보이는 시각·이름: 지도 핀과 같은 값(정대광장 ‘13시 무렵(계획)’, 바꾼 저녁 식당 이름) */
+function nbWhen(e) { return e.s && e.s.when ? e.s.when : timeLabel(e.x); }
+function nbTitle(e) {
+  const x = e.x, s = e.s;
+  if (mode === "kid") return { name: NB.cards[e.id] ? NB.cards[e.id].kidName : nbKidName(e.id, x), memo: "" };
+  /* 식당을 바꾼 끼니는 지도 핀과 같은 이름(‘와이탄 저녁 · 고른 식당’, ‘예원 저녁 · 고른 식당’) */
+  const swapped = s && s.note && ((e.id === "dinner1" && DIN1() !== "lamb") || (e.id === "bfc" && s.label === "예원 저녁"));
+  const meal = s && s.kind === "meal" && typeof mealBranches === "function" && mealBranches(x).length ? "식당 후보 " + mealBranches(x).length + "곳" : "";
+  const note = e.id === "dinner3" && s && s.note ? (DIN3() === "pvk" ? "피노키오 키친 우선" : "바보사 바운티(대체)") : s && s.note;   // 파크 저녁은 고른 식당
+  return { name: swapped ? s.label + " · " + s.note : x.name, memo: swapped ? "" : note || meal || (NB.cards[e.id] && NB.cards[e.id].memo) || "" };
+}
+function nbCard(d, e, k) {
+  const id = e.id, x = e.x, kid = mode === "kid", c = NB.cards[id], ph = nbPhotoOf(id), t = nbTitle(e);
+  const main = e.kind === "move" ? nbMain(e.legs) : null, before = e.legs.filter(l => l !== main);
+  const open = c ? 'data-act="nbOpen" data-id="' + id + '"' : 'data-act="stop" data-id="' + id + '"';
+  let pic;
+  if (c) pic = '<button class="nb-photo" ' + open + ' aria-label="' + H(t.name) + ' 사진과 장소 안내"><span class="nb-print"><img class="nb-scene nb-scene-' + id + '" src="' + NB_DIR + 'photo-' + id + '.webp" alt="' + H(c.alt) + '" width="590" height="392" decoding="async"><span class="nb-foot">' + H(c.label) + '</span></span></button><img class="nb-sticker" src="' + NB_DIR + 'sticker-' + id + '.webp" alt="" width="72" height="72">';
+  else if (ph) pic = '<button class="nb-photo" ' + open + ' aria-label="' + H(t.name) + ' 사진과 장소 안내"><span class="nb-print"><img class="nb-scene" src="' + H(ph.p.file) + '" alt="' + H(ph.p.alt || ph.p.label) + '" width="' + ph.p.w + '" height="' + ph.p.h + '" decoding="async"><span class="nb-foot">' + H(ph.p.label) + '</span></span></button>';
+  else { const kind = e.s ? e.s.kind : (transitInfo[id] || ["place"])[0];
+    pic = '<button class="nb-tile" ' + open + ' aria-label="' + H(t.name) + ' 안내"><span class="nb-tile-ico' + ((iconFiles.byId[id] || iconFiles.byKind[kind]) && !(typeof stopSvg !== "undefined" && stopSvg[id]) ? " has-art" : "") + '">' + iconFor(id, kind) + '</span></button>'; }
+  const star = kid && hasKidStuff(id) ? '<span class="kidstar" aria-label="아이용 자료 있음">★</span>' : "";
+  const note = '<button class="nb-title" ' + open + '><time class="nb-clock">' + H(nbWhen(e)) + '</time><strong>' + star + H(t.name) + '</strong>' + (t.memo ? '<span class="nb-memo">' + H(t.memo) + '</span>' : "") + '</button>' +
+    (kid ? "" : (x.flag ? '<span class="tag">' + H(x.flag) + '</span>' : "") + noteBadge(id)) +
+    (kid && c ? '<p class="nb-prompt">' + H(c.prompt) + '</p><button class="nb-listen" data-act="nbListen" data-id="' + id + '" aria-pressed="false" aria-label="' + H(c.kidName) + ' 이야기 듣기">' + nbIcon.speak + '<span>듣기</span></button>' : "") +
+    (c ? nbStampButton(id) : "") + nbActs(e, main);
+  return before.map(l => nbSlip(l)).join("") +
+    '<article class="nb-entry nb-e' + (k % 2) + (c || ph ? "" : " nb-plain") + '" id="nb-' + id + '" tabindex="-1" data-item="' + id + '">' + pic + '<div class="nb-note">' + note + '</div></article>';
+}
+/* 사진 없는 이동 일정: 이동표 한 장(시각·일정 이름 + 기존 이동 안내). 접근 도보는 그 위 작은 줄 */
+function nbMoveCard(e) {
+  const id = e.id, x = e.x, main = nbMain(e.legs), kid = mode === "kid", ti = transitInfo[id] || [main ? main.icon : "car"];
+  const nm = kid ? nbKidName(id, x) : x.name, sub = main && main.label !== x.name ? main.label + (main.sub ? " · " + main.sub : "") : (main && main.sub) || "";
+  return e.legs.filter(l => l !== main).map(l => nbSlip(l)).join("") +
+    '<div class="nb-entry nb-move" id="nb-' + id + '" tabindex="-1" data-item="' + id + '"><button class="nb-slip nb-slip-main" data-act="move" data-id="' + H(main.key) + '" data-leg="' + H(main.key) + '" data-item="' + H(main.item) + '" aria-label="' + H(timeLabel(x) + " " + nm + (sub ? " · " + sub : "")) + ' · 이동 안내"><span class="nb-slip-ico">' + iconFor(id, ti[0]) + '</span><span class="nb-slip-t"><b><time>' + H(timeLabel(x)) + '</time> ' + H(nm) + '</b>' + (sub ? '<small>' + H(sub) + '</small>' : "") + (kid ? "" : noteBadge(id)) + '</span><span class="nb-arr" aria-hidden="true">›</span></button>' + nbActs(e, null) + '</div>';
+}
+function nbMickeyCard(e, k) {
+  return e.legs.map(l => nbSlip(l)).join("") + '<article class="nb-entry nb-e' + (k % 2) + ' nb-plain" id="nb-mickey" tabindex="-1" data-item="friends3"><button class="nb-tile" data-act="friends3" data-id="" aria-label="미키 만나기 안내"><span class="nb-tile-ico">' + mapIcons.meet + '</span></button><div class="nb-note"><button class="nb-title" data-act="friends3" data-id=""><time class="nb-clock">' + H(mickeyTime()) + '</time><strong>' + (mode === "kid" ? "미키 만나기" : "상상의 정원 · 미키 만나기") + '</strong><span class="nb-memo">상세 안 활동 · ' + H(DROUTES[droute()].name) + '</span></button></div></article>';
+}
+function nbMini(e) {
+  const x = e.x, why = e.kind === "optional" ? (x.id === "familyrides" ? "대기가 길면 건너뛰기로 했어요 · 시간이 남으면" : "시간이 남으면 보는 공연") : "이번 선택에서는 빠졌어요 · 눌러서 바꿀 수 있어요";
+  return '<div class="nb-entry nb-mini" id="nb-' + x.id + '" tabindex="-1" data-item="' + x.id + '" data-state="' + e.kind + '"><button class="nb-mini-btn" data-act="stop" data-id="' + x.id + '"><time>' + H(timeLabel(x)) + '</time><b>' + H(mode === "kid" ? nbKidName(x.id, x) : x.name) + '</b><small>' + H(why) + '</small></button></div>';
 }
 function nbSpreadHTML(d) {
-  const ids = nbCardsFor(d);
-  if (!ids.length) return "";
-  return '<section class="nb-spread" id="nbSpread" aria-label="' + kidDayNames[d] + ' 사진 수첩">' + ids.map((id, k) => nbCard(d, id, k)).join("") + '</section>';
-}
-/* 그날 전체 시간표: 일정 탭과 같은 순서·시각(시각 수정 반영). 상세는 기존 화면으로. */
-function nbTimebookHTML(d) {
-  const day = days[d], sorted = visitOrder(day, true), opt = x => isOptionalShow(x);
-  const row = x => '<button class="stop nb-row" id="row-' + x.id + '" data-act="stop" data-id="' + x.id + '">' + (mode === "kid" && hasKidStuff(x.id) ? '<span class="kidstar" aria-label="아이용 자료 있음">★</span>' : "") + '<time>' + H(timeLabel(x)) + '</time><span class="name"><strong>' + H(x.name) + '</strong>' + (x.flag ? '<span class="tag">' + H(x.flag) + '</span>' : "") + noteBadge(x.id) + '</span>' + arrow + '</button>';
-  const main = sorted.filter(x => !opt(x)), optional = sorted.filter(opt);
-  return '<section class="nb-timebook" id="timebook" aria-labelledby="timebookH"><h2 class="nb-tb-h" id="timebookH" tabindex="-1">' + kidDayNames[d] + ' 전체 일정</h2>' +
-    main.map(x => row(x) + (d === 2 && mickeyAfter(x.id) ? mickeyRowHTML() : "")).join("") +
-    (optional.length ? '<details class="edit optional-shows nb-optional"><summary>시간이 남으면 볼 ' + (optional.some(x => x.id === "familyrides") ? "공연·놀이 " : "공연 ") + optional.length + '개</summary>' + optional.map(row).join("") + '</details>' : "") + '</section>';
+  let k = 0;
+  const html = nbDayPlan(d).map(e => e.kind === "mickey" ? nbMickeyCard(e, k++) : e.kind === "optional" || e.kind === "skip" ? nbMini(e) : e.kind === "move" && !NB.cards[e.id] && !nbPhotoOf(e.id) && e.legs.length ? nbMoveCard(e) : nbCard(d, e, k++)).join("");
+  return '<section class="nb-spread" id="nbSpread" aria-label="' + kidDayNames[d] + ' 전체 일정 수첩">' + html + '<p class="nb-end" aria-hidden="true">— ' + H(days[d].date) + ' 끝 —</p></section>';
 }
 function nbHeadHTML(d) {
   const dd = days[d], n = nbStamps().size;
   return '<section class="nb-head" aria-labelledby="nbH"><img class="nb-lantern" src="' + NB_DIR + 'lantern.webp" alt="" width="84" height="76"><h1 class="nb-h" id="nbH">' + H(mode === "kid" ? NB.kidTitles[d] : dd.title) + '</h1><span class="nb-rule" aria-hidden="true"></span>' +
-    '<div class="nb-bar"><button class="nb-jump" data-act="nbJump" data-id="">' + H(dd.date + " " + dd.dow) + ' · 이날 일정 보기 ↓</button><button class="nb-album" data-act="stampbook" data-id="">' + nbIcon.stamp + '현장 도장 찾기<span class="nb-arr" aria-hidden="true"> ›</span></button></div>' +
-    '<p class="nb-tally" aria-live="polite">앱 도장 ' + n + '/' + nbAllIds().length + '</p></section>';
+    '<div class="nb-bar"><span class="nb-date">' + H(dd.date + " " + dd.dow + " · " + kidDayNames[d]) + '</span><button class="nb-album" data-act="stampbook" data-id="">' + nbIcon.stamp + '현장 도장 찾기<span class="nb-arr" aria-hidden="true"> ›</span></button></div>' +
+    nbToolsHTML(d) + '<p class="nb-tally" aria-live="polite">앱 도장 ' + n + '/' + nbAllIds().length + '</p></section>';
 }
-function nbCreditsHTML(ids) {
-  return '<details class="nb-credits"><summary>사진·그림 출처</summary><p>' + H(NB.artNote) + '</p><ul>' + ids.map(id => { const c = NB.cards[id], r = c.credit; return '<li>' + H(c.label) + ' · ' + H(r.author) + ' · <a href="' + H(r.licenseUrl) + '" target="_blank" rel="noopener">' + H(r.license) + '</a> · <a href="' + H(r.source) + '" target="_blank" rel="noopener">원본</a></li>'; }).join("") + '</ul><p><a href="media/notebook/OFL-NanumPen.txt" target="_blank" rel="noopener">나눔손글씨 펜 글꼴 라이선스</a></p></details>';
+/* 예전 홈 지도 구역에 있던 것 중 지도가 아닌 기능(그날 요약 안내·표지 그림 크게 보기·계획표 동선 지도)은 수첩 제목 아래에 그대로 */
+function nbToolsHTML(d) {
+  const dd = days[d], cover = artBank["cover" + d], kid = mode === "kid";
+  return '<div class="nb-tools">' + (kid ? "" : '<details class="nb-brief"><summary>' + H(dd.cue) + '</summary><p>' + H(dd.brief) + '</p></details>') +
+    '<div class="nb-tool-btns"><button class="nb-cover" data-act="art" data-id="cover' + d + '" aria-label="' + H(cover.title) + ' 크게 보기"><img src="' + H(cover.file) + '" alt="" width="40" height="' + Math.round(40 * cover.h / cover.w) + '"><span>그날 그림</span></button>' +
+    (kid ? "" : btn("maps", "", "계획표 동선 지도 " + dd.maps.length + "장", "nb-act nb-maps")) + '</div></div>';
+}
+function nbCreditsHTML(d) {
+  const plan = nbDayPlan(d), ids = plan.filter(e => NB.cards[e.id]).map(e => e.id);
+  const ph = [...new Set(plan.map(e => e.x && nbPhotoOf(e.id)).filter(Boolean).map(p => p.key))].map(k => photoBank[k]);
+  const li = (label, a, lic, url, src) => '<li>' + H(label) + ' · ' + H(a) + ' · <a href="' + H(url) + '" target="_blank" rel="noopener">' + H(lic) + '</a> · <a href="' + H(src) + '" target="_blank" rel="noopener">원본</a></li>';
+  return '<details class="nb-credits"><summary>사진·그림 출처</summary><p>' + H(NB.artNote) + '</p><ul>' + ids.map(id => { const c = NB.cards[id], r = c.credit; return li(c.label, r.author, r.license, r.licenseUrl, r.source); }).join("") + ph.map(p => li(p.label, p.author, p.license, p.licenseUrl, p.source)).join("") + '</ul>' + (ph.length ? '<p class="muted">' + H(photoRightsNote) + '</p>' : "") + '<p><a href="media/notebook/OFL-NanumPen.txt" target="_blank" rel="noopener">나눔손글씨 펜 글꼴 라이선스</a></p></details>';
 }
 
 /* ── 듣기: 수첩 이야기 음성(media/notebook/audio-<id>.mp3, 오프라인 저장) ── */
@@ -126,7 +197,7 @@ async function nbListen(id) {
 const _nbStopKid = stopKidAudio;
 stopKidAudio = function () { nbStop(); return _nbStopKid.apply(this, arguments); };
 
-/* ── 상세 화면: 수첩 사진·출처(아이용은 이야기·듣기)와 ‘그날 시간표에서 보기’ ── */
+/* ── 상세 화면: 수첩 사진·출처(아이용은 이야기·듣기)와 ‘그날 일정에서 보기’ ── */
 const nbDayOf = id => days.findIndex(d => d.items.some(i => i.id === id));
 function nbFigure(id, kid) {
   const c = NB.cards[id]; if (!c) return "";
@@ -136,7 +207,7 @@ function nbFigure(id, kid) {
 }
 function nbToRowBtn(id) {
   const di = nbDayOf(id); if (di < 0) return "";
-  return '<div class="btns nb-torow">' + btn("toRow", id, days[di].date + " " + kidDayNames[di] + " 시간표에서 보기", "btn subbtn") + '</div>';
+  return '<div class="btns nb-torow">' + btn("toRow", id, days[di].date + " " + kidDayNames[di] + " 일정에서 보기", "btn subbtn") + '</div>';
 }
 const _v29Sheet211 = v29Sheet;
 v29Sheet = function (type, id, html) {
@@ -144,7 +215,7 @@ v29Sheet = function (type, id, html) {
   if ((type === "stop" || type === "kid") && byId[id]) {
     const fig = NB.cards[id] && !html.includes('class="nb-fig"') ? nbFigure(id, type === "kid") : "";
     const to = html.includes('data-act="toRow"') ? "" : nbToRowBtn(id);
-    if (type === "stop") {   // 제목 바로 아래 복사 카드는 그대로 두고, 그 다음에 ‘시간표에서 보기’와 수첩 사진
+    if (type === "stop") {   // 제목 바로 아래 복사 카드는 그대로 두고, 그 다음에 ‘일정에서 보기’와 수첩 사진
       /* app.js가 이 단계 전에 <!--copy-end--> 표시를 지워서, 복사 카드(place-copy)의 마지막 줄(copy-btns) 끝을 직접 찾아요 */
       const pc = html.indexOf('class="address place-copy"'), cb = pc >= 0 ? html.indexOf('class="copy-btns"', pc) : -1, ce = cb >= 0 ? html.indexOf("</div></div>", cb) : -1;
       const i = ce >= 0 ? ce + 12 : (html.indexOf("</h2>") >= 0 ? html.indexOf("</h2>") + 5 : 0);
@@ -178,7 +249,7 @@ v29SheetFor = function (type, id) {
   return _v29SheetFor211(type, id);
 };
 
-/* ── 시간표 항목으로 가기: 열린 상세를 닫고 그날 홈의 해당 줄로 ── */
+/* ── 수첩 카드로 가기: 열린 상세를 닫고 그날 홈 수첩의 해당 일정 카드로 ── */
 function nbGoRow(id) {
   const di = nbDayOf(id); if (di < 0) return;
   const finish = () => {
@@ -186,7 +257,7 @@ function nbGoRow(id) {
     try { localStorage.setItem("shTripDay", String(day)); } catch {}
     pushNav({ day, tab: "home", screen: "app", q: "", sheets: [], y: 0, focus: null }, true);
     render();
-    const r = el("row-" + id); if (!r) return;
+    const r = el("nb-" + id); if (!r) return;
     const det = r.closest("details"); if (det) det.open = true;
     r.scrollIntoView({ block: "center" }); r.focus({ preventScroll: true });
     r.classList.add("nb-hit"); setTimeout(() => r.classList.remove("nb-hit"), 2400);
@@ -201,7 +272,6 @@ const _v29Act211 = v29Act;
 v29Act = function (a, id, t) {
   if (a === "stamp") { nbStampToggle(id); return true; }
   if (a === "nbListen") { nbListen(id); return true; }
-  if (a === "nbJump") { const h = el("timebookH"); if (h) { h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } return true; }
   if (a === "nbOpen") { saveQuery(); openSheet(mode === "kid" ? "kid" : "stop", id, true, t); return true; }
   if (a === "toRow") { nbGoRow(id); return true; }
   if (a === "modePick") {
