@@ -321,8 +321,9 @@ const _v29SheetPvg = v29Sheet;
 v29Sheet = function (type, id, html) {
   html = _v29SheetPvg(type, id, html);
   if (type !== "stop") return html;
-  if (id === "flightout") return pvgHead("arrive") + pvgGuide("arrive") + html + pvgOther("arrive");
-  if (id === "airport") return pvgHead("depart") + pvgGuide("depart") + html + pvgOther("depart");
+  const kidBtn = mode === "kid" ? '<div class="btns pvg-kid">' + btn("pvgKid", id, id === "flightout" ? "아이용 이야기 · 비행기 색칠" : "아이용 이야기 · 비행기 색칠", "btn") + '</div>' : "";
+  if (id === "flightout") return pvgHead("arrive") + kidBtn + pvgGuide("arrive") + html + pvgOther("arrive");
+  if (id === "airport") return pvgHead("depart") + kidBtn + pvgGuide("depart") + html + pvgOther("depart");
   if (id === "flyhome") return pvgHead("depart") + '<div class="btns">' + btn("stop", "airport", "푸동공항 출국 안내(체크인·유모차·탑승구)", "btn subbtn") + '</div>' + html;
   return html;
 };
@@ -375,6 +376,7 @@ v29Act = function (a, id, t) {
   if (a === "nbListen") { nbListen(id); return true; }
   if (a === "nbOpen") { saveQuery(); openSheet(mode === "kid" ? "kid" : "stop", id, true, t); return true; }
   if (a === "toRow") { nbGoRow(id); return true; }
+  if (a === "pvgKid") { openSheet("kid", id, true, t); return true; }   // 아이용: 공항 안내에서 이야기·색칠로
   if (a === "pvg") { if (!el("modal").open) { saveQuery(); openSheet("stop", id, true, t); } return true; }   // 공항 사진·제목: 어른용·아이용 모두 공항 안내
   if (a === "modePick") {
     if (el("modal").open) return true;
