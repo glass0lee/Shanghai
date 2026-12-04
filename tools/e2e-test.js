@@ -171,7 +171,7 @@ async function setMode(page, m) { if (await page.evaluate(() => mode) === m) ret
 /* 설정 → 오프라인 저장 패널 읽기 */
 async function panel(page) {
   await closeSheet(page);
-  if (await curTab(page) !== 'settings') { await page.tap('#offlinePill'); await page.waitForFunction(() => tab === 'settings'); }
+  if (await curTab(page) !== 'settings') { await page.evaluate(() => document.getElementById('offlinePill').click()); /* v2.13: 준비 완료면 상태 줄이 접혀 있어요 */ await page.waitForFunction(() => tab === 'settings'); }
   await page.waitForSelector('#setOfflineBox #offlineTitle');
   return page.evaluate(() => ({ title: document.getElementById('offlineTitle').textContent, count: document.getElementById('offlineCount').textContent, active: document.getElementById('offlineActive').textContent, bad: [...document.querySelectorAll('#offlineBad li')].map(l => l.textContent), error: (document.getElementById('offlineError') || {}).textContent || '' }));
 }
