@@ -164,7 +164,7 @@ function famSettingsHTMLv214() {
   return '<section class="set-sec" id="setFam" tabindex="-1" aria-labelledby="setFamH"><h2 id="setFamH">여행책 사진첩</h2>' + bookStatusHTML("settings") +
     '<ul class="fam-packs" id="famPacks">' + BOOK_GROUPS.map(([g, t]) => '<li>' + H(t) + ' <b data-book-count="' + g + '">' + count(g) + ' / ' + bookFiltered(g).length + '</b></li>').join("") + '</ul>' +
     '<div class="btns"><button class="btn" id="bookAlbumBtn" data-act="bookAlbum" data-id="all">여행책 사진첩 열기</button></div>' +
-    '<details class="book-aux"><summary>보조 기능 · 사진 파일(JSON)로 넣기</summary><div class="btns"><button class="btn lite" id="famImportBtn" data-act="famImport" data-id=""' + (famBusy ? " disabled" : "") + '>사진 파일 고르기</button></div><p class="note" id="famStatus"' + (famStatus ? "" : " hidden") + '>' + H(famStatus) + '</p><p class="muted">가족용 링크로 열었다면 필요 없어요. 링크 없이 사진 파일을 받은 경우에만 써요. 같은 사진은 다시 넣어도 장수가 늘지 않아요.</p></details></section>' +
+    '<details class="book-aux"><summary>보조 기능 · 사진 파일(JSON)로 넣기</summary><p id="famCount" class="muted">' + (famBlobs.size ? "이 휴대폰에 저장한 가족 책 사진 " + famBlobs.size + "장" : FAM_NONE) + '</p><div class="btns"><button class="btn lite" id="famImportBtn" data-act="famImport" data-id=""' + (famBusy ? " disabled" : "") + '>사진 파일 고르기</button></div><p class="note" id="famStatus"' + (famStatus ? "" : " hidden") + '>' + H(famStatus) + '</p><p class="muted">가족용 링크로 열었다면 필요 없어요. 링크 없이 사진 파일을 받은 경우에만 써요. 같은 사진은 다시 넣어도 장수가 늘지 않아요.</p></details></section>' +
     helpHTML() + disneyFileSettingsHTML();
 }
 famSettingsHTML = famSettingsHTMLv214;

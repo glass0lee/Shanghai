@@ -1,6 +1,6 @@
 /* tools/build-precache.py가 만든 파일이에요. 직접 고치지 마세요. */
 self.PRECACHE = {
- "version": "v2-9ecce99bfb",
+ "version": "v2-bf9e707e26",
  "files": [
   {
    "path": "index.html",
@@ -104,8 +104,8 @@ self.PRECACHE = {
   },
   {
    "path": "js/book-sync.js",
-   "size": 19479,
-   "sha256": "0ffe3bd24a6feddf983c29ede338272f1ac2ec5002f720d484ab3f12bc544e41"
+   "size": 19622,
+   "sha256": "630763d15604767cefec9f82fe909ca76239be0c9773e40cf036ef086a4df00f"
   },
   {
    "path": "js/extras.js",
