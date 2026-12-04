@@ -17,13 +17,16 @@ function bookFiltered(f) { const all = bookRows(); return f === "all" || !f ? al
 function bookReady() { return bookRows().filter(r => famBlobs.has(r.id)).length; }
 function b64uBytes(s) { const t = String(s).replace(/-/g, "+").replace(/_/g, "/"), b = atob(t + "===".slice((t.length + 3) % 4)), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 /* 1) 주소 끝의 열쇠 읽기 → 이 휴대폰에 기억 → 주소창에서 지우기 */
-(function bookReadKey() {
+function bookReadKey() {
   try {
     const m = /(?:^#|&)book=([A-Za-z0-9_-]{43})(?:&|$)/.exec(location.hash);
     if (m) { b64uBytes(m[1]).length === 32 && localStorage.setItem(BOOK_KEY_LS, m[1]); history.replaceState(history.state, "", location.pathname + location.search); }
     const k = localStorage.getItem(BOOK_KEY_LS); if (k && b64uBytes(k).length === 32) bookKey = k;
   } catch { /* 저장소를 못 쓰는 창(사생활 보호 모드)에서는 열쇠 없이 계속해요 */ }
-})();
+}
+bookReadKey();
+/* 앱이 이미 열려 있을 때 가족용 링크를 다시 눌러도(주소 끝만 바뀜) 열쇠를 읽어요 */
+window.addEventListener("hashchange", () => { const had = bookKey; bookReadKey(); if (bookKey && bookKey !== had) { bookSt.err = ""; if (typeof render === "function" && !el("modal").open) render(); bookSync(); } });
 async function bookName(raw, id) { const id8 = new TextEncoder().encode(id), u = new Uint8Array(raw.length + id8.length); u.set(raw); u.set(id8, raw.length); return [...new Uint8Array(await crypto.subtle.digest("SHA-256", u))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 32); }
 function bookStatusText() {
   const n = bookReady(), all = bookRows().length;
@@ -67,7 +70,7 @@ async function bookSync() {
     let res;
     try { res = await fetch("media/book/" + await bookName(raw, r.id) + ".bin", { cache: "no-store" }); }
     catch { bookSt = { busy: false, err: "인터넷 연결이 끊겨 여행책 사진을 다 받지 못했어요(" + bookReady() + "/" + bookRows().length + "장 저장됨). 연결되면 다시 받기를 눌러 주세요.", errKind: "net" }; break; }
-    if (!res.ok) { bookSt = { busy: false, err: "사진 파일을 찾지 못했어요(" + res.status + "). 앱을 새로 고친 뒤 다시 받아 주세요.", errKind: "http" }; break; }
+    if (!res.ok) { bookSt = res.status === 404 ? { busy: false, err: "가족용 링크의 열쇠가 사진과 맞지 않아요. 가족에게 받은 링크로 다시 열어 주세요.", errKind: "key" } : { busy: false, err: "사진 파일을 받지 못했어요(" + res.status + "). 잠시 뒤 다시 받기를 눌러 주세요.", errKind: "http" }; break; }
     let blob;
     try {
       const buf = new Uint8Array(await res.arrayBuffer());
@@ -93,7 +96,7 @@ async function bookSync() {
   }
 }
 let bookRerenderLater = false;
-el("modal") && el("modal").addEventListener("close", () => { if (bookRerenderLater && !el("modal").open) { bookRerenderLater = false; const y = window.scrollY; render(); window.scrollTo(0, y); } });
+document.getElementById("modal") && document.getElementById("modal").addEventListener("close", () => { if (bookRerenderLater && !el("modal").open) { bookRerenderLater = false; const y = window.scrollY; render(); window.scrollTo(0, y); } });
 window.addEventListener("online", () => { if (bookSt.err && bookSt.errKind === "net") bookSync(); });
 famLoad().then(() => bookSync());
 
