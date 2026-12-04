@@ -124,13 +124,13 @@ function nbStampButton(id) {
 /* 카드에 보이는 시각·이름: 지도 핀과 같은 값(정대광장 ‘13시 무렵(계획)’, 바꾼 저녁 식당 이름) */
 function nbWhen(e) { return e.s && e.s.when ? e.s.when : timeLabel(e.x); }
 /* 메모 한 줄: 수첩 손글씨 메모 → 고른 식당·장소 메모. 후보 수 같은 배지는 상세에서 */
-const nbMemoOk = m => m && !/후보|\d곳/.test(m) ? m : "";
+const nbMemoOk = m => m && !/후보|\d곳/.test(m) ? m : "";   // 후보 수 배지는 홈에 두지 않아요
 function nbTitle(e) {
   const x = e.x, s = e.s;
   if (mode === "kid") return { name: NB.cards[e.id] ? NB.cards[e.id].kidName : NB_KIDNAME[e.id] || nbKidName(e.id, x), memo: "" };
   const swapped = s && s.note && ((e.id === "dinner1" && DIN1() !== "lamb") || (e.id === "bfc" && s.label === "예원 저녁"));
   const note = e.id === "dinner3" && s && s.note ? (DIN3() === "pvk" ? "피노키오 키친 우선" : "바보사 바운티(대체)") : s && s.note;   // 파크 저녁은 고른 식당
-  return { name: swapped ? s.label + " · " + s.note : x.name, memo: swapped ? "" : (NB.cards[e.id] && NB.cards[e.id].memo) || nbMemoOk(note) || x.flag || "" };
+  return { name: swapped ? s.label + " · " + s.note : x.name, memo: swapped ? "" : (NB.cards[e.id] && NB.cards[e.id].memo) || nbMemoOk(note) || nbMemoOk(x.flag) || "" };
 }
 function nbCard(d, e, k) {
   const id = e.id, x = e.x, kid = mode === "kid", c = NB.cards[id], ph = nbPhotoOf(id), t = nbTitle(e);
