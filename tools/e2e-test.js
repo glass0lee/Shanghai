@@ -198,7 +198,7 @@ async function tabsFlow(page, G, freshLaunch) {
   rec(G, '가운데 집 표시', '진한 청록 바탕(rgb 14,90,85)에 흰 글자, 현재 탭은 aria-current=page', `${home.bg} · ${home.color} · current=${home.cur}`, home.bg === 'rgb(14, 90, 85)' && home.color === 'rgb(255, 255, 255)' && home.cur === 'page');
   const st = await page.evaluate(() => ({ line: document.getElementById('status').textContent, modeBtn: !!document.getElementById('modeName'), headMode: (document.querySelector('header .mode-pair [aria-pressed=true]') || {}).textContent, pill: document.getElementById('offlinePill').textContent, pillState: document.getElementById('offlinePill').dataset.state, state: offlineState(), shown: document.getElementById('status').getBoundingClientRect().height > 0, top: !!document.querySelector('.modebar') }));
   /* v2.13: 모드는 머리말에만. 아래 줄은 저장 상태만 — 준비 완료면 접히고, 확인 중·실패면 보여요 */
-  rec(G, '하단 상태 한 줄', "모드는 머리말(어른용 선택)에만, 아래 줄엔 저장 상태만. 준비 완료면 줄을 접고 아니면 보임, 상태 글자가 실제 판정과 일치", JSON.stringify(st), st.headMode === '어른용' && !st.modeBtn && !st.top && (st.pillState === 'ready' || st.pillState === 'ready-note' ? !st.shown : st.shown) && (st.state !== 'ready' || st.pill === '오프라인 준비 완료'));
+  rec(G, '하단 상태 한 줄', "모드는 머리말(어른용 선택)에만, 아래 줄엔 저장 상태만. ‘준비 완료’면 줄을 접고, 새 버전 안내·실패·확인 중이면 보임, 상태 글자가 실제 판정과 일치", JSON.stringify(st), st.headMode === '어른용' && !st.modeBtn && !st.top && (st.pillState === 'ready' ? !st.shown : st.shown) && (st.state !== 'ready' || st.pill === '오프라인 준비 완료'));
 
   // 홈 3일차를 보다가 다른 탭 → 가운데 집
   await page.tap('#dates [data-id="2"]'); await sleep(250);
@@ -2064,7 +2064,7 @@ async function scenarioBC() {
   rec(G, '정상 버전 사용 중 새 버전의 MP3가 200 HTML', `기존 버전 ${PRE.version} 사용 가능 표시, ${MP3} 지목`, `${p.title} · 사용 중 ${p.active} · ${p.bad.join('; ')}`, p.title.includes('기존 버전 사용 가능') && p.active === PRE.version && p.bad.some(b => b.includes(MP3)));
   const core = await coreWorks(page);
   rec(G, '업데이트 실패 뒤 기존 버전 동작', '지도 2장·그림 전부 열림', `${core.maps.join(', ')} · ${core.assets}`, core.maps.length === 2 && core.assets.split('/')[0] === core.assets.split('/')[1]);
-  faults = {}; await panel(page); await tapGet(page); await waitState(page, ['ready-reload'], 60000).catch(() => {});   // 현재 버전 점검(잠깐 ‘준비 완료’)을 지나 새 버전을 다 받을 때까지
+  faults = {}; await panel(page); await tapGet(page); await waitState(page, ['ready-reload', 'ready'], 40000);
   p = await panel(page);
   rec(G, "서버 정상화 후 '자료 내려받기'", `새 버전 ${PRE2.version} 검증 완료, 다시 열기 안내`, `${p.title} · 사용 중 ${p.active} · 다시 열기 버튼 ${await page.locator('#setOfflineBox [data-act=reload]').count()}`, p.active === PRE2.version && p.title.includes('준비 완료') && await page.locator('#setOfflineBox [data-act=reload]').count() === 1);
   await page.reload(); await page.waitForSelector('#nav button'); await waitState(page, ['ready']).catch(() => {}); await sleep(400);
@@ -2168,7 +2168,7 @@ async function scenarioD() {
 (async () => {
   try {
     await scenarioA();
-    if (ONLY) return;
+    if (ONLY) { if (ONLY.includes('BC')) await scenarioBC(); return; }   // 개발용: SH_ONLY=D,BC 로 오프라인 고장 시나리오만
     await scenarioBC();
     await scenarioUpgrade(V29, 'v2.9.1', 'js/v211.js', 'NB');   // v2.11: 지금 배포본(v2.9.1·v2.10 계열)에는 mapStops가 이미 있어, v2.11에만 있는 NB(사진 수첩 자료)로 새 코드 섞임을 판정
     await scenarioUpgrade(V27, 'v2.7', 'js/v28.js');

@@ -153,8 +153,10 @@ async function retryOffline() {
       } catch { o.error = "연결을 확인해 주세요. 서버에 닿지 않았어요."; if (!o.pending) o.pending = null; }
     }
   } finally {
-    o.busy = false;
+    /* 워커의 실제 검증 결과를 받은 뒤에 ‘받는 중’을 풀어요(그 사이 화면에 옛 상태가 남지 않게) */
     await verifyOffline();
+    o.busy = false;
+    offlineUI();
   }
 }
 

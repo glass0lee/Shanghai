@@ -791,7 +791,7 @@ header.bookhead,body[data-tab=home] .bottomwrap{background:#fbf3e1}
 /* 그날 마지막 뒤: 요약·그날 그림·동선 지도 */
 .nb-spread .nb-tools{margin:4px 0 0;padding-top:6px;border-top:1px dashed #c9b394}
 /* 아래 줄: 오프라인 준비 완료면 접고, 확인 중·실패면 보여요 */
-.statusline:has(.offpill[data-state=ready]),.statusline:has(.offpill[data-state=ready-note]){display:none}
+.statusline:has(.offpill[data-state=ready]){display:none}
 /* 아이용: 큰 사진 아래에 이름·짧은 말·듣기, 스티커는 사진에 */
 body.kid-ui .nb-entry,body.kid-ui .nb-entry.nb-e1{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 4px 8px}
 body.kid-ui .nb-scene{height:clamp(176px,50vw,220px)}
