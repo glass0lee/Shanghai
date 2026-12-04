@@ -144,7 +144,10 @@ v29Sheet = function (type, id, html) {
   if ((type === "stop" || type === "kid") && byId[id]) {
     const fig = NB.cards[id] && !html.includes('class="nb-fig"') ? nbFigure(id, type === "kid") : "";
     const to = html.includes('data-act="toRow"') ? "" : nbToRowBtn(id);
-    if (type === "stop") { const i = html.indexOf("</h2>"); html = i >= 0 ? html.slice(0, i + 5) + to + fig + html.slice(i + 5) : to + fig + html; }
+    if (type === "stop") {   // 제목 바로 아래 복사 카드는 그대로 두고, 그 다음에 ‘시간표에서 보기’와 수첩 사진
+      const c = html.indexOf("<!--copy-end-->"), i = c >= 0 ? c + 15 : (html.indexOf("</h2>") >= 0 ? html.indexOf("</h2>") + 5 : 0);
+      html = html.slice(0, i) + to + fig + html.slice(i);
+    }
     else html = hasKidStuff(id) ? html + fig + to : fig + html + to;   // 아이용 첫 화면(사진·이야기 듣기)은 그대로 두고 수첩 사진은 아래에
   }
   return html;
